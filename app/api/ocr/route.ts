@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+
+const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
+const DJANGO_PATH = process.env.DJANGO_OCR_PATH || "/ocr/";
+const FILE_FIELD  = process.env.DJANGO_FILE_FIELD || "pdf";
+
+export async function POST(req: Request) {
+  try {
+    const form = await req.formData();
+    const uploaded = form.get("pdf") as File | null;   // your frontend sends "pdf"
+    if (!uploaded) {
+      return NextResponse.json({ error: "No file" }, { status: 400 });
+    }
+
+    // Build a new multipart form with the field name Django expects
+    const forward = new FormData();
+    forward.append(FILE_FIELD, uploaded, uploaded.name);
+
+    const resp = await fetch(`${DJANGO_BASE}${DJANGO_PATH}`, {
+      method: "POST",
+      body: forward,
+      // If your Django is same machine but different port, no need for CORS headers when proxying server-to-server
+    });
+
+    // Django sometimes returns 200 with {"error": "..."} on invalid PDF.
+    const data = await resp.json();
+
+    // Pass through exactly what Django returned so your UI shows full structure
+    return NextResponse.json(data, { status: resp.status });
+  } catch (err: any) {
+    return NextResponse.json({ error: String(err) }, { status: 500 });
+  }
+}

@@ -89,3 +89,16 @@ unless you want to contribute back to the upstream project.
 [projpages]: https://docs.gitlab.com/ce/user/project/pages/introduction.html#project-pages
 
 ----
+
+## HOW TO RUN OCR
+
+create a .env.local file in the root folder
+
+fill with this
+
+# Django base URL
+DJANGO_BASE_URL=http://localhost:8000
+# Which endpoint to hit
+DJANGO_OCR_PATH=/ocr/           # <- this one expects "pdf"
+# Field name Django expects for that endpoint
+DJANGO_FILE_FIELD=pdf
