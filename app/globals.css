@@ -1,8 +1,17 @@
+/* globals.css */
+
+/* --- Tailwind reset/layers --- */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* --- Color Variables (light + dark mode) --- */
 :root {
+  --brand:#056534; /* brand green */
+  --bg:#f6f7f9;
+  --ink:#0f172a;
+  --muted:#6b7280;
+
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 214, 219, 220;
   --background-end-rgb: 255, 255, 255;
@@ -16,7 +25,18 @@
   }
 }
 
+/* --- Global Body --- */
+html, body { height:100%; }
 body {
+  margin:0;
+  font-family: var(--font-secular-one), sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  color:var(--ink);
+  background:var(--bg);
+  letter-spacing:.2px;
+
+  /* fallback gradient from Next.js starter */
   color: rgb(var(--foreground-rgb));
   background: linear-gradient(
       to bottom,
@@ -26,6 +46,16 @@ body {
     rgb(var(--background-start-rgb));
 }
 
+/* --- Shared Utilities --- */
+.hidden { display:none; }
+pre {
+  margin:0; padding:14px; background:#0b1220; color:#e2e8f0;
+  border-radius:12px; overflow:auto; font-size:13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  letter-spacing:0;
+}
+
+/* Tailwind custom utility */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
