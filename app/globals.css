@@ -32,8 +32,6 @@ body {
   font-family: var(--font-secular-one), sans-serif;
   font-size:16px;
   line-height:1.5;
-  color:var(--ink);
-  background:var(--bg);
   letter-spacing:.2px;
 
   /* fallback gradient from Next.js starter */
@@ -44,9 +42,13 @@ body {
       rgb(var(--background-end-rgb))
     )
     rgb(var(--background-start-rgb));
+  
+  /* Uncomment these if you want to use custom variables instead of the gradient
+  color:var(--ink);
+  background:var(--bg); 
+  */
 }
 
-/* --- Shared Utilities --- */
 .hidden { display:none; }
 pre {
   margin:0; padding:14px; background:#0b1220; color:#e2e8f0;
