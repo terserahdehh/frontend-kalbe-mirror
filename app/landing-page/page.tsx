@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import styles from "./page.module.css"
+import { WaveBanner } from "@/components/wave-banner"
 
 export default function Home() {
   const router = useRouter()
@@ -31,10 +32,7 @@ export default function Home() {
         </button>
       </div>
 
-      <div className={styles.waveContainer}>
-        <img src="/wave.svg" alt="" aria-hidden="true" className={styles.waveDesktop} />
-        <img src="/wave-short.svg" alt="" aria-hidden="true" className={styles.waveMobile} />
-      </div>
+      <WaveBanner/>
     </main>
   )
 }
