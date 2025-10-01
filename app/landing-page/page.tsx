@@ -10,7 +10,11 @@ export default function Home() {
   return (
     <main className={styles.page}>
       <section className={styles.hero} aria-labelledby="landing-title">
-        <img src="/kalbe-logo-1.svg" alt="Kalbe DNA logo" className={styles.heroLogo} />
+        <img
+          src="/kalbe-logo-1.svg"
+          alt="Kalbe DNA logo"
+          className={styles.heroLogo}
+        />
         <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
       </section>
 
@@ -18,7 +22,7 @@ export default function Home() {
         <button
           type="button"
           onClick={() => router.push("/login")}
-          className={`${styles.actionBtn} ${styles.actionBtnPrimary}`}
+          className="actionBtn actionBtnPrimary"
         >
           Login
         </button>
@@ -26,13 +30,13 @@ export default function Home() {
         <button
           type="button"
           onClick={() => router.push("/register")}
-          className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+          className="actionBtn actionBtnSecondary"
         >
           Daftar
         </button>
       </div>
 
-      <WaveBanner/>
+      <WaveBanner />
     </main>
   )
 }

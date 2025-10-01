@@ -69,60 +69,6 @@
   }
 }
 
-.actionBtn {
-  width: 100%;
-  min-height: 2.8rem;
-  border-radius: 0.75rem;
-  border: 1px solid transparent;
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s
-    ease;
-}
-
-@media (min-width: 640px) {
-  .actionBtn {
-    min-height: 3rem;
-    font-size: 1rem;
-    border-radius: 0.875rem;
-  }
-}
-
-.actionBtn:hover {
-  transform: translateY(-1px);
-}
-
-.actionBtn:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 4px;
-}
-
-.actionBtnPrimary {
-  background: #ffffff;
-  color: #14532d;
-  border-color: rgba(20, 83, 45, 0.08);
-  box-shadow: 0 10px 24px rgba(12, 50, 29, 0.12);
-}
-
-.actionBtnPrimary:hover {
-  background: #f4fbf5;
-  box-shadow: 0 14px 30px rgba(12, 50, 29, 0.16);
-}
-
-.actionBtnSecondary {
-  background: transparent;
-  color: rgba(248, 250, 252, 0.95);
-  border-color: rgba(248, 250, 252, 0.6);
-}
-
-.actionBtnSecondary:hover {
-  background: rgba(248, 250, 252, 0.06);
-  border-color: rgba(248, 250, 252, 0.7);
-}
-
 /* Wave container positioned at bottom */
 .waveContainer {
   position: absolute;
