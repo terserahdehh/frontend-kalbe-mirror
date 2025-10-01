@@ -37,7 +37,6 @@ export default function Register() {
 
       if (res.ok) {
         alert("Registration successful! Please log in.")
-        // optionally reset form:
         // setForm({ username: "", password: "", display_name: "", email: "" })
       } else {
         alert("Error: " + (typeof data === "string" ? data : JSON.stringify(data)))
@@ -61,25 +60,25 @@ export default function Register() {
         {/* ...inputs unchanged... */}
         <div className={styles.formGroup}>
           <label htmlFor="username">Username</label>
-          <input id="username" name="username" value={form.username} onChange={handleChange} required />
+          <input id="username" name="username" placeholder="Isikan username" value={form.username} onChange={handleChange} required />
         </div>
 
         <div className={styles.formGroup}>
           <label htmlFor="password">Kata sandi</label>
-          <input id="password" name="password" type="password" minLength={8} value={form.password} onChange={handleChange} required />
+          <input id="password" name="password" type="password" placeholder="Isikan kata sandi (minimal 8 karakter)" minLength={8} value={form.password} onChange={handleChange} required />
         </div>
 
         <div className={styles.formGroup}>
           <label htmlFor="display_name">Display Name</label>
-          <input id="display_name" name="display_name" value={form.display_name} onChange={handleChange} required />
+          <input id="display_name" name="display_name" placeholder="Isikan nama tampilan" value={form.display_name} onChange={handleChange} required />
         </div>
 
         <div className={styles.formGroup}>
           <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" value={form.email} onChange={handleChange} required />
+          <input id="email" name="email" type="email" placeholder="Isikan email" value={form.email} onChange={handleChange} required />
         </div>
 
-        <button type="submit" className="actionBtn actionBtnPrimary">Register</button>
+        <button type="submit" className="actionBtn actionBtnTertiary">Register</button>
       </form>
 
       <WaveBannerWhiteLong />

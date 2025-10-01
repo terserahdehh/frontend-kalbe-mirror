@@ -166,3 +166,15 @@ pre {
   background: rgba(248, 250, 252, 0.06);
   border-color: rgba(248, 250, 252, 0.7);
 }
+
+.actionBtnTertiary {
+  background: #14532d;
+  color: #f8fcf9;
+  border-color: rgba(20, 83, 45, 0.08);
+  box-shadow: 0 10px 24px rgba(12, 50, 29, 0.12);
+}
+
+.actionBtnTertiary:hover {
+  background: rgb(52, 117, 60);
+  box-shadow: 0 14px 30px rgba(9, 35, 21, 0.16);
+}

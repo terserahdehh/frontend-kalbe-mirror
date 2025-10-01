@@ -21,7 +21,7 @@ export default function Home() {
       <div className={styles.actions} aria-label="Primary actions">
         <button
           type="button"
-          onClick={() => router.push("/authentication/login")}
+          onClick={() => router.push("authentication/login")}
           className="actionBtn actionBtnPrimary"
         >
           Login
@@ -29,7 +29,7 @@ export default function Home() {
 
         <button
           type="button"
-          onClick={() => router.push("/authentication/register")}
+          onClick={() => router.push("authentication/register")}
           className="actionBtn actionBtnSecondary"
         >
           Daftar

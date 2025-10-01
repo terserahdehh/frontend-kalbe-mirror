@@ -47,68 +47,37 @@
   z-index: 5;
 }
 
-/* Centered form with max width */
-.form {
-  margin-top: 4rem;
-  margin-bottom: 4rem;
-  width: 100%;
-  max-width: 700px;
-  padding: 2rem;
-  border-radius: 1rem;
-  background: #ffffff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-  z-index: 2;
-}
-
-.formGroup {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 1.25rem;
-}
-
-.formGroup label {
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: #000000;
-}
-
-.formGroup input {
-  padding: 0.75rem 1rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
-  font-size: 1rem;
-  outline: none;
-  transition: border-color 0.2s ease;
-}
-
-.formGroup input:focus {
-  border-color: #14532d;
-}
-
-/* Wave background */
-/* Wave container positioned at bottom */
+/* == WAVE CONTAINER == */
 .waveContainer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: 27rem;
+  display: flex;
+  justify-content: center;
+  margin-top: 4rem;
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
 }
 
 .waveDesktop {
-  display: none;
-  width: 100%;
-  height: auto;
+  width: 1920px;
+  height: 500px;   
+  object-fit: cover;
 }
 
 .waveMobile {
   display: block;
-  width: 100%;
-  height: auto;
+  width: 600px;
+  height: 200px;
+  object-fit: cover;
+}
+
+/* Switch to desktop wave when screen ≥ 640px */
+@media (min-width: 640px) {
+  .waveDesktop {
+    display: block;
+  }
+  .waveMobile {
+    display: none;
+  }
 }
 
 @media (min-width: 640px) {
@@ -129,4 +98,46 @@
   .waveMobile {
     display: none;
   }
+}
+
+/* == FORM == */
+.form {
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+  width: 100%;
+  max-width: 500px;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(221, 230, 233, 0.06);
+  z-index: 2;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+
+/* Form labels */
+.formGroup label {
+  font-size: 0.95rem;
+  font-weight: 100;
+  margin-bottom: 0.4rem;
+  color: #000000;
+}
+
+/* Input fields */
+.formGroup input {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 100;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.formGroup input:focus {
+  border-color: #14532d;
 }
