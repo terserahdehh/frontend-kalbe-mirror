@@ -47,7 +47,7 @@
   }
 }
 
-/* Buttons container positioned absolutely to sit on wave */
+/* Buttons positioned absolutely to sit on wave */
 .actions {
   position: absolute;
   left: 50%;
