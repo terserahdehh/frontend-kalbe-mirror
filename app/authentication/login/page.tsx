@@ -1,0 +1,91 @@
+"use client"
+
+import Image from "next/image"
+import styles from "./page.module.css"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+
+export default function Page() {
+  const router = useRouter()
+  const [username, setUsername] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+    try {
+      const resp = await fetch("/api/authentication/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ username, password }),
+        credentials: "include", // store session cookie in browser
+      })
+
+      const ct = resp.headers.get("content-type") || ""
+      const body = ct.includes("application/json") ? await resp.json() : await resp.text()
+
+      if (!resp.ok) {
+        throw new Error(
+          `Login failed (${resp.status})` +
+          (typeof body === "string" ? `: ${body}` : `: ${JSON.stringify(body)}`)
+        )
+      }
+      router.push("/dashboard")
+    } catch (err: any) {
+      setError(err?.message ?? "Login failed")
+    }
+  }
+
+  return (
+    <>
+      <section className={styles.hero}>
+        <a href="#" className={styles.back} aria-label="Kembali">↩</a>
+        <div className={styles.brand}>
+          <Image src="/Kalbe Logo White@2x.png" alt="Kalbe" width={500} height={400} priority unoptimized />
+        </div>
+        <svg className={styles.wave} viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lime" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#c2df63" />
+              <stop offset="50%" stopColor="#a9cf3f" />
+              <stop offset="100%" stopColor="#7fb029" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#lime)" d="M0,120 C220,200 420,40 720,120 C1020,200 1220,40 1440,120 L1440,180 L0,180 Z" />
+        </svg>
+      </section>
+
+      <main className={styles.page}>
+        <div className={styles.card}>
+          <h1 className={styles.title}>LOGIN</h1>
+
+          <form onSubmit={handleLogin}>
+            <div className={styles.formGroup}>
+              <label htmlFor="username">Username</label>
+              <input id="username" type="text" placeholder="Masukin username anda"
+                     value={username} onChange={(e) => setUsername(e.target.value)} required />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label htmlFor="password">Password</label>
+              <input id="password" type="password" placeholder="••••••••••"
+                     value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </div>
+
+            {error && <div className={styles.error}>{error}</div>}
+
+            <div className={styles.actions}>
+              <button type="submit" className={styles.btn}>Login</button>
+            </div>
+          </form>
+
+          <div className={styles.helpRow}>
+            <a href="#" className={styles.link}>Lupa password?</a>
+            <span>Belum punya akun? <a href="#" className={styles.link}>Daftar</a></span>
+          </div>
+        </div>
+      </main>
+    </>
+  )
+}
