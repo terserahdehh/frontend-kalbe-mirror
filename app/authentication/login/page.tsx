@@ -81,8 +81,8 @@ export default function Page() {
           </form>
 
           <div className={styles.helpRow}>
-            <a href="#" className={styles.link}>Lupa password?</a>
-            <span>Belum punya akun? <a href="#" className={styles.link}>Daftar</a></span>
+            <a href="/password-reset" className={styles.link}>Lupa password?</a>
+            <span>Belum punya akun? <a href="/authentication/register" className={styles.link}>Daftar</a></span>
           </div>
         </div>
       </main>
