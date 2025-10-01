@@ -42,7 +42,7 @@ export default function Page() {
       <section className={styles.hero}>
         <a href="#" className={styles.back} aria-label="Kembali">↩</a>
         <div className={styles.brand}>
-          <Image src="/Kalbe Logo White@2x.png" alt="Kalbe" width={500} height={400} priority unoptimized />
+          <Image src="/kalbe-logo-2.svg" alt="Kalbe" width={500} height={400} priority unoptimized />
         </div>
         <svg className={styles.wave} viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
           <defs>
