@@ -7,7 +7,7 @@ import { Navbar } from "@/components/navbar"
 type StructuredData = Record<string, any>
 
 const ENDPOINT = "/api/ocr"
-const CSV_EXPORT_ENDPOINT = "/csv/export/"
+const CSV_EXPORT_ENDPOINT = "/api/csv-export"
 
 function coerceToStrings(data: StructuredData) {
   if (!data || typeof data !== "object") return data
