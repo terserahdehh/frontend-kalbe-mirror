@@ -1,24 +1,27 @@
 "use client"
 
+import Link from "next/link"
+
 type NavbarProps = {
   title: string
 }
 
-export function Navbar({ title }: NavbarProps) {
+export function Navbar({ title }: Readonly<NavbarProps>) {
   return (
     <header className="navbar">
       <div className="brand">K-SCAN</div>
 
       <nav className="navlinks" aria-label="Utama">
-        <a className="navlink" href="/#/">Beranda</a>
-        <a className="navlink" href="/#/files">Berkas</a>
-        <a className="navlink" href="/ocr">Percobaan</a>
-        <a className="navlink" href="/#/chatbot">Chatbot</a>
-        <a className="navlink navlinkActive" href="/password-reset">
+        <Link className="navlink" href="/#/">Beranda</Link>
+        <Link className="navlink" href="/#/files">Berkas</Link>
+        <Link className="navlink" href="/ocr">Percobaan</Link>
+        <Link className="navlink" href="/#/chatbot">Chatbot</Link>
+        <Link className="navlink navlinkActive" href="/password-reset">
           Pengaturan
-        </a>
+        </Link>
       </nav>
 
+      {/* keep <a> here because it's an external action, not routing */}
       <a
         className="backbtn"
         href="javascript:history.back()"
@@ -45,4 +48,3 @@ export function Navbar({ title }: NavbarProps) {
     </header>
   )
 }
-
