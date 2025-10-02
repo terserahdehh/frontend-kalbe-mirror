@@ -1,13 +1,13 @@
 // app/api/login/route.ts
 import { NextResponse } from "next/server"
 
-const DJANGO = (process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000").replace(/\/+$/, "")
+const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
 export async function POST(req: Request) {
   const { username, password } = await req.json()
 
   // 1) Fetch CSRF from Django (sets csrftoken in Set-Cookie)
-  const csrfResp = await fetch(`${DJANGO}/api/csrf/`, { method: "GET" })
+  const csrfResp = await fetch(`${DJANGO_BASE}/api/csrf/`, { method: "GET" })
   const csrfSetCookie = csrfResp.headers.get("set-cookie") || ""
 
   // Extract csrftoken value from Set-Cookie (very simple parser)
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const csrftoken = m ? decodeURIComponent(m[1]) : ""
 
   // 2) Send login with CSRF cookie + header
-  const loginResp = await fetch(`${DJANGO}/auth/login/`, {
+  const loginResp = await fetch(`${DJANGO_BASE}/auth/login/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
