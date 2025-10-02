@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 
+const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
+
 const UPSTREAM =
   process.env.DJANGO_OTP_CONFIRM_URL ??
-  "http://localhost:8000/accounts/password-reset/otp/confirm/";
+  `${DJANGO_BASE}/accounts/password-reset/otp/confirm/`;
 
 export async function POST(req: Request) {
   try {

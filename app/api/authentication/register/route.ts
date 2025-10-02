@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server"
 
+const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
+
 export async function POST(req: Request) {
   const body = await req.json()
-  const r = await fetch("http://127.0.0.1:8000/auth/register/", {
+  const r = await fetch(`${DJANGO_BASE}/auth/register/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
