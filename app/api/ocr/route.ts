@@ -1,8 +1,18 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = 'force-dynamic'
+
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 const DJANGO_PATH = process.env.DJANGO_OCR_PATH || "/ocr/";
 const FILE_FIELD  = process.env.DJANGO_FILE_FIELD || "pdf";
+
+export async function GET() {
+  return NextResponse.json({ 
+    DJANGO_BASE: process.env.DJANGO_BASE_URL || "NOT SET",
+    DJANGO_PATH: process.env.DJANGO_OCR_PATH || "NOT SET",
+    FILE_FIELD: process.env.DJANGO_FILE_FIELD || "NOT SET"
+  });
+}
 
 export async function POST(req: Request) {
   try {
