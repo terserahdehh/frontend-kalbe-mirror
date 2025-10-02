@@ -15,5 +15,4 @@ const nextConfig = {
   // it in .gitlab-ci.yml as well.
   // distDir: 'dist',
 };
-
 export default nextConfig;
