@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, KeyboardEvent } from "react";
 import styles from "./page.module.css";
 import Konva from "konva";
 
+
 // ---------- Types ----------
 type StructuredData = Record<string, any>;
 type PdfJsLib = {
@@ -112,11 +113,18 @@ export default function Page() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const pdfModule: any = await import("pdfjs-dist/webpack");
+      const pdfModule: any = await import("pdfjs-dist")
+      const workerUrl = new URL(
+        "pdfjs-dist/build/pdf.worker.mjs",
+        import.meta.url
+      ).toString()
+      
+      pdfModule.GlobalWorkerOptions.workerSrc = workerUrl
+
       if (!cancelled) setPdfjs(pdfModule as PdfJsLib);
 
-      const K = (await import("konva")).default;
-      if (!cancelled) setKonvaNS(K);
+      const konva = (await import("konva"))
+      if (!cancelled) setKonvaNS(konva);
     })();
     return () => {
       cancelled = true;
