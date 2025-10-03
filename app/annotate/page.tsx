@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, KeyboardEvent } from "react";
 import styles from "./page.module.css";
+import Konva from "konva";
 
 // ---------- Types ----------
 type StructuredData = Record<string, any>;
@@ -75,15 +76,15 @@ export default function Page() {
   const [curPage, setCurPage] = useState<number>(1);
   const [zoomPct, setZoomPct] = useState<number>(110);
   const [tool, setTool] = useState<"pan" | "pen" | "rect">("pan");
-
+  
   // Konva handles
-  const stageRef = useRef<import("konva").Stage | null>(null);
-  const layerRef = useRef<import("konva").Layer | null>(null);
-  const surfaceRef = useRef<import("konva").Rect | null>(null); // transparent surface
-  const selectedNodeRef = useRef<import("konva").Node | null>(null);
-  const currentShapeRef = useRef<import("konva").Shape | null>(null);
+  const stageRef = useRef<Konva.Stage | null>(null);
+  const layerRef = useRef<Konva.Layer | null>(null);
+  const surfaceRef = useRef<Konva.Rect | null>(null);
+  const selectedNodeRef = useRef<Konva.Node | null>(null);
   const penPointsRef = useRef<Array<{ x: number; y: number }>>([]);
   const isDrawingRef = useRef(false);
+  const currentShapeRef = useRef<any>(null);
 
   // Comments state
   const [comments, setComments] = useState<any[]>([]);
@@ -124,9 +125,9 @@ export default function Page() {
 
   // Helper: attach drawing handlers to a surface
   function attachSurfaceHandlers(
-    surface: import("konva").Rect,
-    stage: import("konva").Stage,
-    layer: import("konva").Layer
+    surface: Konva.Rect,
+    stage: Konva.Stage,
+    layer: Konva.Layer
   ) {
     // Clean old handlers
     surface.off("mousedown touchstart mousemove touchmove mouseup touchend mouseleave");
@@ -140,7 +141,7 @@ export default function Page() {
 
       if (tool === "pen") {
         penPointsRef.current = [p];
-        const line = new KonvaNS.Line({
+        const line = new Konva.Line({
           points: [p.x, p.y],
           stroke: "#ff5252",
           strokeWidth: 2,
@@ -152,7 +153,7 @@ export default function Page() {
         layer.add(line);
         layer.draw();
       } else if (tool === "rect") {
-        const rect = new KonvaNS.Rect({
+        const rect = new Konva.Rect({
           x: p.x,
           y: p.y,
           width: 0,
@@ -222,6 +223,7 @@ export default function Page() {
       window.removeEventListener("mouseleave", end);
     };
   }, []);
+  
 
   // Render a single PDF page
   async function renderPdfPage(url: string, pageNo: number) {
@@ -256,7 +258,7 @@ export default function Page() {
         stageRef.current.destroy();
         stageRef.current = null;
       }
-      const stage = new KonvaNS.Stage({
+      const stage = new Konva.Stage({
         container: stageHostRef.current,
         width: viewport.width,
         height: viewport.height,
@@ -265,12 +267,12 @@ export default function Page() {
       stage.container().style.cursor = tool === "pan" ? "grab" : "crosshair";
       stageRef.current = stage;
 
-      const layer = new KonvaNS.Layer();
+      const layer = new Konva.Layer();
       stage.add(layer);
       layerRef.current = layer;
 
       // Transparent surface to guarantee pointer capture
-      const surface = new KonvaNS.Rect({
+      const surface = new Konva.Rect({
         x: 0,
         y: 0,
         width: viewport.width,
@@ -334,7 +336,7 @@ export default function Page() {
     if (layerRef.current) {
       layerRef.current.destroy();
     }
-    const newLayer = new KonvaNS!.Layer();
+    const newLayer = new Konva!.Layer();
     stageRef.current.add(newLayer);
     layerRef.current = newLayer;
 
@@ -342,7 +344,7 @@ export default function Page() {
     const w = stage.width();
     const h = stage.height();
 
-    const surface = new KonvaNS!.Rect({
+    const surface = new Konva!.Rect({
       x: 0,
       y: 0,
       width: w,
@@ -364,7 +366,7 @@ export default function Page() {
         const [x1n, y1n, x2n, y2n] = d.bbox as [number, number, number, number];
         const [x1, y1] = denorm(x1n, y1n, w, h);
         const [x2, y2] = denorm(x2n, y2n, w, h);
-        const rect = new KonvaNS!.Rect({
+        const rect = new Konva!.Rect({
           x: x1,
           y: y1,
           width: x2 - x1,
@@ -378,7 +380,7 @@ export default function Page() {
       } else if (d.type === "pen" && d.points) {
         const pts = (d.points as [number, number][])
           .flatMap(([nx, ny]) => denorm(nx, ny, w, h)) as unknown as number[];
-        const line = new KonvaNS!.Line({
+        const line = new Konva.Line({
           points: pts,
           stroke: d.color || "#ff5252",
           strokeWidth: d.width || 2,
@@ -415,8 +417,16 @@ export default function Page() {
     if (n.className === "Line") {
       const pts = n.points() as number[];
       const pairs: Array<[number, number]> = [];
-      for (let i = 0; i < pts.length; i += 2) pairs.push(norm(pts[i], pts[i + 1], W, H));
-      payload = { type: "pen", page: curPage, points: pairs, width: 2, color: "#ff5252" };
+      for (let i = 0; i < pts.length; i += 2) {
+        pairs.push([...norm(pts[i], pts[i + 1], W, H)] as [number, number]);
+      }
+      payload = { 
+        type: "pen", 
+        page: curPage, 
+        points: pairs, 
+        width: 2, 
+        color: "#ff5252" 
+      };
     } else if (n.className === "Rect") {
       const x1 = n.x(), y1 = n.y(), x2 = x1 + n.width(), y2 = y1 + n.height();
       const [nx1, ny1] = norm(x1, y1, W, H);

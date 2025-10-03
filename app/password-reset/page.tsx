@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar";
 
 // ====== CONFIG: base URL backend Django ======
-const DJANGO_BASE = "http://localhost:8000";
+const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
 // Ambil CSRF token + set cookie 'csrftoken'
 async function getCsrfToken() {
