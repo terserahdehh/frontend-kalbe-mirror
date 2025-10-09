@@ -15,6 +15,16 @@ const nextConfig = {
     }
     return config;
   },
+
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/kalbe',
+        permanent: false,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

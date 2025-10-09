@@ -1,6 +1,6 @@
 "use client"
 
-import styles from "../app/landing-page/page.module.css"
+import styles from "../app/kalbe/page.module.css"
 
 export function WaveBanner() {
   return (
