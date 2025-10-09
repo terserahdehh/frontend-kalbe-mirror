@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import styles from "./page.module.css"
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
@@ -11,6 +12,8 @@ export default function Register() {
     display_name: "",
     email: "",
   })
+
+  const router = useRouter()
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -38,6 +41,7 @@ export default function Register() {
       if (res.ok) {
         alert("Registration successful! Please log in.")
         // setForm({ username: "", password: "", display_name: "", email: "" })
+        router.push("/kalbe")
       } else {
         alert("Error: " + (typeof data === "string" ? data : JSON.stringify(data)))
       }
