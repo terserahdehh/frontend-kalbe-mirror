@@ -1,0 +1,165 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(4rem, 12vh, 8rem);
+  background: linear-gradient(
+    to bottom,
+    #056534 0%,   /* Dark green above wave */
+    #056534 59%,
+    #ffffff 60%,  /* solid green until wave starts */
+    #ffffff 100%  /* white below wave */
+  );
+  color: #0f172a;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+  z-index: 1;
+}
+
+.heroLogo {
+  width: clamp(10rem, 22vw, 15rem);
+  height: auto;
+}
+
+.heroSubtitle {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+/* Title floating near top left (on wave) */
+.verifyTitle {
+  position: absolute;
+  top: 70%;
+  left: 5%;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #000000;
+  z-index: 5;
+}
+
+/* == FORM == */
+.form {
+  margin-top: 3rem;
+  margin-bottom: 2rem;
+  width: 100%;
+  max-width: 500px;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(221, 230, 233, 0.06);
+  z-index: 2;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.25rem;
+}
+
+/* Form labels */
+.formGroup label {
+  font-size: 0.95rem;
+  font-weight: 100;
+  margin-bottom: 0.4rem;
+  color: #000000;
+}
+
+/* Input fields */
+.formGroup input {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 100;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.formGroup input:focus {
+  border-color: #14532d;
+}
+
+/* OTP Verification specific styles */
+.otpInfo {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 0.5rem;
+  border-left: 4px solid #056534;
+  max-width: 500px;
+  width: 100%;
+}
+
+.otpInfo p {
+  margin: 0.5rem 0;
+  color: #495057;
+}
+
+.otpInfo strong {
+  color: #056534;
+  font-size: 1.1em;
+}
+
+.message {
+  text-align: center;
+  font-weight: 500;
+  max-width: 500px;
+  width: 100%;
+}
+
+/* OTP Input specific styling */
+.otpInput {
+  text-align: center !important;
+  font-size: 18px !important;
+  letter-spacing: 5px !important;
+  font-family: monospace !important;
+  font-weight: bold !important;
+  padding: 1rem !important;
+}
+
+/* Button styles for secondary actions */
+.actionBtnSecondary {
+  background-color: #000000 !important;
+  border: 1px solid #000000 !important;
+  color: #ffffff !important;
+}
+
+.actionBtnSecondary:hover {
+  background-color: #333333 !important;
+  border-color: #333333 !important;
+  color: #ffffff !important;
+}
+
+/* Resend button specific styling */
+.resendButton {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+
+.resendButton:hover {
+  background-color: #333333 !important;
+  border-color: #333333 !important;
+  color: #ffffff !important;
+}
+
+.resendButton:disabled {
+  background-color: #666666 !important;
+  border-color: #666666 !important;
+  color: #cccccc !important;
+  cursor: not-allowed !important;
+}
