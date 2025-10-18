@@ -1,11 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import styles from "./page.module.css"
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
-export default function VerifyOTP() {
+function VerifyOTPContent() {
   const [otpCode, setOtpCode] = useState("")
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState("")
@@ -175,5 +175,13 @@ export default function VerifyOTP() {
 
       <WaveBannerWhiteLong />
     </main>
+  )
+}
+
+export default function VerifyOTP() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VerifyOTPContent />
+    </Suspense>
   )
 }
