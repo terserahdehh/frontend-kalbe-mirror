@@ -84,7 +84,9 @@ export default function Register() {
       <WaveBannerWhiteLong
         style={
           {
-            "--wave-mg-mobile": "-11.5rem", 
+            "--wave-bottom-mobile": "16rem",
+            "--wave-bottom": "36rem",
+            "--wave-mg-mobile": "-28rem", 
           } as React.CSSProperties
         }
       />

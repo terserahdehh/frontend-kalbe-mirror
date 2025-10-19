@@ -1,7 +1,7 @@
 /* Root container pinned to bottom */
 .container {
   position: absolute;
-  bottom: var(--wave-bottom, 0);
+  bottom: var(--wave-bottom-mobile, 0);
   margin-bottom: var(--wave-mg-mobile, 0);
   left: 0;
   right: 0;
@@ -31,8 +31,9 @@
 
 @media (min-width: 640px) {
   .container {
-    height: var(--wave-h-desktop, auto);
-    max-height: var(--wave-maxh-desktop, auto);
+    bottom: var(--wave-bottom, 0);
+    height: var(--wave-h-desktop, 50rem);
+    max-height: var(--wave-maxh-desktop, 60vh);
     top: auto;
   }
 

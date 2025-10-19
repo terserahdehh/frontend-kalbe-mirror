@@ -8,7 +8,7 @@
   justify-content: flex-start;
   overflow: hidden;
   padding-top: clamp(4rem, 18vh, 8rem);
-  background: linear-gradient(to bottom, #076535 70%, #FAFCFF 70%);
+  background: linear-gradient(to bottom, #076535 50%, #FAFCFF 50%);
 }
 
 .hero {
