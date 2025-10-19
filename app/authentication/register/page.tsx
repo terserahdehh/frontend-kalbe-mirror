@@ -81,7 +81,13 @@ export default function Register() {
         <p className={styles.heroSubtitle}>Selamat datang kembali</p>
       </section>
 
-      <WaveBannerWhiteLong />
+      <WaveBannerWhiteLong
+        style={
+          {
+            "--wave-mg-mobile": "-11.5rem", 
+          } as React.CSSProperties
+        }
+      />
 
       <h1 className={styles.registerTitle}>Daftar</h1>
 

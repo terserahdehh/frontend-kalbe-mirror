@@ -1,0 +1,41 @@
+/* Root container pinned to bottom */
+.container {
+  position: absolute;
+  bottom: var(--wave-bottom, 0);
+  margin-bottom: var(--wave-mg-mobile, 0);
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Mobile image (shown < 640px) */
+.mobile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Desktop image (shown >= 640px) */
+.desktop {
+  display: none;
+  width: 100%;
+  height: var(--wave-h-desktop, auto);
+  object-fit: contain;
+  object-position: bottom;
+}
+
+@media (min-width: 640px) {
+  .container {
+    height: var(--wave-h-desktop, auto);
+    max-height: var(--wave-maxh-desktop, auto);
+    top: auto;
+  }
+
+  .desktop { display: block; }
+  .mobile  { display: none; }
+}
