@@ -16,7 +16,7 @@ export function Navbar() {
             <Link className={styles.navlink} href="/files">Berkas</Link>
             <Link className={styles.navlink} href="/ocr">Percobaan</Link>
             <Link className={styles.navlink} href="/chatbot">Chatbot</Link>
-            <Link className={styles.navlink} href="/password-reset">
+            <Link className={styles.navlink} href="/setting">
                 <img src="/settings.svg" alt="" aria-hidden="true" className={styles.settings}/>
             </Link>
         </div>

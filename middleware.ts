@@ -4,11 +4,10 @@ const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 const SESSION_CHECK_PATH = "/auth/api/protected-endpoint/";
 
 /** Public vs protected */
-const PUBLIC_PATHS = ["/", "/login", "/register"];
+const PUBLIC_PATHS = ["/", "/login", "/register", 'password-reset'];
 const PROTECTED_PREFIXES = [
     "/dashboard", 
     "/ocr", 
-    "/password-reset", 
     "/annotate"
 ];
 
