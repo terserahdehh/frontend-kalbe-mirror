@@ -78,8 +78,10 @@ export default function Register() {
     <main className={styles.page}>
       <section className={styles.hero}>
         <img src="/kalbe-logo-2.svg" alt="Kalbe DNA logo" className={styles.heroLogo} />
-        <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
+        <p className={styles.heroSubtitle}>Selamat datang kembali</p>
       </section>
+
+      <WaveBannerWhiteLong />
 
       <h1 className={styles.registerTitle}>Daftar</h1>
 
@@ -165,14 +167,17 @@ export default function Register() {
 
         <button 
           type="submit" 
-          className="actionBtn actionBtnTertiary"
+          className={styles.registerButton}
           disabled={loading}
         >
           {loading ? "Registering..." : "Register"}
         </button>
-      </form>
 
-      <WaveBannerWhiteLong />
+        <div className={styles.authFooter}>
+          Sesudah punya akun?{" "}
+          <a href="/authentication/login" className={styles.loginLink}>Login</a>
+        </div>
+      </form>
     </main>
   )
 }

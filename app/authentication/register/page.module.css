@@ -1,18 +1,14 @@
 .page {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: clamp(4rem, 12vh, 8rem);
-  background: linear-gradient(
-    to bottom,
-    #056534 0%,   /* Dark green above wave */
-    #056534 59%,
-    #ffffff 60%,  /* solid green until wave starts */
-    #ffffff 100%  /* white below wave */
-  );
-  color: #0f172a;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-top: clamp(4rem, 18vh, 8rem);
+  background: linear-gradient(to bottom, #076535 70%, #FAFCFF 70%);
 }
 
 .hero {
@@ -25,105 +21,66 @@
 }
 
 .heroLogo {
-  width: clamp(10rem, 22vw, 15rem);
+  width: clamp(10rem, 15vw, 13rem);
   height: auto;
+  margin-top: -3rem;
 }
 
 .heroSubtitle {
   margin: 0;
+  margin-top: -0.5rem;
+  margin-left: 1rem;
   font-size: clamp(0.9rem, 1.8vw, 1.05rem);
   color: rgba(255, 255, 255, 0.85);
-  font-weight: 500;
+  font-weight: 300;
 }
 
 /* Title floating near top left (on wave) */
 .registerTitle {
-  position: absolute;
-  top: 70%;
-  left: 5%;
+  position: relative;
+  align-items: center;
+  bottom: 46%;
+  position: absolute; 
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #000000;
   z-index: 5;
 }
 
-/* == WAVE CONTAINER == */
-.waveContainer {
-  display: flex;
-  justify-content: center;
-  margin-top: 4rem;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.waveDesktop {
-  width: 1920px;
-  height: 500px;   
-  object-fit: cover;
-}
-
-.waveMobile {
-  display: block;
-  width: 600px;
-  height: 200px;
-  object-fit: cover;
-}
-
-/* Switch to desktop wave when screen ≥ 640px */
-@media (min-width: 640px) {
-  .waveDesktop {
-    display: block;
-  }
-  .waveMobile {
-    display: none;
-  }
-}
-
-@media (min-width: 640px) {
-  .waveContainer {
-    height: auto;
-    max-height: 60vh;
-    top: auto;
-  }
-
-  .waveDesktop {
-    display: block;
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    object-position: bottom;
-  }
-
-  .waveMobile {
-    display: none;
-  }
+/* Title floating near top left (on wave) */
+.registerTitle {
+  position: relative;
+  align-items: center;
+  bottom: 46%;
+  position: absolute; 
+  font-size: 2rem;
+  font-weight: 700;
+  color: #000000;
+  z-index: 5;
 }
 
 /* == FORM == */
 .form {
-  margin-top: 3rem;
-  margin-bottom: 2rem;
+  margin-top: 12rem;             /* less gap from top */   
   width: 100%;
-  max-width: 500px;
-  padding: 1.5rem;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  box-shadow: 0 4px 12px rgba(221, 230, 233, 0.06);
+  max-width: 500px;             /* narrower form */       
+  border-radius: 0.5rem;        /* smaller corner radius */
+  box-shadow: 0 2px 6px rgba(221, 230, 233, 0.08);
   z-index: 2;
+  transform: scale(0.7);       /* subtle visual shrink */
 }
 
 .formGroup {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.9rem;
 }
 
 /* Form labels */
 .formGroup label {
   font-size: 0.95rem;
-  font-weight: 100;
-  margin-bottom: 0.4rem;
+  font-weight: 300;
+  margin-bottom: 0.1rem;
   color: #000000;
 }
 
@@ -166,15 +123,52 @@
   font-weight: 500;
 }
 
-/* Button styles for secondary actions */
-.actionBtnSecondary {
-  background-color: #6c757d !important;
-  border: 1px solid #6c757d !important;
+.registerButton {
+  display: block;              
+  width: 50%;                 
+  margin: 1rem auto;          
+  padding: 0.7rem 1rem;
+  background-color: #87BD40;
+  color: #ffffff;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.actionBtnSecondary:hover {
-  background-color: #5a6268 !important;
-  border-color: #545b62 !important;
+/* Hover */
+.registerButton:hover {
+  background-color: #8eb95e;       
+  transform: scale(1.02);
+}
+
+/* Active (when pressed) */
+.registerButton:active {
+  background-color: #7fa86f;
+  transform: scale(0.98);
+}
+
+.authFooter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;        /* space above the text */
+  font-size: 1rem;
+  color: #1f2937;
+}
+
+.loginLink {
+  color: #87BD40;          /* same green as button */
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loginLink:hover {
+  text-decoration: underline;
 }
 
 /* Enhanced Error Message Styles */
@@ -244,5 +238,69 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Wave container positioned at bottom */
+.waveContainer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.waveDesktop {
+  display: none;
+  width: 100%;
+  height: 24rem;
+}
+
+.waveMobile {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .waveContainer {
+    bottom: 5rem;
+    height: 50rem; 
+    max-height: 60vh;
+    top: auto;
+  }
+
+  .waveDesktop {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+  .waveMobile {
+    display: none;
+  }
+
+  .registerTitle {
+    align-items: center;
+    position:fixed;
+    top: 44%;
+    font-size: 2rem;      
+  }
+
+  .form {
+    margin-top: 10rem;    /* push down to balance with taller wave */
+    max-width: 500px;     /* a bit wider */
+    transform: scale(0.7);/* subtle shrink if you like the compact look */
+  }
+
+  .form input,
+  .form button {
+    font-size: 1rem;
+    padding: 0.7rem 1rem;
   }
 }
