@@ -4,16 +4,19 @@ import Image from "next/image"
 import styles from "./page.module.css"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import LoadingOverlay from "@/components/loading"
 
 export default function Page() {
   const router = useRouter()
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setError("")
+    setLoading(true);
     try {
       const resp = await fetch("/api/authentication/login", {
         method: "POST",
@@ -31,9 +34,12 @@ export default function Page() {
           (typeof body === "string" ? `: ${body}` : `: ${JSON.stringify(body)}`)
         )
       }
-      router.push("/dashboard")
+      const timer = setTimeout(() => {
+        router.push("/dashboard")
+      }, 2500)
     } catch (err: any) {
       setError(err?.message ?? "Login failed")
+      setLoading(false); 
     }
   }
 
@@ -86,6 +92,8 @@ export default function Page() {
           </div>
         </div>
       </main>
+
+      <LoadingOverlay show={loading} />
     </>
   )
 }
