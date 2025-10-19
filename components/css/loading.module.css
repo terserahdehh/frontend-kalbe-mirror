@@ -19,9 +19,8 @@
 }
 
 .heroLogo {
-  width: clamp(8rem, 14vw, 12rem);
+  width: 15rem;
   height: auto;
-  filter: brightness(0) invert(1); /* make white if background is dark */
 }
 
 .spinner {
