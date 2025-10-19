@@ -36,7 +36,7 @@ export default function Home() {
         </button>
       </div>
 
-      <WaveBanner />
+      <WaveBanner/>
     </main>
   )
 }
