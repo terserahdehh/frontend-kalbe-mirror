@@ -1,0 +1,36 @@
+/* Wave container positioned at bottom */
+.waveContainer {
+  position: absolute;
+  bottom: var(--wave-bottom, 0);
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: var(--wave-h-mobile, 27rem);  /* default mobile height */
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.waveDesktop {
+  display: none;
+  width: 100%;
+  height: var(--wave-h-desktop, auto);
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.waveMobile {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .waveContainer {
+    height: var(--wave-h-desktop, auto);
+    max-height: var(--wave-maxh-desktop, 60vh);
+    top: auto;
+  }
+  .waveDesktop { display: block; }
+  .waveMobile  { display: none; }
+}
