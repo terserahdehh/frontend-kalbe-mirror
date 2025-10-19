@@ -4,20 +4,28 @@ import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar";
 
-// ====== CONFIG: base URL backend Django ======
-const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
+/** ========= CONFIG: Backend base URL (client-visible) =========
+ * Make sure this is set in Vercel:
+ *   NEXT_PUBLIC_BACKEND_URL = https://your-backend-domain-or-ip:port
+ */
+const DJANGO_BASE =
+  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
 
-// Ambil CSRF token + set cookie 'csrftoken'
+/** Safe URL joiner to avoid "undefined/..." and double slashes */
+const toURL = (path: string) => new URL(path, DJANGO_BASE).toString();
+
+/** Fetch CSRF token (and set 'csrftoken' cookie via credentials: 'include') */
 async function getCsrfToken() {
-  const res = await fetch(`${DJANGO_BASE}/api/csrf/`, {
-    credentials: "include", // Wajib biar cookie 'csrftoken' ke-set
+  const res = await fetch(toURL("/api/csrf/"), {
+    credentials: "include",
   });
-  const data = await res.json().catch(() => ({}));
-  return data?.csrfToken as string | undefined;
+  // If backend returns JSON like { csrfToken: "..." }, read it; otherwise tolerate empty
+  const data = await res.json().catch(() => ({} as any));
+  return (data?.csrfToken as string | undefined) ?? undefined;
 }
 
 export default function AccountsSettingsPage() {
-  // --- OTP reset state ---
+  // --- OTP/reset state ---
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
@@ -74,30 +82,34 @@ export default function AccountsSettingsPage() {
     setOtpMsg(null);
     setOtpErr(null);
     try {
-      // 1) ambil CSRF
+      // 1) Get CSRF (sets cookie)
       const csrf = await getCsrfToken();
 
-      // 2) POST ke Django (bukan /api/ Next.js)
+      // 2) POST to Django (not Next.js /api)
       const res = await fetch(
-        `${DJANGO_BASE}/accounts/password-reset/otp/request/`,
+        toURL("/accounts/password-reset/otp/request/"),
         {
           method: "POST",
-          credentials: "include", // kirim cookie csrftoken balik
+          credentials: "include", // send csrftoken cookie back
           headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": csrf ?? "", // header wajib
+            "X-CSRFToken": csrf ?? "",
           },
           body: JSON.stringify({ email }),
         }
       );
 
-      if (!res.ok) throw new Error("Gagal mengirim OTP.");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({} as any));
+        throw new Error(err?.error || "Gagal mengirim OTP.");
+      }
+
       setOtpMsg(
         "Jika email terdaftar, kode OTP telah dikirim (berlaku 10 menit)."
       );
       setCooldown(60); // anti-spam
     } catch (e: any) {
-      setOtpErr(e.message || "Terjadi kesalahan saat mengirim OTP.");
+      setOtpErr(e?.message || "Terjadi kesalahan saat mengirim OTP.");
     } finally {
       setOtpBusy(false);
     }
@@ -114,7 +126,7 @@ export default function AccountsSettingsPage() {
       const csrf = await getCsrfToken();
 
       const res = await fetch(
-        `${DJANGO_BASE}/accounts/password-reset/otp/confirm/`,
+        toURL("/accounts/password-reset/otp/confirm/"),
         {
           method: "POST",
           credentials: "include",
@@ -126,7 +138,7 @@ export default function AccountsSettingsPage() {
         }
       );
 
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(() => ({} as any));
       if (!res.ok) throw new Error(data?.error || "Gagal mengubah password.");
 
       setOkMsg("Password berhasil diubah.");
@@ -143,7 +155,7 @@ export default function AccountsSettingsPage() {
   return (
     <div className={styles.page}>
       {/* NAVBAR */}
-      <Navbar title="Pengaturan"/>
+      <Navbar title="Pengaturan" />
 
       {/* CONTENT */}
       <main className={styles.content}>
@@ -169,8 +181,9 @@ export default function AccountsSettingsPage() {
                   type="button"
                   onClick={requestOtp}
                   disabled={!email || otpBusy || cooldown > 0}
-                  className={`${styles.btn} ${styles.inlineBtn} ${!email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
-                    }`}
+                  className={`${styles.btn} ${styles.inlineBtn} ${
+                    !email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
+                  }`}
                 >
                   {otpBusy
                     ? "Mengirim…"
@@ -245,8 +258,9 @@ export default function AccountsSettingsPage() {
               <button
                 type="submit"
                 disabled={!valid || busy}
-                className={`${styles.btn} ${!valid || busy ? styles.btnDisabled : ""
-                  }`}
+                className={`${styles.btn} ${
+                  !valid || busy ? styles.btnDisabled : ""
+                }`}
               >
                 {busy ? "Menyimpan…" : "Ubah Password"}
               </button>
