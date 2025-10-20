@@ -3,11 +3,13 @@
 import { useRef, useState, type KeyboardEvent } from "react"
 import styles from "./page.module.css"
 import { Navbar } from "@/components/navbar"
+import { Footer } from "@/components/footer"
 
 type StructuredData = Record<string, any>
 
 const ENDPOINT = "/api/ocr"
 const CSV_EXPORT_ENDPOINT = "/api/csv-export"
+const SAVE_DB_ENDPOINT = "/api/save-to-db"
 
 function coerceToStrings(data: StructuredData) {
   if (!data || typeof data !== "object") return data
@@ -30,12 +32,14 @@ function coerceToStrings(data: StructuredData) {
 export default function Page() {
   const inputRef = useRef<HTMLInputElement>(null)
   const dropRef = useRef<HTMLLabelElement>(null)
+  const [showPreview, setShowPreview] = useState(false) // Declare setShowPreview
 
   const [visible, setVisible] = useState(false)
   const [meta, setMeta] = useState<string>("")
   const [prettyJson, setPrettyJson] = useState<string>("{}")
   const [lastFileName, setLastFileName] = useState<string>("")
   const [exporting, setExporting] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   const onKeyDownDrop = (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -56,6 +60,7 @@ export default function Page() {
     setVisible(true)
     setMeta("Memproses…")
     setPrettyJson("")
+    setShowPreview(false)
 
     const form = new FormData()
     form.append("pdf", file)
@@ -137,10 +142,53 @@ export default function Page() {
     }
   }
 
+  const onSaveToDatabase = async () => {
+    try {
+      setSaving(true)
+      const jsonText = prettyJson && prettyJson.trim()
+      if (!jsonText || jsonText === "{}") {
+        setMeta("Tidak ada data untuk disimpan")
+        return
+      }
+      let payload: any
+      try {
+        payload = JSON.parse(jsonText)
+      } catch {
+        setMeta("Format JSON tidak valid untuk disimpan")
+        return
+      }
+
+      const datasetName = (lastFileName || "hasil").replace(/\.[^.]+$/, "")
+      const res = await fetch(SAVE_DB_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: datasetName,
+          source_json: payload,
+        }),
+      })
+
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(text || "Gagal menyimpan ke database")
+      }
+
+      const result = await res.json()
+      setMeta(prev => prev.replace(/<span style="color:#b42318">.*<\/span>/, "") + 
+        ` • <span style="color:#16a34a">Berhasil disimpan ke database (ID: ${result.id})</span>`)
+
+    } catch (err: any) {
+      setMeta(err?.message ?? "Terjadi kesalahan saat menyimpan ke database")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const onClear = () => {
     setVisible(false)
     setPrettyJson("{}")
     setMeta("")
+    setShowPreview(false) // Use setShowPreview
     if (inputRef.current) inputRef.current.value = ""
   }
 
@@ -150,7 +198,7 @@ export default function Page() {
       <Navbar title="Semua / Pencobaan Docs" />
 
       {/* CONTENT */}
-      <main>
+      <main className="flex-1">
         <section className={styles.content}>
           {/* Info icon */}
           <a className={styles.infoBtn} href="#" aria-label="Info">
@@ -216,13 +264,14 @@ export default function Page() {
         {visible && (
           <section id="resultPanel" className={styles.panel} aria-live="polite">
             <h3>Hasil Ekstraksi</h3>
+            <pre id="jsonOut">{prettyJson}</pre>
             <div
               className={styles.meta}
               id="meta"
               /* eslint-disable-next-line react/no-danger */
               dangerouslySetInnerHTML={{ __html: meta }}
             />
-            <pre id="jsonOut">{prettyJson}</pre>
+
             <div className={styles.actions}>
               <button className={styles.btn} id="downloadBtn" type="button" onClick={onDownload}>
                 Unduh JSON
@@ -236,6 +285,15 @@ export default function Page() {
               >
                 {exporting ? "Mengekspor…" : "Ekspor CSV"}
               </button>
+              <button
+                className={styles.btn}
+                type="button"
+                onClick={onSaveToDatabase}
+                disabled={saving}
+                aria-label="Simpan ke Database"
+              >
+                {saving ? "Menyimpan…" : "Simpan ke Database"}
+              </button>
               <button className={`${styles.btn} ${styles.btnSecondary}`} type="button" id="clearBtn" onClick={onClear}>
                 Bersihkan
               </button>
@@ -243,6 +301,9 @@ export default function Page() {
           </section>
         )}
       </main>
+
+      <Footer />
+
     </>
   )
 }
