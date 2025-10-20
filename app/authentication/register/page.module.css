@@ -1,12 +1,11 @@
 .page {
   position: relative;
-  height: 100vh;
-  height: 100svh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
   overflow: hidden;
+  justify-content: flex-start;
   padding-top: clamp(4rem, 18vh, 8rem);
   background: linear-gradient(to bottom, #076535 50%, #FAFCFF 50%);
 }
@@ -38,11 +37,12 @@
 
 /* Title floating near top left (on wave) */
 .registerTitle {
-  position: relative;
+  display: flex;
   align-items: center;
-  bottom: 49%;
-  position: absolute; 
-  font-size: 2rem;
+  margin-right: 8rem;
+  margin-top: -27rem;
+  padding-bottom: 1.5rem;
+  font-size: 3rem;
   font-weight: 700;
   color: #000000;
   z-index: 5;
@@ -50,7 +50,7 @@
 
 /* == FORM == */
 .form {
-  margin-top: 11rem;             /* less gap from top */   
+  margin-top: 22rem;             /* less gap from top */   
   width: 100%;
   max-width: 500px;             /* narrower form */       
   border-radius: 0.5rem;        /* smaller corner radius */
@@ -221,6 +221,31 @@
   animation: fadeIn 0.2s ease-out;
 }
 
+/* Reserve a fixed space for messages so layout doesn't shift */
+.statusSlot {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: 72px;           /* tweak as you like (fits 1–2 lines) */
+  margin-bottom: 1.5rem;
+  z-index: 2;
+}
+
+/* The actual message box is taken out of flow but sits inside the slot */
+.statusInner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+}
+
+/* Optional: when no message, keep the slot but hide the inner box */
+.hidden {
+  visibility: hidden;     /* preserves space for screen readers if needed */
+}
+
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -231,11 +256,17 @@
 }
 
 @media (min-width: 640px) {
+  .page {
+    overflow: auto;
+  }
+  /* Title floating near top left (on wave) */
   .registerTitle {
     align-items: center;
-    position:fixed;
-    top: 44%;
-    font-size: 2rem;      
+    margin-right: 8rem;
+    margin-top: -16.8rem;
+    font-size: 3rem;
+    font-weight: 700;
+    z-index: 5;
   }
 
   .form {

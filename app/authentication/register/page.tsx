@@ -91,17 +91,22 @@ export default function Register() {
         }
       />
 
-      <h1 className={styles.registerTitle}>Daftar</h1>
-
-      {message && (
-        <div className={styles.messageContainer}>
-          <div className={message.includes("❌") ? styles.errorMessage : styles.successMessage}>
-            {message}
-          </div>
+      <div className={styles.statusSlot} aria-live="polite" aria-atomic>
+        <div
+          className={`${styles.statusInner} ${
+            message ? "" : styles.hidden
+          }`}
+        >
+          {message && (
+            <div className={message.includes("❌") ? styles.errorMessage : styles.successMessage}>
+              {message}
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <form onSubmit={handleRegister} className={styles.form}>
+        <h1 className={styles.registerTitle}>Daftar</h1>
         <div className={styles.formGroup}>
           <label htmlFor="username">Username</label>
           <input 
