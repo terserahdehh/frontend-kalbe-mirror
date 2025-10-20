@@ -255,7 +255,7 @@
   }
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .page {
     overflow: auto;
   }
@@ -263,7 +263,7 @@
   .registerTitle {
     align-items: center;
     margin-right: 8rem;
-    margin-top: -16.8rem;
+    margin-top: -15.7rem;
     font-size: 3rem;
     font-weight: 700;
     z-index: 5;
