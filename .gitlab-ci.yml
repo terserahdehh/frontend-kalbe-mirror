@@ -2,7 +2,6 @@ image: node:22.14.0
 
 stages:
   - build
-  - build-sonar
 
 variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
@@ -28,31 +27,3 @@ create-pages:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-build-sonar:
-  stage: build-sonar
-  before_script:
-    - npm ci --cache .npm --prefer-offline
-    - apt-get update && apt-get install -y wget unzip
-    - wget -O sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip
-    - unzip sonar-scanner.zip
-    - mv sonar-scanner-* sonar-scanner
-    - export PATH=$PATH:$(pwd)/sonar-scanner/bin
-  cache:
-    policy: pull-push
-    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
-    paths:
-      - "${SONAR_USER_HOME}/cache"
-      - sonar-scanner/
-  script:
-    - sonar-scanner
-      -Dsonar.host.url="${SONAR_HOST_URL}"
-      -Dsonar.login="${SONAR_TOKEN}"
-      -Dsonar.projectKey="${CI_PROJECT_PATH_SLUG}"
-      -Dsonar.projectName="${CI_PROJECT_NAME}"
-      -Dsonar.sources=.
-      -Dsonar.exclusions="node_modules/**,out/**,.next/**,*.config.js"
-  allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'develop'
