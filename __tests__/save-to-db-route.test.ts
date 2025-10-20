@@ -49,5 +49,39 @@ describe("POST /api/save-to-db", () => {
     expect(json).toEqual(mockData)
   })
 
-  
+  it("❌ should handle Django returning error response", async () => {
+    ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      text: async () => "Bad Request",
+    })
+
+    const req = new Request("http://localhost/api/save-to-db", {
+      method: "POST",
+      body: JSON.stringify({ name: "failcase", source_json: {} }),
+    })
+
+    const res = await POST(req)
+    const json = await res.json()
+
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(res.status).toBe(400)
+    expect(json).toEqual({ error: "Bad Request" })
+  })
+
+  it("❌ should handle thrown exception", async () => {
+    ;(global.fetch as jest.Mock).mockRejectedValueOnce(new Error("Network down"))
+
+    const req = new Request("http://localhost/api/save-to-db", {
+      method: "POST",
+      body: JSON.stringify({ name: "crashcase", source_json: {} }),
+    })
+
+    const res = await POST(req)
+    const json = await res.json()
+
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(res.status).toBe(500)
+    expect(json.error).toContain("Network down")
+  })
 })
