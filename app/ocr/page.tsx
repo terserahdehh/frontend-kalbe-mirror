@@ -28,6 +28,7 @@ export default async function Page() {
     redirect("/kalbe") // 🔁 also fallback if fetch throws
   }
 
-  // ✅ Authenticated — render client-side component
+  //  Authenticated — render client-side component
   return <OcrClient />
 }
+
