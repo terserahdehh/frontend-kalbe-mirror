@@ -75,23 +75,22 @@ export default function Register() {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
+      
+      <WaveBannerWhiteLong
+        style={
+          {
+            "--wave-mobile-scaleY": 2,
+            "--wave-tablet-scaleY": 2,
+            "--wave-desktop-scaleY": 1.33, 
+          } as React.CSSProperties
+        }
+      />
+      
       <section className={styles.hero}>
         <img src="/kalbe-logo-2.svg" alt="Kalbe DNA logo" className={styles.heroLogo} />
         <p className={styles.heroSubtitle}>Selamat datang kembali</p>
       </section>
-
-      <WaveBannerWhiteLong
-        style={
-          {
-            "--wave-bottom-mobile": "16rem",
-            "--wave-bottom": "36rem",
-            "--wave-mg-mobile": "-28rem", 
-          } as React.CSSProperties
-        }
-      />
-
-      <h1 className={styles.registerTitle}>Daftar</h1>
 
       {message && (
         <div className={styles.messageContainer}>
@@ -102,6 +101,8 @@ export default function Register() {
       )}
 
       <form onSubmit={handleRegister} className={styles.form}>
+        <h1 className={styles.registerTitle}>Daftar</h1>
+
         <div className={styles.formGroup}>
           <label htmlFor="username">Username</label>
           <input 
@@ -186,6 +187,8 @@ export default function Register() {
           <a href="/authentication/login" className={styles.loginLink}>Login</a>
         </div>
       </form>
-    </main>
+
+      <div className={styles.foot} />
+    </div>
   )
 }

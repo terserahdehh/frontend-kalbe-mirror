@@ -1,42 +1,45 @@
-/* Root container pinned to bottom */
 .container {
-  position: absolute;
-  bottom: var(--wave-bottom-mobile, 0);
-  margin-bottom: var(--wave-mg-mobile, 0);
-  left: 0;
-  right: 0;
+  position: absolute; 
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
 }
 
-/* Mobile image (shown < 640px) */
+/* Mobile wave image */
 .mobile {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
 
-/* Desktop image (shown >= 640px) */
-.desktop {
-  display: none;
-  width: 100%;
-  height: var(--wave-h-desktop, auto);
-  object-fit: contain;
+  /* push curve down + shorten */
+  transform: 
+    translateY(var(--wave-mobile-transY, 163%)) 
+    scaleY(var(--wave-mobile-scaleY, 1.23)); 
+
+  transform-origin: bottom;
+  object-fit: cover;
   object-position: bottom;
 }
 
-@media (min-width: 640px) {
-  .container {
-    bottom: var(--wave-bottom, 0);
-    height: var(--wave-h-desktop, 50rem);
-    max-height: var(--wave-maxh-desktop, 60vh);
-    top: auto;
+.desktop  { 
+  display: none;
+  z-index: 0; }
+
+@media only screen and (min-width: 768px) {
+  .desktop {
+  display: block;
+  width: 100%;
+  transform: 
+    translateY(var(--wave-tablet-transY, 80%)) 
+    scaleY(var(--wave-tablet-scaleY, 1.4)); 
+  }
+  .mobile  { display: none; }
+}
+
+@media (min-width: 992px) {
+  .desktop {
+  transform: 
+    translateY(var(--wave-desktop-transY, 38%)) 
+    scaleY(var(--wave-desktop-scaleY, 1.3)); 
   }
 
-  .desktop { display: block; }
   .mobile  { display: none; }
 }

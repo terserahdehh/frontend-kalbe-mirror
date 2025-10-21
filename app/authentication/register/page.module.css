@@ -1,60 +1,54 @@
 .page {
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  overflow: hidden;
-  padding-top: clamp(4rem, 18vh, 8rem);
-  background: linear-gradient(to bottom, #076535 50%, #FAFCFF 50%);
+    position:relative;
+    overflow:hidden;
+    background: #076535;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    z-index: 0;
+}
+
+.foot {
+  position: fixed;        /* stick to bottom of the screen */
+  left: 0;                /* align to left edge */
+  bottom: 0;              /* align to bottom edge */
+  width: 100%;            /* span full width of screen */
+  height: 20vh;            
+  background-color: #FAFCFF;
 }
 
 .hero {
-  display: flex;
-  flex-direction: column;
+  position: fixed;    /* make z-index take effect */
+  z-index: 2;            /* above .foot and any waves at z=0/1 */
   align-items: center;
-  gap: 0.25rem;
   text-align: center;
-  z-index: 1;
+  padding-top: clamp(3rem, 8vh, 3rem);
 }
 
 .heroLogo {
-  width: clamp(10rem, 15vw, 13rem);
+  width: clamp(11rem, 15vw, 13rem);
   height: auto;
-  margin-top: -3rem;
+  margin-top: 0;         /* remove the negative margin */
 }
 
 .heroSubtitle {
   margin: 0;
-  margin-top: -0.5rem;
-  margin-left: 1rem;
+  /* remove negative margin here too */
   font-size: clamp(0.9rem, 1.8vw, 1.05rem);
   color: rgba(255, 255, 255, 0.85);
   font-weight: 300;
 }
 
-
-/* Title floating near top left (on wave) */
-.registerTitle {
-  position: relative;
-  align-items: center;
-  bottom: 49%;
-  position: absolute; 
-  font-size: 2rem;
-  font-weight: 700;
-  color: #000000;
-  z-index: 5;
-}
-
 /* == FORM == */
 .form {
-  margin-top: 11rem;             /* less gap from top */   
+  position: fixed;
+  padding-top: clamp(3rem, 8vh, 3rem);
+  top: 10rem;
   width: 100%;
   max-width: 500px;             /* narrower form */       
-  border-radius: 0.5rem;        /* smaller corner radius */
-  box-shadow: 0 2px 6px rgba(221, 230, 233, 0.08);
   z-index: 2;
   transform: scale(0.7);       /* subtle visual shrink */
 }
@@ -86,6 +80,15 @@
 
 .formGroup input:focus {
   border-color: #14532d;
+}
+
+/* Title floating near top left (on wave) */
+.registerTitle {
+  font-size: 3rem;
+  font-weight: 700;
+  padding-bottom: 1.5rem;
+  color: #000000;
+  z-index: 5;
 }
 
 /* OTP Verification specific styles */
@@ -230,23 +233,18 @@
   }
 }
 
-@media (min-width: 640px) {
-  .registerTitle {
-    align-items: center;
-    position:fixed;
-    top: 44%;
-    font-size: 2rem;      
-  }
+/* Other screen sizes */
 
+@media only screen and (min-width: 768px) {
   .form {
-    margin-top: 10rem;    /* push down to balance with taller wave */
-    max-width: 500px;     /* a bit wider */
-    transform: scale(0.7);/* subtle shrink if you like the compact look */
-  }
+    top: 11rem;
+    max-width: 500px; 
+}
+}
 
-  .form input,
-  .form button {
-    font-size: 1rem;
-    padding: 0.7rem 1rem;
+@media (min-width: 992px) {
+  .form {
+    top: 12rem;
+    max-width: 500px; 
   }
 }
