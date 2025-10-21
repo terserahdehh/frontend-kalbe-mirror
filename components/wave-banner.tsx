@@ -1,6 +1,6 @@
 "use client";
 
-import styles from "./css/wave-banner-test.module.css";
+import styles from "./css/wave-banner.module.css";
 
 type Props = {
   style?: React.CSSProperties; 
