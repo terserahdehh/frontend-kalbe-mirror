@@ -5,12 +5,14 @@ import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar";
 
 // ====== CONFIG: base URL backend Django ======
-const DJANGO_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
-if (!DJANGO_BASE || DJANGO_BASE === "undefined") {
+// Pastikan di .env.local: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000 (tanpa trailing slash)
+const RAW_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
+if (!RAW_BASE || RAW_BASE === "undefined") {
   throw new Error(
     "ENV NEXT_PUBLIC_DJANGO_BASE belum diset. Tambahkan di .env.local, contoh: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000"
   );
 }
+const DJANGO_BASE = RAW_BASE.replace(/\/+$/, ""); // hapus trailing slash kalau ada
 
 // Ambil CSRF token + set cookie 'csrftoken'
 async function getCsrfToken() {
@@ -127,8 +129,8 @@ export default function AccountsSettingsPage() {
             "Content-Type": "application/json",
             "X-CSRFToken": csrf ?? "",
           },
-          // ✅ backend expect 'new_password', bukan 'password'
-          body: JSON.stringify({ email, otp, new_password: newPass }),
+          // ✅ backend expect 'password' (bukan 'new_password')
+          body: JSON.stringify({ email, otp, password: newPass }),
         }
       );
 
