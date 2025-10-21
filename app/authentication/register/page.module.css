@@ -1,12 +1,12 @@
 .page {
     position:relative;
-    overflow:hidden;
     background: #076535;
-
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
+    height: 100%;
 
     z-index: 0;
 }
