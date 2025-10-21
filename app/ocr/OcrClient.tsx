@@ -13,6 +13,8 @@ type PdfJsLib = {
 // ---------- Config ----------
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || ""; // e.g. http://127.0.0.1:8000
 const OCR_ENDPOINT = process.env.NEXT_PUBLIC_OCR_ENDPOINT || `${API_BASE}/ocr_test_page/`;
+const SAVE_DB_ENDPOINT = "/api/save-to-db"  
+
 
 // REST endpoints for annotations/docs/comments
 const ANN_LIST = (docId: number | null, patId: number | null) =>
@@ -112,6 +114,7 @@ export default function Page() {
 
   // CSV exporting state
   const [exporting, setExporting] = useState(false);
+  const [saving, setSaving] = useState(false)
 
   // Keyboard access for dropzone
   const onKeyDownDrop = (e: KeyboardEvent) => {
@@ -639,7 +642,49 @@ export default function Page() {
     } finally {
       setExporting(false);
     }
+
   };
+  const onSaveToDatabase = async () => {
+    try {
+      setSaving(true)
+      const jsonText = prettyJson && prettyJson.trim()
+      if (!jsonText || jsonText === "{}") {
+        setMeta("Tidak ada data untuk disimpan")
+        return
+      }
+      let payload: any
+      try {
+        payload = JSON.parse(jsonText)
+      } catch {
+        setMeta("Format JSON tidak valid untuk disimpan")
+        return
+      }
+
+      const datasetName = (lastFileName || "hasil").replace(/\.[^.]+$/, "")
+      const res = await fetch(SAVE_DB_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: datasetName,
+          source_json: payload,
+        }),
+      })
+
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(text || "Gagal menyimpan ke database")
+      }
+
+      const result = await res.json()
+      setMeta(prev => prev.replace(/<span style="color:#b42318">.*<\/span>/, "") + 
+        ` • <span style="color:#16a34a">Berhasil disimpan ke database (ID: ${result.id})</span>`)
+
+    } catch (err: any) {
+      setMeta(err?.message ?? "Terjadi kesalahan saat menyimpan ke database")
+    } finally {
+      setSaving(false)
+    }
+  }
 
   // Top (existing) UI
   const onDownload = () => {
@@ -760,6 +805,15 @@ export default function Page() {
                 aria-label="Ekspor CSV"
               >
                 {exporting ? "Mengekspor…" : "Ekspor CSV"}
+              </button>
+                <button
+                className={styles.btn}
+                type="button"
+                onClick={onSaveToDatabase}
+                disabled={saving}
+                aria-label="Simpan ke Database"
+              >
+                {saving ? "Menyimpan…" : "Simpan ke Database"}
               </button>
               <button className={`${styles.btn} ${styles.btnSecondary}`} type="button" id="clearBtn" onClick={onClear}>
                 Bersihkan
