@@ -132,7 +132,7 @@ export default function PasswordReset() {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section className={styles.hero}>
         <img
           src="/kalbe-logo-2.svg"
@@ -145,10 +145,9 @@ export default function PasswordReset() {
       <WaveBannerWhiteLong
         style={
           {
-            "--wave-bottom-mobile": "-8.5rem",
-            "--wave-h-desktop": "auto",
-            "--wave-maxh-desktop": "37rem",
-            "--wave-h-mobile": "42rem",
+            "--wave-mobile-scaleY": 2,
+            "--wave-tablet-scaleY": 2,
+            "--wave-desktop-scaleY": 1.33, 
           } as React.CSSProperties
         }
       />
@@ -257,6 +256,8 @@ export default function PasswordReset() {
           </a>
         </div>
       </form>
-    </main>
+
+      <div className={styles.foot} />
+    </div>
   );
 }

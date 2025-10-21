@@ -1,48 +1,55 @@
 .page {
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-top: clamp(4rem, 18vh, 8rem);
-  background: linear-gradient(to bottom, #076535 70%, #FAFCFF 70%);
+    position:relative;
+    background: #076535;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+
+    z-index: 0;
+}
+
+.foot {
+  position: fixed;        /* stick to bottom of the screen */
+  left: 0;                /* align to left edge */
+  bottom: 0;              /* align to bottom edge */
+  width: 100%;            /* span full width of screen */
+  height: 20vh;            
+  background-color: #FAFCFF;
 }
 
 .hero {
-  display: flex;
-  flex-direction: column;
+  position: fixed;    /* make z-index take effect */
+  z-index: 2;            /* above .foot and any waves at z=0/1 */
   align-items: center;
-  gap: 0.25rem;
   text-align: center;
-  z-index: 5;
+  padding-top: clamp(3rem, 8vh, 3rem);
 }
 
 .heroLogo {
-  width: clamp(10rem, 15vw, 13rem);
+  width: clamp(11rem, 15vw, 13rem);
   height: auto;
-  margin-top: -6rem;
+  margin-top: 0;         /* remove the negative margin */
 }
 
 .heroSubtitle {
   margin: 0;
-  margin-top: 0.3rem;
-  margin-left: 1rem;
-  font-size: 1.5rem;
+  /* remove negative margin here too */
+  font-size: clamp(0.9rem, 1.8vw, 1.05rem);
   color: rgba(255, 255, 255, 0.85);
-  font-weight: 400;
+  font-weight: 300;
 }
-
 
 /* == FORM == */
 .form {
-  margin-top: 4rem;
+  position: fixed;
+  padding-top: clamp(3rem, 8vh, 3rem);
+  top: 9rem;
   width: 100%;
   max-width: 500px;             /* narrower form */       
-  border-radius: 0.5rem;        /* smaller corner radius */
-  box-shadow: 0 2px 6px rgba(221, 230, 233, 0.08);
-  z-index: 10;
+  z-index: 2;
   transform: scale(0.7);       /* subtle visual shrink */
 }
 
@@ -66,16 +73,9 @@
   border: 1px solid #cbd5e1;
   border-radius: 0.4rem;
   font-size: 0.95rem;
-  font-weight: 600;
-  color: #076535;
+  font-weight: 100;
   outline: none;
   transition: border-color 0.2s ease;
-}
-
-.formGroup input::placeholder {
-  color: #9ca3af;         
-  font-weight: 300;      
-  opacity: 1;            
 }
 
 .formGroup input:focus {
@@ -269,16 +269,17 @@
   }
 }
 
-@media (min-width: 640px) {
+/* Other screen sizes */
+@media only screen and (min-width: 768px) {
   .form {
-    margin-top: 3rem;    /* push down to balance with taller wave */
-    max-width: 500px;     /* a bit wider */
-    transform: scale(0.7);/* subtle shrink if you like the compact look */
-  }
+    top: 10.6rem;
+    max-width: 500px; 
+}
+}
 
-  .form input,
-  .form button {
-    font-size: 1rem;
-    padding: 0.7rem 1rem;
+@media (min-width: 992px) {
+  .form {
+    top: 12rem;
+    max-width: 500px; 
   }
 }
