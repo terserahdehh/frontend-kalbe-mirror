@@ -1,0 +1,151 @@
+/* === VARS + RESET HANYA DI DALAM CHATBOT === */
+.vars {
+  /* semua custom props ditempel di wrapper ini */
+  --green:#2f5f36;
+  --green-strong:#3f6b46;
+  --green-strong-hover:#355a3a;
+  --green-200:#bfe3bf;
+  --bg:#f6f7f9;
+  --text:#111;
+  --white:#fff;
+  --shadow:0 8px 24px rgba(10,18,40,.06);
+  --side-bg: var(--green);
+  --side-border: rgba(255,255,255,.12);
+  --radius:12px;
+}
+
+/* reset “lokal” (PURE, karena mengandung kelas lokal) */
+.vars * { box-sizing: border-box; }
+
+/* Kamu boleh juga nolkan margin di root panel saja */
+.body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  min-height:100dvh;display:flex;flex-direction:column;
+}
+
+/* Header */
+.nav{
+  height:64px;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 12px;
+  box-shadow:var(--shadow);
+}
+.brand{font-weight:800;letter-spacing:.3px}
+.menu{display:flex;gap:12px;align-items:center;font-size:14px;opacity:.95}
+.menu a{color:#fff;text-decoration:none}
+
+/* Header toggle */
+.toggleSide{
+  width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.10);color:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+.toggleSide:hover{background:rgba(255,255,255,.18)}
+.toggleSide svg{display:block}
+
+/* Layout with collapsible sidebar */
+.wrap{
+  flex:1;display:grid;grid-template-columns:260px 1fr;gap:0;
+  align-items:stretch;transition:grid-template-columns .18s ease;
+  overflow-x:hidden;
+}
+.collapsed{grid-template-columns:0 1fr}
+
+/* Sidebar */
+.side{
+  background:var(--side-bg);color:#fff;border-right:1px solid var(--side-border);
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+}
+.sideHead{
+  padding:12px;border-bottom:1px solid var(--side-border);
+  display:flex;align-items:center;gap:10px;
+}
+.sideTitleBox{display:flex;flex-direction:column}
+.sideTitle{font-weight:800}
+.sideSub{opacity:.85;font-size:12px}
+.sideActions{padding:12px}
+.sideBtn{
+  width:100%;height:44px;border-radius:12px;border:0;
+  background:var(--green-strong);color:#fff;font-weight:700;letter-spacing:.2px;
+  cursor:pointer;
+}
+.sideBtn:hover{background:var(--green-strong-hover)}
+.sideList{overflow:auto;padding:6px 8px}
+.sideItem{
+  display:grid;grid-template-columns:1fr auto;align-items:center;
+  gap:8px;padding:10px;border-radius:10px;cursor:pointer;
+}
+.sideItem:hover{background:rgba(255,255,255,.08)}
+.active{background:rgba(255,255,255,.14);outline:1px solid rgba(255,255,255,.25)}
+.sideMeta{min-width:0}
+.sideTitleTxt{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidePrev{color:#e9f4ea;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sideIcons{display:flex;gap:6px}
+.iconBtn{
+  background:transparent;border:1px solid rgba(255,255,255,.28);
+  width:28px;height:28px;border-radius:8px;color:#fff;opacity:.9;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+.iconBtn:hover{opacity:1;background:rgba(255,255,255,.10)}
+
+/* Chat panel */
+.chat{
+  width:100%;
+  max-width:980px;
+  margin:22px auto;
+  display:flex;flex-direction:column;gap:14px;
+  height:calc(100dvh - 64px - 100px);
+  overflow:auto;
+  padding:14px 18px 14px 18px;
+  scrollbar-gutter:stable both-edges;
+}
+.empty{margin:auto;text-align:center;color:#8c98a9;display:flex;flex-direction:column;gap:10px}
+.emoji{font-size:32px}
+
+/* Bubbles */
+.msgRow{display:flex;gap:10px;align-items:flex-end}
+.user{justify-content:flex-end}
+.bubble{
+  max-width:min(72%,640px);
+  padding:12px 14px;border-radius:14px;box-shadow:var(--shadow);background:var(--white);
+  white-space: normal;overflow-wrap: break-word;word-break: keep-all;min-inline-size: 12ch;
+}
+.bBot{border-top-left-radius:8px}
+.bUser{background:var(--green-200);border-top-right-radius:8px}
+.avatar{
+  width:30px;height:30px;background:#163a1b;color:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 30px;
+}
+
+/* Composer */
+.composerWrap{width:100%;display:flex;justify-content:center;padding:0 16px 22px}
+.composer{
+  width:100%;
+  max-width:980px;
+  display:flex;gap:8px;align-items:center;background:#fff;
+  padding:8px 10px 8px 14px;border-radius:999px;box-shadow:var(--shadow);
+}
+.composer input{flex:1;border:none;outline:none;background:transparent;font:inherit;color:var(--text);padding:8px 4px}
+.send{
+  width:40px;height:40px;border:none;border-radius:50%;background:var(--green);
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.send:disabled{opacity:.5;cursor:not-allowed}
+
+@media (max-width:560px){
+  .wrap{grid-template-columns:1fr}
+  .side{display:none}
+  .composer{border-radius:14px}
+  .bubble{ max-width:90%; }
+}
+
+/* Thinking dots */
+.typing{display:inline-flex;gap:5px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:#a7bfa7;opacity:.7;animation:bounce 1s infinite ease-in-out}
+.dot:nth-child(2){animation-delay:.15s}
+.dot:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}
+
+/* Typewriter caret (black) */
+.caret{display:inline-block;width:2px;height:1.1em;background:#111;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
