@@ -1,36 +1,58 @@
-/* Wave container positioned at bottom */
-.waveContainer {
-  position: absolute;
-  bottom: var(--wave-bottom, 0);
-  left: 0;
-  right: 0;
+.container {
+  position: absolute; 
   width: 100%;
-  height: var(--wave-h-mobile, 27rem);  /* default mobile height */
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
+  max-height: 40vh;
 }
 
-.waveDesktop {
-  display: none;
+/* Mobile wave image */
+.mobile {
+  display: block;
   width: 100%;
-  height: var(--wave-h-desktop, auto);
-  object-fit: contain;
+  height: 100%;
+
+  /* push curve down + shorten */
+  transform: 
+    translateY(var(--wave-mobile-transY, 200%)) 
+    scaleY(var(--wave-mobile-scaleY, 3)); 
+
+  transform-origin: top;
+  object-fit: cover;
   object-position: bottom;
 }
 
-.waveMobile {
+.desktop  { 
+  display: none;
+  z-index: 0; }
+
+  
+
+@media only screen and (min-width: 576px) {
+  .desktop {
   display: block;
   width: 100%;
-  height: auto;
+  transform: 
+    translateY(var(--wave-tablet-transY, 220%)) 
+    scaleY(var(--wave-tablet-scaleY, 3.3)); 
+  }
+  .mobile  { display: none; }
 }
 
-@media (min-width: 640px) {
-  .waveContainer {
-    height: var(--wave-h-desktop, auto);
-    max-height: var(--wave-maxh-desktop, 60vh);
-    top: auto;
+@media (min-width: 792px) {
+  .desktop {
+  transform: 
+    translateY(var(--wave-desktop-transY, 162%)) 
+    scaleY(var(--wave-desktop-scaleY, 2)); 
   }
-  .waveDesktop { display: block; }
-  .waveMobile  { display: none; }
+
+  .mobile  { display: none; }
+}
+
+@media (min-width: 992px) {
+  .desktop {
+  transform: 
+    translateY(var(--wave-desktop-transY, 112%)) 
+    scaleY(var(--wave-desktop-scaleY, 2)); 
+  }
+
+  .mobile  { display: none; }
 }

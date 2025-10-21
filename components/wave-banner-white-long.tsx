@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import styles from "./css/wave-banner-white-long.module.css";
 
 type Props = {
-  /** Optional per-instance overrides via CSS variables */
   style?: CSSProperties
   className?: string;
 };

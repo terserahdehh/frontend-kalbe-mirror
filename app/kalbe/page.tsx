@@ -1,42 +1,42 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import styles from "./page.module.css"
 import { WaveBanner } from "@/components/wave-banner"
+import { useRouter } from "next/navigation"
 
 export default function Home() {
-  const router = useRouter()
+    const router = useRouter()
 
-  return (
-    <main className={styles.page}>
-      <section className={styles.hero} aria-labelledby="landing-title">
-        <img
-          src="/kalbe-logo-1.svg"
-          alt="Kalbe DNA logo"
-          className={styles.heroLogo}
-        />
-        <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
-      </section>
+    return (
+        <div className={styles.page}>
+            <WaveBanner />
 
-      <div className={styles.actions} aria-label="Primary actions">
-        <button
-          type="button"
-          onClick={() => router.push("authentication/login")}
-          className="actionBtn actionBtnPrimary"
-        >
-          Login
-        </button>
+            <section className={styles.hero} aria-labelledby="landing-title">
+                <img
+                    src="/kalbe-logo-1.svg"
+                    alt="Kalbe DNA logo"
+                    className={styles.heroLogo}
+                />
+                <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
+            </section>
 
-        <button
-          type="button"
-          onClick={() => router.push("authentication/register")}
-          className="actionBtn actionBtnSecondary"
-        >
-          Daftar
-        </button>
-      </div>
+            <div className={styles.actions} aria-label="Primary actions">
+                <button
+                    type="button"
+                    onClick={() => router.push("authentication/login")}
+                    className={styles.loginBtn}
+                >
+                    Login
+                </button>
 
-      <WaveBanner/>
-    </main>
-  )
+                <button
+                    type="button"
+                    onClick={() => router.push("authentication/register")}
+                    className={styles.registerBtn}
+                >
+                    Daftar
+                </button>
+            </div>
+        </div>
+    )
 }
