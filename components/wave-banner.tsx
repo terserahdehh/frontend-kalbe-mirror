@@ -17,7 +17,7 @@ export function WaveBanner({ style }: Props) {
       />
       
       <img
-        src="/wave.svg"
+        src="/wave-short.svg"
         alt=""
         aria-hidden="true"
         className={styles.mobile}
