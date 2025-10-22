@@ -1,0 +1,148 @@
+/* Main container styles */
+.container {
+  min-height: 100vh;
+  background-color: #f9fafb;
+}
+
+.navbar {
+  /* Assuming Navbar component handles its own styles */
+}
+
+.main {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 3rem 1.5rem;
+}
+
+.mainCentered {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 3rem 1rem;
+}
+
+.loadingSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.loadingTitle {
+  height: 2rem;
+  background-color: #e5e7eb;
+  border-radius: 0.25rem;
+  width: 12rem;
+  margin: 0 auto;
+}
+
+.loadingSection {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  background-color: white;
+}
+
+.loadingSectionTitle {
+  height: 1.5rem;
+  background-color: #e5e7eb;
+  border-radius: 0.25rem;
+  width: 8rem;
+  margin-bottom: 1rem;
+}
+
+.loadingItem {
+  height: 3rem;
+  background-color: #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.errorContainer {
+  border: 1px solid #fca5a5;
+  background-color: #fef2f2;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.errorText {
+  color: #dc2626;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111827;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.section {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.sectionTitle {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 1rem;
+}
+
+.noData {
+  color: #6b7280;
+  text-align: center;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.listItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background-color: #f9fafb;
+  border-radius: 0.5rem;
+  border: 1px solid #e5e7eb;
+}
+
+.itemName {
+  font-weight: 500;
+  color: #111827;
+}
+
+.itemDate {
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.spaceY6 {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.spaceY3 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.animatePulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
