@@ -1,46 +1,58 @@
 "use client";
 
-import styles from "./page.module.css";
-import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long";
 import { useEffect, useMemo, useState } from "react";
+import styles from "./page.module.css";
+import { Navbar } from "@/components/navbar";
 
-const DJANGO_BASE =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";
+// ====== CONFIG: base URL backend Django ======
+// Pastikan di .env.local: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000 (tanpa trailing slash)
+const RAW_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
+if (!RAW_BASE || RAW_BASE === "undefined") {
+  throw new Error(
+    "ENV NEXT_PUBLIC_DJANGO_BASE belum diset. Tambahkan di .env.local, contoh: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000"
+  );
+}
+const DJANGO_BASE = RAW_BASE.replace(/\/+$/, ""); // hapus trailing slash kalau ada
 
-const toURL = (path: string) => new URL(path, DJANGO_BASE).toString();
-
+// Ambil CSRF token + set cookie 'csrftoken'
 async function getCsrfToken() {
-  const res = await fetch(toURL("/api/csrf/"), { credentials: "include" });
-  const data = await res.json().catch(() => ({} as any));
-  return data?.csrfToken ?? undefined;
+  const res = await fetch(`${DJANGO_BASE}/api/csrf/`, {
+    credentials: "include", // wajib biar cookie 'csrftoken' ke-set
+  });
+  const data = await res.json().catch(() => ({}));
+  return data?.csrfToken as string | undefined;
 }
 
-export default function PasswordReset() {
+export default function AccountsSettingsPage() {
+  // --- OTP reset state ---
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMsg, setOtpMsg] = useState<string | null>(null);
   const [otpErr, setOtpErr] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, setCooldown] = useState(0); // seconds until resend allowed
 
+  // --- New password state ---
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
+
   const DEFAULT_HELP =
     "Minimal 8 karakter. Gunakan kombinasi huruf & angka untuk keamanan yang lebih baik.";
   const [help, setHelp] = useState(DEFAULT_HELP);
 
+  // --- submit state ---
   const [busy, setBusy] = useState(false);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  // Countdown timer for resend OTP
+  // cooldown ticker
   useEffect(() => {
     if (cooldown <= 0) return;
     const id = setInterval(() => setCooldown((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, [cooldown]);
 
-  // Password validation helper text
+  // password help text
   useEffect(() => {
     if (!newPass && !confirmPass) {
       setHelp(DEFAULT_HELP);
@@ -53,6 +65,7 @@ export default function PasswordReset() {
     else setHelp("");
   }, [newPass, confirmPass]);
 
+  // validity: need email + otp + strong+matching password
   const valid = useMemo(() => {
     const okLen = newPass.length >= 8;
     const match = newPass && newPass === confirmPass;
@@ -68,31 +81,30 @@ export default function PasswordReset() {
     setOtpMsg(null);
     setOtpErr(null);
     try {
+      // 1) ambil CSRF
       const csrf = await getCsrfToken();
+
+      // 2) POST ke Django (bukan /api/ Next.js)
       const res = await fetch(
-        toURL("/accounts/password-reset/otp/request/"),
+        `${DJANGO_BASE}/accounts/password-reset/otp/request/`,
         {
           method: "POST",
-          credentials: "include",
+          credentials: "include", // kirim cookie csrftoken balik
           headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": csrf ?? "",
+            "X-CSRFToken": csrf ?? "", // header wajib
           },
           body: JSON.stringify({ email }),
         }
       );
 
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({} as any));
-        throw new Error(err?.error || "Gagal mengirim OTP.");
-      }
-
+      if (!res.ok) throw new Error("Gagal mengirim OTP.");
       setOtpMsg(
         "Jika email terdaftar, kode OTP telah dikirim (berlaku 10 menit)."
       );
-      setCooldown(60);
+      setCooldown(60); // anti-spam
     } catch (e: any) {
-      setOtpErr(e?.message || "Terjadi kesalahan saat mengirim OTP.");
+      setOtpErr(e.message || "Terjadi kesalahan saat mengirim OTP.");
     } finally {
       setOtpBusy(false);
     }
@@ -107,17 +119,22 @@ export default function PasswordReset() {
 
     try {
       const csrf = await getCsrfToken();
-      const res = await fetch(toURL("/accounts/password-reset/otp/confirm/"), {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": csrf ?? "",
-        },
-        body: JSON.stringify({ email, otp, password: newPass }),
-      });
 
-      const data = await res.json().catch(() => ({} as any));
+      const res = await fetch(
+        `${DJANGO_BASE}/accounts/password-reset/otp/confirm/`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrf ?? "",
+          },
+          // ✅ backend expect 'password' (bukan 'new_password')
+          body: JSON.stringify({ email, otp, password: newPass }),
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Gagal mengubah password.");
 
       setOkMsg("Password berhasil diubah.");
@@ -133,123 +150,123 @@ export default function PasswordReset() {
 
   return (
     <div className={styles.page}>
-      <section className={styles.hero}>
-        <img
-          src="/kalbe-logo-2.svg"
-          alt="Kalbe DNA logo"
-          className={styles.heroLogo}
-        />
-        <p className={styles.heroSubtitle}>Halaman Lupa Kata Sandi</p>
-      </section>
+      {/* NAVBAR */}
+      <Navbar title="Pengaturan" />
 
-      <div className={styles.waveContainer}>
-        <WaveBannerWhiteLong />
-      </div>
+      {/* CONTENT */}
+      <main className={styles.content}>
+        <section className={styles.formSection}>
+          <h2 className={styles.h2}>Halaman Lupa Kata Sandi</h2>
 
-      {errMsg && (
-        <div className={styles.messageContainer}>
-          <div className={styles.errorMessage}>{errMsg}</div>
-        </div>
-      )}
-      {okMsg && (
-        <div className={styles.messageContainer}>
-          <div className={styles.successMessage}>{okMsg}</div>
-        </div>
-      )}
+          <form onSubmit={onSubmit} noValidate className={styles.form}>
+            {/* Email + Kirim OTP */}
+            <div className={styles.field}>
+              <label htmlFor="email" className={styles.label}>
+                Email
+              </label>
+              <div className={styles.row}>
+                <input
+                  id="email"
+                  type="email"
+                  className={`${styles.input} ${styles.emailInput}`}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={requestOtp}
+                  disabled={!email || otpBusy || cooldown > 0}
+                  className={`${styles.btn} ${styles.inlineBtn} ${
+                    !email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
+                  }`}
+                >
+                  {otpBusy
+                    ? "Mengirim…"
+                    : cooldown > 0
+                    ? `Kirim ulang (${cooldown}s)`
+                    : "Kirim OTP"}
+                </button>
+              </div>
+              {otpMsg && <p className={styles.ok}>{otpMsg}</p>}
+              {otpErr && <p className={styles.err}>{otpErr}</p>}
+            </div>
 
-      <form onSubmit={onSubmit} noValidate className={styles.form}>
-        {/* Email + Kirim OTP */}
-        <div className={styles.formGroup}>
-          <label htmlFor="email">Email</label>
-          <div className={styles.row}>
-            <input
-              id="email"
-              type="email"
-              className={`${styles.input} ${styles.emailInput}`}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-            <button
-              type="button"
-              onClick={requestOtp}
-              disabled={!email || otpBusy || cooldown > 0}
-              className={`${styles.registerButton} ${
-                !email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
-              }`}
-            >
-              {otpBusy
-                ? "Mengirim…"
-                : cooldown > 0
-                ? `Kirim ulang (${cooldown}s)`
-                : "Kirim OTP"}
-            </button>
-          </div>
-          {otpMsg && <p className={styles.successMessage}>{otpMsg}</p>}
-          {otpErr && <p className={styles.errorMessage}>{otpErr}</p>}
-        </div>
+            {/* OTP field */}
+            <div className={styles.field}>
+              <label htmlFor="otp" className={styles.label}>
+                OTP
+              </label>
+              <input
+                id="otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className={`${styles.input} ${styles.codeInput}`}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.trim())}
+                required
+                placeholder="Masukkan kode 6 digit"
+              />
+            </div>
 
-        {/* OTP field */}
-        <div className={styles.formGroup}>
-          <label htmlFor="otp">OTP</label>
-          <input
-            id="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={otp}
-            onChange={(e) => setOtp(e.target.value.trim())}
-            required
-            placeholder="Masukkan kode 6 digit"
-            className={styles.input}
-          />
-        </div>
+            {/* New password */}
+            <div className={styles.field}>
+              <label htmlFor="newPass" className={styles.label}>
+                Password Baru
+              </label>
+              <input
+                id="newPass"
+                name="newPass"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={newPass}
+                onChange={(e) => setNewPass(e.target.value)}
+                required
+                className={styles.input}
+              />
+            </div>
 
-        {/* New password */}
-        <div className={styles.formGroup}>
-          <label htmlFor="newPass">Password Baru</label>
-          <input
-            id="newPass"
-            type="password"
-            minLength={8}
-            value={newPass}
-            onChange={(e) => setNewPass(e.target.value)}
-            required
-            className={styles.input}
-          />
-        </div>
+            {/* Confirm */}
+            <div className={styles.field}>
+              <label htmlFor="confirmPass" className={styles.label}>
+                Konfirmasi Password Baru
+              </label>
+              <input
+                id="confirmPass"
+                name="confirmPass"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPass}
+                onChange={(e) => setConfirmPass(e.target.value)}
+                required
+                className={styles.input}
+              />
+            </div>
 
-        {/* Confirm password */}
-        <div className={styles.formGroup}>
-          <label htmlFor="confirmPass">Konfirmasi Password Baru</label>
-          <input
-            id="confirmPass"
-            type="password"
-            value={confirmPass}
-            onChange={(e) => setConfirmPass(e.target.value)}
-            required
-            className={styles.input}
-          />
-        </div>
+            {/* help */}
+            <div className={styles.help} aria-live="polite" role="status">
+              {help}
+            </div>
 
-        {/* Help text */}
-        {help && <div className={styles.message}>{help}</div>}
+            {/* actions */}
+            <div className={styles.actions}>
+              <button
+                type="submit"
+                disabled={!valid || busy}
+                className={`${styles.btn} ${
+                  !valid || busy ? styles.btnDisabled : ""
+                }`}
+              >
+                {busy ? "Menyimpan…" : "Ubah Password"}
+              </button>
+            </div>
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={!valid || busy}
-          className={styles.registerButton}
-        >
-          {busy ? "Menyimpan…" : "Ubah Password"}
-        </button>
-
-        <div className={styles.authFooter}>
-          Sudah punya akun?{" "}
-          <a href="/authentication/login" className={styles.loginLink}>
-            Login
-          </a>
-        </div>
-      </form>
+            {okMsg && <p className={styles.ok}>{okMsg}</p>}
+            {errMsg && <p className={styles.err}>{errMsg}</p>}
+          </form>
+        </section>
+      </main>
     </div>
   );
 }
