@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
+import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long";
 
 // ====== CONFIG: base URL backend Django ======
 const RAW_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
@@ -159,119 +160,151 @@ export default function PasswordResetPage() {
         </svg>
       </button>
 
-      <main className={styles.content}>
-        <section className={styles.formSection}>
-          <h2 className={styles.h2}>Reset Password</h2>
+      {/* HERO */}
+      <section className={styles.hero}>
+        <img
+          src="/kalbe-logo-2.svg"
+          alt="Kalbe DNA logo"
+          className={styles.heroLogo}
+        />
+        <p className={styles.heroSubtitle}>Halaman Lupa Kata Sandi</p>
+      </section>
 
-          <form onSubmit={onSubmit} noValidate className={styles.form}>
-            {/* Email + Kirim OTP */}
-            <div className={styles.field}>
-              <label htmlFor="email" className={styles.label}>
-                Email
-              </label>
-              <div className={styles.row}>
-                <input
-                  id="email"
-                  type="email"
-                  className={`${styles.input} ${styles.emailInput}`}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={requestOtp}
-                  disabled={!email || otpBusy || cooldown > 0}
-                  className={`${styles.btn} ${styles.inlineBtn} ${
-                    !email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
-                  }`}
-                >
-                  {otpBusy
-                    ? "Mengirim…"
-                    : cooldown > 0
-                    ? `Kirim ulang (${cooldown}s)`
-                    : "Kirim OTP"}
-                </button>
-              </div>
-              {otpMsg && <p className={styles.ok}>{otpMsg}</p>}
-              {otpErr && <p className={styles.err}>{otpErr}</p>}
-            </div>
+      {/* WAVES */}
+      <div className={styles.waveContainer}>
+        <WaveBannerWhiteLong />
+      </div>
 
-            {/* OTP */}
-            <div className={styles.field}>
-              <label htmlFor="otp" className={styles.label}>
-                OTP
-              </label>
-              <input
-                id="otp"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                className={`${styles.input} ${styles.codeInput}`}
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.trim())}
-                required
-                placeholder="Masukkan kode 6 digit"
-              />
-            </div>
+      {/* 🔙 BACK BUTTON (bulat) */}
+      <button
+        onClick={() => router.push("/authentication/login")}
+        className={styles.backBtn}
+        aria-label="Kembali ke Login"
+        title="Kembali"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M15 6l-6 6 6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
 
-            {/* New password */}
-            <div className={styles.field}>
-              <label htmlFor="newPass" className={styles.label}>
-                Password Baru
-              </label>
-              <input
-                id="newPass"
-                name="newPass"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                value={newPass}
-                onChange={(e) => setNewPass(e.target.value)}
-                required
-                className={styles.input}
-              />
-            </div>
+      {/* Page-level toasts */}
+      {errMsg && (
+        <div className={styles.messageContainer}>
+          <div className={styles.errorMessage}>{errMsg}</div>
+        </div>
+      )}
+      {okMsg && (
+        <div className={styles.messageContainer}>
+          <div className={styles.successMessage}>{okMsg}</div>
+        </div>
+      )}
 
-            {/* Confirm */}
-            <div className={styles.field}>
-              <label htmlFor="confirmPass" className={styles.label}>
-                Konfirmasi Password Baru
-              </label>
-              <input
-                id="confirmPass"
-                name="confirmPass"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPass}
-                onChange={(e) => setConfirmPass(e.target.value)}
-                required
-                className={styles.input}
-              />
-            </div>
-
-            {/* help */}
-            <div className={styles.help} aria-live="polite" role="status">
-              {help}
-            </div>
-
-            {/* actions */}
-            <div className={styles.actions}>
-              <button
-                type="submit"
-                disabled={!valid || busy}
-                className={`${styles.btn} ${
-                  !valid || busy ? styles.btnDisabled : ""
+      {/* MAIN */}
+      <form onSubmit={onSubmit} noValidate className={styles.form}>
+        {/* Email + Kirim OTP */}
+        <div className={styles.formGroup}>
+          <label htmlFor="email">Email</label>
+          <div className={styles.row}>
+            <input
+              id="email"
+              type="email"
+              className={`${styles.input} ${styles.emailInput}`}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              onClick={requestOtp}
+              disabled={!email || otpBusy || cooldown > 0}
+              className={`${styles.resetBtn} ${!email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
                 }`}
-              >
-                {busy ? "Menyimpan…" : "Ubah Password"}
-              </button>
-            </div>
+            >
+              {otpBusy
+                ? "Mengirim…"
+                : cooldown > 0
+                  ? `Kirim ulang (${cooldown}s)`
+                  : "Kirim OTP"}
+            </button>
+          </div>
+          {otpMsg && <p className={styles.ok}>{otpMsg}</p>}
+          {otpErr && <p className={styles.err}>{otpErr}</p>}
+        </div>
 
-            {okMsg && <p className={styles.ok}>{okMsg}</p>}
-            {errMsg && <p className={styles.err}>{errMsg}</p>}
-          </form>
-        </section>
-      </main>
+        {/* OTP */}
+        <div className={styles.formGroup}>
+          <label htmlFor="otp">OTP</label>
+          <input
+            id="otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.trim())}
+            required
+            placeholder="Masukkan kode 6 digit"
+            className={styles.input}
+          />
+        </div>
+
+        {/* Password baru */}
+        <div className={styles.formGroup}>
+          <label htmlFor="newPass">Password Baru</label>
+          <input
+            id="newPass"
+            name="newPass"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            value={newPass}
+            onChange={(e) => setNewPass(e.target.value)}
+            required
+            className={styles.input}
+          />
+        </div>
+
+        {/* Konfirmasi */}
+        <div className={styles.formGroup}>
+          <label htmlFor="confirmPass">Konfirmasi Password Baru</label>
+          <input
+            id="confirmPass"
+            name="confirmPass"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPass}
+            onChange={(e) => setConfirmPass(e.target.value)}
+            required
+            className={styles.input}
+          />
+        </div>
+
+        {/* Help */}
+        <div className={styles.help} aria-live="polite" role="status">
+          {help}
+        </div>
+
+        {/* Submit */}
+        <div className={styles.actions}>
+          <button
+            type="submit"
+            disabled={!valid || busy}
+            className={`${styles.resetBtn} ${
+              !valid || busy ? styles.btnDisabled : ""
+            }`}
+          >
+            {busy ? "Menyimpan…" : "Ubah Password"}
+          </button>
+        </div>
+
+        {okMsg && <p className={styles.ok}>{okMsg}</p>}
+        {errMsg && <p className={styles.err}>{errMsg}</p>}
+      </form>
     </div>
   );
 }
