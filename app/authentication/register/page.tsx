@@ -75,23 +75,13 @@ export default function Register() {
   }
 
   return (
-    <main className={styles.page}>
-      <section className={styles.hero}>
-        <img src="/kalbe-logo-2.svg" alt="Kalbe DNA logo" className={styles.heroLogo} />
-        <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
-      </section>
+    <div className={styles.page}>
+      <div className={styles.waveContainer}>
+          <WaveBannerWhiteLong />
 
-      <h1 className={styles.registerTitle}>Daftar</h1>
+          <form onSubmit={handleRegister} className={styles.form}>
+        <h1 className={styles.registerTitle}>Daftar</h1>
 
-      {message && (
-        <div className={styles.messageContainer}>
-          <div className={message.includes("❌") ? styles.errorMessage : styles.successMessage}>
-            {message}
-          </div>
-        </div>
-      )}
-
-      <form onSubmit={handleRegister} className={styles.form}>
         <div className={styles.formGroup}>
           <label htmlFor="username">Username</label>
           <input 
@@ -165,14 +155,125 @@ export default function Register() {
 
         <button 
           type="submit" 
-          className="actionBtn actionBtnTertiary"
+          className={styles.registerButton}
           disabled={loading}
         >
           {loading ? "Registering..." : "Register"}
         </button>
-      </form>
 
-      <WaveBannerWhiteLong />
-    </main>
+        <div className={styles.authFooter}>
+          Sesudah punya akun?{" "}
+          <a href="/authentication/login" className={styles.loginLink}>Login</a>
+        </div>
+      </form>
+          
+      </div>
+      
+      <section className={styles.hero}>
+        <img src="/kalbe-logo-2.svg" alt="Kalbe DNA logo" className={styles.heroLogo} />
+        <p className={styles.heroSubtitle}>Selamat datang kembali</p>
+        
+      </section>
+
+      {message && (
+        <div className={styles.messageContainer}>
+          <div className={message.includes("❌") ? styles.errorMessage : styles.successMessage}>
+            {message}
+          </div>
+        </div>
+      )}
+      
+      {/*
+      <form onSubmit={handleRegister} className={styles.form}>
+        <h1 className={styles.registerTitle}>Daftar</h1>
+
+        <div className={styles.formGroup}>
+          <label htmlFor="username">Username</label>
+          <input 
+            id="username" 
+            name="username" 
+            placeholder="Isikan username" 
+            value={form.username} 
+            onChange={handleChange} 
+            required 
+            disabled={loading}
+            className={errors.username ? styles.inputError : ""}
+          />
+          {errors.username && (
+            <span className={styles.fieldError}>❌ {errors.username}</span>
+          )}
+        </div>
+
+        <div className={styles.formGroup}>
+          <label htmlFor="password">Kata sandi</label>
+          <input 
+            id="password" 
+            name="password" 
+            type="password" 
+            placeholder="Isikan kata sandi (minimal 8 karakter)" 
+            minLength={8} 
+            value={form.password} 
+            onChange={handleChange} 
+            required 
+            disabled={loading}
+            className={errors.password ? styles.inputError : ""}
+          />
+          {errors.password && (
+            <span className={styles.fieldError}>❌ {errors.password}</span>
+          )}
+        </div>
+
+        <div className={styles.formGroup}>
+          <label htmlFor="display_name">Display Name</label>
+          <input 
+            id="display_name" 
+            name="display_name" 
+            placeholder="Isikan nama tampilan" 
+            value={form.display_name} 
+            onChange={handleChange} 
+            required 
+            disabled={loading}
+            className={errors.display_name ? styles.inputError : ""}
+          />
+          {errors.display_name && (
+            <span className={styles.fieldError}>❌ {errors.display_name}</span>
+          )}
+        </div>
+
+        <div className={styles.formGroup}>
+          <label htmlFor="email">Email</label>
+          <input 
+            id="email" 
+            name="email" 
+            type="email" 
+            placeholder="Isikan email" 
+            value={form.email} 
+            onChange={handleChange} 
+            required 
+            disabled={loading}
+            className={errors.email ? styles.inputError : ""}
+          />
+          {errors.email && (
+            <span className={styles.fieldError}>❌ {errors.email}</span>
+          )}
+        </div>
+
+        <button 
+          type="submit" 
+          className={styles.registerButton}
+          disabled={loading}
+        >
+          {loading ? "Registering..." : "Register"}
+        </button>
+
+        <div className={styles.authFooter}>
+          Sesudah punya akun?{" "}
+          <a href="/authentication/login" className={styles.loginLink}>Login</a>
+        </div>
+      </form>
+      */}
+
+      <div className={styles.foot} />
+    </div>
   )
 }
