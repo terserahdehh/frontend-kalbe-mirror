@@ -2,35 +2,36 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
-import { Navbar } from "@/components/navbar";
+import { useRouter } from "next/navigation";
 
 // ====== CONFIG: base URL backend Django ======
-// Pastikan di .env.local: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000 (tanpa trailing slash)
 const RAW_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
 if (!RAW_BASE || RAW_BASE === "undefined") {
   throw new Error(
-    "ENV NEXT_PUBLIC_DJANGO_BASE belum diset. Tambahkan di .env.local, contoh: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000"
+    "NEXT_PUBLIC_DJANGO_BASE belum diset. Tambahkan di .env.local, contoh: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000"
   );
 }
-const DJANGO_BASE = RAW_BASE.replace(/\/+$/, ""); // hapus trailing slash kalau ada
+const DJANGO_BASE = RAW_BASE.replace(/\/+$/, "");
 
 // Ambil CSRF token + set cookie 'csrftoken'
 async function getCsrfToken() {
   const res = await fetch(`${DJANGO_BASE}/api/csrf/`, {
-    credentials: "include", // wajib biar cookie 'csrftoken' ke-set
+    credentials: "include",
   });
   const data = await res.json().catch(() => ({}));
   return data?.csrfToken as string | undefined;
 }
 
-export default function AccountsSettingsPage() {
+export default function PasswordResetPage() {
+  const router = useRouter();
+
   // --- OTP reset state ---
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMsg, setOtpMsg] = useState<string | null>(null);
   const [otpErr, setOtpErr] = useState<string | null>(null);
-  const [cooldown, setCooldown] = useState(0); // seconds until resend allowed
+  const [cooldown, setCooldown] = useState(0);
 
   // --- New password state ---
   const [newPass, setNewPass] = useState("");
@@ -59,7 +60,7 @@ export default function AccountsSettingsPage() {
       return;
     }
     const okLen = newPass.length >= 8;
-    const match = newPass && newPass === confirmPass;
+    const match = newPass === confirmPass;
     if (!okLen) setHelp("Password minimal 8 karakter.");
     else if (!match) setHelp("Konfirmasi password tidak cocok.");
     else setHelp("");
@@ -68,7 +69,7 @@ export default function AccountsSettingsPage() {
   // validity: need email + otp + strong+matching password
   const valid = useMemo(() => {
     const okLen = newPass.length >= 8;
-    const match = newPass && newPass === confirmPass;
+    const match = newPass === confirmPass;
     return Boolean(email && otp && okLen && match);
   }, [email, otp, newPass, confirmPass]);
 
@@ -81,28 +82,24 @@ export default function AccountsSettingsPage() {
     setOtpMsg(null);
     setOtpErr(null);
     try {
-      // 1) ambil CSRF
       const csrf = await getCsrfToken();
-
-      // 2) POST ke Django (bukan /api/ Next.js)
       const res = await fetch(
         `${DJANGO_BASE}/accounts/password-reset/otp/request/`,
         {
           method: "POST",
-          credentials: "include", // kirim cookie csrftoken balik
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": csrf ?? "", // header wajib
+            "X-CSRFToken": csrf ?? "",
           },
           body: JSON.stringify({ email }),
         }
       );
-
       if (!res.ok) throw new Error("Gagal mengirim OTP.");
       setOtpMsg(
         "Jika email terdaftar, kode OTP telah dikirim (berlaku 10 menit)."
       );
-      setCooldown(60); // anti-spam
+      setCooldown(60);
     } catch (e: any) {
       setOtpErr(e.message || "Terjadi kesalahan saat mengirim OTP.");
     } finally {
@@ -119,7 +116,6 @@ export default function AccountsSettingsPage() {
 
     try {
       const csrf = await getCsrfToken();
-
       const res = await fetch(
         `${DJANGO_BASE}/accounts/password-reset/otp/confirm/`,
         {
@@ -129,7 +125,6 @@ export default function AccountsSettingsPage() {
             "Content-Type": "application/json",
             "X-CSRFToken": csrf ?? "",
           },
-          // ✅ backend expect 'password' (bukan 'new_password')
           body: JSON.stringify({ email, otp, password: newPass }),
         }
       );
@@ -137,10 +132,11 @@ export default function AccountsSettingsPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Gagal mengubah password.");
 
-      setOkMsg("Password berhasil diubah.");
-      setOtp("");
-      setNewPass("");
-      setConfirmPass("");
+      setOkMsg("Password berhasil diubah. Mengarahkan ke halaman login...");
+      // redirect halus ke login
+      setTimeout(() => {
+        router.push(data?.redirect || "/authentication/login");
+      }, 1200);
     } catch (err: any) {
       setErrMsg(err?.message || "Terjadi kesalahan.");
     } finally {
@@ -150,13 +146,22 @@ export default function AccountsSettingsPage() {
 
   return (
     <div className={styles.page}>
-      {/* NAVBAR */}
-      <Navbar title="Pengaturan" />
+      {/* 🔙 BACK BUTTON (bulat) */}
+      <button
+        onClick={() => router.push("/authentication/login")}
+        className={styles.backBtn}
+        aria-label="Kembali ke Login"
+        title="Kembali"
+      >
+        {/* ikon panah kiri sederhana */}
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
 
-      {/* CONTENT */}
       <main className={styles.content}>
         <section className={styles.formSection}>
-          <h2 className={styles.h2}>Halaman Lupa Kata Sandi</h2>
+          <h2 className={styles.h2}>Reset Password</h2>
 
           <form onSubmit={onSubmit} noValidate className={styles.form}>
             {/* Email + Kirim OTP */}
@@ -192,7 +197,7 @@ export default function AccountsSettingsPage() {
               {otpErr && <p className={styles.err}>{otpErr}</p>}
             </div>
 
-            {/* OTP field */}
+            {/* OTP */}
             <div className={styles.field}>
               <label htmlFor="otp" className={styles.label}>
                 OTP
