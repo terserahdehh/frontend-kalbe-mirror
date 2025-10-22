@@ -37,16 +37,24 @@
   position: fixed;
   display: flex;
   flex-direction: column;
-  padding-top: clamp(4rem, 8vh, 4rem);
-  top: 31rem;
+  padding-top: 4vh;
   width: 100%;
   max-width: 300px;
   z-index: 2;
   gap: 1rem;
+  top: 65vh;
 
   transform: scale(0.8);
 }
 
+.waveContainer {
+  position: fixed;      
+  bottom: 0;            
+  width: 100%;
+  height: 55vh;  
+  overflow: hidden;  
+  z-index: 2;           
+}
 
 /* --- Shared button base --- */
 .actions button {
@@ -74,11 +82,5 @@
 @media (min-width: 768px) {
   .actions {
     max-width: 400px;
-  }
-}
-
-@media (min-width: 992px) {
-  .actions {
-    top: 33rem;
   }
 }

@@ -17,7 +17,7 @@ export function WaveBannerWhiteLong({ style, className }: Props) {
       />
 
       <img
-        src="/wave-upside.svg"
+        src="/wave-alt-short.svg"
         alt=""
         aria-hidden="true"
         className={styles.mobile}
