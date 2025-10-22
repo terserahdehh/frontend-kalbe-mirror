@@ -3,24 +3,24 @@
 import styles from "./css/wave-banner.module.css";
 
 type Props = {
-  /** Optional one-off overrides */
-  style?: React.CSSProperties; // e.g. { '--wave-h-mobile': '32rem' } as any
+  style?: React.CSSProperties; 
 };
 
 export function WaveBanner({ style }: Props) {
   return (
-    <div className={styles.waveContainer} style={style as React.CSSProperties}>
+    <div className={styles.container} style={style}>
       <img
         src="/wave.svg"
         alt=""
         aria-hidden="true"
-        className={styles.waveDesktop}
+        className={styles.desktop}
       />
+      
       <img
-        src="/wave-short.svg"
+        src="/wave.svg"
         alt=""
         aria-hidden="true"
-        className={styles.waveMobile}
+        className={styles.mobile}
       />
     </div>
   );
