@@ -142,15 +142,9 @@ export default function PasswordReset() {
         <p className={styles.heroSubtitle}>Halaman Lupa Kata Sandi</p>
       </section>
 
-      <WaveBannerWhiteLong
-        style={
-          {
-            "--wave-mobile-scaleY": 2,
-            "--wave-tablet-scaleY": 2,
-            "--wave-desktop-scaleY": 1.33, 
-          } as React.CSSProperties
-        }
-      />
+      <div className={styles.waveContainer}>
+        <WaveBannerWhiteLong />
+      </div>
 
       {errMsg && (
         <div className={styles.messageContainer}>
@@ -256,8 +250,6 @@ export default function PasswordReset() {
           </a>
         </div>
       </form>
-
-      <div className={styles.foot} />
     </div>
   );
 }
