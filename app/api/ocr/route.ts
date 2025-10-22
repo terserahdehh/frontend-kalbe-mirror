@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import {  NextRequest, NextResponse } from "next/server";
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +14,7 @@ export async function GET() {
   });
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();
     const uploaded = form.get("pdf") as File | null;   // your frontend sends "pdf"
@@ -26,8 +26,15 @@ export async function POST(req: Request) {
     const forward = new FormData();
     forward.append(FILE_FIELD, uploaded, uploaded.name);
 
+    const csrfToken = req.cookies.get("csrftoken")?.value ?? "";
+    const cookieHeader = req.headers.get("cookie") ?? "";
+
     const resp = await fetch(`${DJANGO_BASE}${DJANGO_PATH}`, {
       method: "POST",
+      headers: {
+        Cookie: cookieHeader,           // send browser cookies through to Django
+        "X-CSRFToken": csrfToken,  
+      },
       body: forward,
       // If your Django is same machine but different port, no need for CORS headers when proxying server-to-server
     });
