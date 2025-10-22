@@ -13,8 +13,8 @@ type PdfJsLib = {
 
 // ---------- Config ----------
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || ""; // e.g. http://127.0.0.1:8000
-const OCR_ENDPOINT = process.env.NEXT_PUBLIC_OCR_ENDPOINT || `${API_BASE}/ocr_test_page/`;
-const SAVE_DB_ENDPOINT = "/api/save-to-db"  
+const OCR_ENDPOINT = "/api/ocr"
+const SAVE_DB_ENDPOINT = "/api/save-to-db" 
 
 
 // REST endpoints for annotations/docs/comments
