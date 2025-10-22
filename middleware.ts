@@ -8,7 +8,7 @@ const PUBLIC_PATHS = ["/", "/login", "/register", 'password-reset'];
 const PROTECTED_PREFIXES = [
     "/dashboard", 
     "/ocr", 
-    "/annotate"
+    "/annotate",
 ];
 
 function isProtected(p: string) {
