@@ -9,8 +9,10 @@ export default function Home() {
 
     return (
         <div className={styles.page}>
-            <WaveBanner />
-
+            <div className={styles.waveContainer}>
+              <WaveBanner />
+            </div>
+            
             <section className={styles.hero} aria-labelledby="landing-title">
                 <img
                     src="/kalbe-logo-1.svg"
