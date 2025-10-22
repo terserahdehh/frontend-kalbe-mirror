@@ -7,13 +7,72 @@ import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
 function VerifyOTPContent() {
   const [otpCode, setOtpCode] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [verifyLoading, setVerifyLoading] = useState(false)
+  const [resendLoading, setResendLoading] = useState(false)
   const [message, setMessage] = useState("")
+  const [isError, setIsError] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
   
   const username = searchParams.get('username')
   const email = searchParams.get('email')
+
+  // Function to convert technical errors to user-friendly Indonesian messages
+  const getReadableErrorMessage = (errorData: any, statusCode: number): string => {
+    // If it's already a plain string, check if we need to translate it
+    if (typeof errorData === "string") {
+      errorData = { error: errorData }
+    }
+
+    // Extract error message
+    let errorMessage = ""
+    if (errorData && typeof errorData === "object" && errorData.error) {
+      errorMessage = errorData.error
+    } else if (errorData && typeof errorData === "object") {
+      errorMessage = JSON.stringify(errorData)
+    } else {
+      errorMessage = String(errorData)
+    }
+
+    // Convert common technical errors to user-friendly Indonesian messages
+    const errorMappings: { [key: string]: string } = {
+      "Invalid OTP code. Please check and try again.": "Kode OTP tidak valid. Silakan periksa dan coba lagi.",
+      "Invalid OTP code": "Kode OTP tidak valid. Silakan periksa dan coba lagi.",
+      "OTP code expired": "Kode OTP sudah kadaluarsa. Silakan minta kode baru.",
+      "OTP code has expired": "Kode OTP sudah kadaluarsa. Silakan minta kode baru.",
+      "User not found": "Pengguna tidak ditemukan. Silakan daftar terlebih dahulu.",
+      "Account already verified": "Akun sudah diverifikasi. Silakan login.",
+      "Too many requests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+      "Account is locked": "Akun terkunci. Tunggu beberapa saat lalu coba lagi.",
+      "Invalid username": "Username tidak valid.",
+      "Email sending failed": "Gagal mengirim email. Silakan coba lagi nanti.",
+      "Server error": "Terjadi kesalahan server. Silakan coba lagi nanti."
+    }
+
+    // Check if we have a mapping for this error
+    if (errorMappings[errorMessage]) {
+      return errorMappings[errorMessage]
+    }
+
+    // Default messages based on status code
+    switch (statusCode) {
+      case 400:
+        return "Data yang dikirim tidak valid. Silakan periksa kembali."
+      case 401:
+        return "Kode OTP tidak valid atau sudah kadaluarsa."
+      case 404:
+        return "Pengguna tidak ditemukan. Silakan daftar terlebih dahulu."
+      case 409:
+        return "Akun sudah diverifikasi. Silakan login."
+      case 429:
+        return "Terlalu banyak percobaan dalam waktu singkat. Tunggu 1-2 menit lalu coba lagi."
+      case 500:
+        return "Terjadi kesalahan sistem. Silakan coba lagi nanti."
+      default:
+        // If no specific mapping found, return a generic Indonesian message
+        return "Terjadi kesalahan. Silakan coba lagi."
+    }
+  }
 
   useEffect(() => {
     // Redirect to register if no username provided
@@ -24,8 +83,9 @@ function VerifyOTPContent() {
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
+    setVerifyLoading(true)
     setMessage("")
+    setIsError(false)
 
     try {
       const res = await fetch("/api/authentication/verify-otp", {
@@ -41,25 +101,29 @@ function VerifyOTPContent() {
       const data = ct.includes("application/json") ? await res.json() : await res.text()
 
       if (res.ok) {
-        setMessage("Email verified successfully! Redirecting to login...")
+        setMessage("Email berhasil diverifikasi! Mengarahkan ke halaman login...")
+        setIsError(false)
         setTimeout(() => {
           router.push("/authentication/login")
         }, 2000)
       } else {
-        const errorMsg = typeof data === "string" ? data : (data.error || JSON.stringify(data))
-        setMessage("Error: " + errorMsg)
+        const readableError = getReadableErrorMessage(data, res.status)
+        setMessage(readableError)
+        setIsError(true)
       }
     } catch (err) {
       console.error(err)
-      setMessage("Something went wrong. Please try again.")
+      setMessage("Terjadi kesalahan. Silakan coba lagi.")
+      setIsError(true)
     } finally {
-      setLoading(false)
+      setVerifyLoading(false)
     }
   }
 
   const handleResendOtp = async () => {
-    setLoading(true)
+    setResendLoading(true)
     setMessage("")
+    setIsError(false)
 
     try {
       const res = await fetch("/api/authentication/resend-otp", {
@@ -74,22 +138,25 @@ function VerifyOTPContent() {
       const data = ct.includes("application/json") ? await res.json() : await res.text()
 
       if (res.ok) {
-        setMessage("New OTP code sent to your email!")
+        setMessage("Kode OTP baru telah dikirim ke email Anda!")
         setOtpCode("") // Clear the input
+        setIsError(false)
       } else {
-        const errorMsg = typeof data === "string" ? data : (data.error || JSON.stringify(data))
-        setMessage("Error: " + errorMsg)
+        const readableError = getReadableErrorMessage(data, res.status)
+        setMessage(readableError)
+        setIsError(true)
       }
     } catch (err) {
       console.error(err)
-      setMessage("Something went wrong. Please try again.")
+      setMessage("Terjadi kesalahan. Silakan coba lagi.")
+      setIsError(true)
     } finally {
-      setLoading(false)
+      setResendLoading(false)
     }
   }
 
   if (!username || !email) {
-    return null // Will redirect in useEffect
+    return null 
   }
 
   return (
@@ -103,8 +170,8 @@ function VerifyOTPContent() {
         <div className={styles.message} style={{ 
           padding: "10px", 
           marginBottom: "20px", 
-          backgroundColor: message.includes("Error") ? "#ffe6e6" : "#e6ffe6",
-          border: `1px solid ${message.includes("Error") ? "#ff9999" : "#99ff99"}`,
+          backgroundColor: isError ? "#ffe6e6" : "#e6ffe6",
+          border: `1px solid ${isError ? "#ff9999" : "#99ff99"}`,
           borderRadius: "5px",
           textAlign: "center",
           fontWeight: "500"
@@ -128,10 +195,10 @@ function VerifyOTPContent() {
             type="text" 
             placeholder="Masukkan 6 digit kode OTP" 
             value={otpCode} 
-            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            onChange={(e) => setOtpCode(e.target.value.replaceAll(/\D/g, '').slice(0, 6))}
             maxLength={6}
             required 
-            disabled={loading}
+            disabled={verifyLoading || resendLoading}
             className={styles.otpInput}
           />
         </div>
@@ -139,16 +206,16 @@ function VerifyOTPContent() {
         <button 
           type="submit" 
           className="actionBtn actionBtnTertiary"
-          disabled={loading || otpCode.length !== 6}
+          disabled={verifyLoading || resendLoading || otpCode.length !== 6}
         >
-          {loading ? "Verifying..." : "Verify OTP"}
+          {verifyLoading ? "Memverifikasi..." : "Verifikasi OTP"}
         </button>
 
         <button 
           type="button" 
           onClick={handleResendOtp}
           className={`actionBtn ${styles.resendButton}`}
-          disabled={loading}
+          disabled={verifyLoading || resendLoading}
           style={{ 
             marginTop: "10px",
             backgroundColor: "#000000",
@@ -156,7 +223,7 @@ function VerifyOTPContent() {
             border: "1px solid #000000"
           }}
         >
-          {loading ? "Sending..." : "Resend OTP"}
+          {resendLoading ? "Mengirim..." : "Kirim Ulang OTP"}
         </button>
 
         <button 
@@ -169,7 +236,7 @@ function VerifyOTPContent() {
             color: "white" 
           }}
         >
-          Back to Registration
+          Kembali ke Registrasi
         </button>
       </form>
 
@@ -180,7 +247,7 @@ function VerifyOTPContent() {
 
 export default function VerifyOTP() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>Memuat...</div>}>
       <VerifyOTPContent />
     </Suspense>
   )
