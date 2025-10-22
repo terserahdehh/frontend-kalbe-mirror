@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, KeyboardEvent } from "react";
 import styles from "./page.module.css";
 import Konva from "konva";
+import { Navbar } from "@/components/navbar_wave";
 
 // ---------- Types ----------
 type StructuredData = Record<string, any>;
@@ -711,34 +712,11 @@ export default function Page() {
   return (
     <>
       {/* NAVBAR (unchanged) */}
-      <header className={styles.navbar}>
-        <div className={styles.brand}>K-SCAN</div>
-
-        <nav className={styles.navlinks}>
-          <a className={`${styles.navlink} ${styles.navlinkActive}`} href="#">Home</a>
-          <a className={styles.navlink} href="#">Files</a>
-          <a className={styles.navlink} href="#">Trials</a>
-          <a className={styles.navlink} href="#">Chatbot</a>
-        </nav>
-
-        <a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            if (typeof window !== "undefined") window.history.back();
-          }}
-          className={styles.backbtn}
-          aria-label="Kembali"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" strokeWidth="3" strokeLinecap="round"
-               strokeLinejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </a>
-
-        <div className={styles.title}>Semua / Trial Docs</div>
+      <header>
+        <Navbar />
       </header>
+      <div style={{ color: '#e7f3eb' }}>Semua / Trial Docs</div>
+
 
       {/* CONTENT (unchanged uploader) */}
       <main>
