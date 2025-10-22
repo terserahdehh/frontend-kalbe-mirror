@@ -1,0 +1,35 @@
+.container {
+  position: relative; 
+  bottom: 0;
+  width: 100%;
+  height: 100%
+}
+
+/* Mobile wave image */
+.mobile {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  transform-origin: bottom;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+.desktop  { 
+  display: none;
+  z-index: 0; 
+
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+@media (min-width: 1024px) {
+  .desktop {
+    display: block;
+  }
+  .mobile  { display: none; }
+}

@@ -160,3 +160,22 @@
   .row { flex-direction: column; align-items: stretch; }
   .inlineBtn { width: 100%; }
 }
+
+/* === Back button bulat (pojok kiri atas) === */
+.backBtn{
+  position: fixed;          /* selalu nempel di pojok */
+  top: 20px;
+  left: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid var(--brand, #2f5f3a);
+  background: transparent;
+  color: var(--brand, #2f5f3a);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .15s ease, transform .05s ease;
+}
+.backBtn:hover{ background: rgba(5,101,52,.08); }
+.backBtn:active{ transform: scale(.98); }

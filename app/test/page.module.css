@@ -1,0 +1,81 @@
+.page {
+    position:relative;
+    background: #FAFCFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+
+    z-index: 0;
+}
+
+.hero {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1;
+  padding-top: clamp(6rem, 8vh, 4rem);
+}
+
+.heroLogo {
+  width: clamp(14rem, 22vw, 14rem);
+  height: auto;
+}
+
+.heroSubtitle {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+  color: rgba(15, 23, 42, 0.68);
+  font-weight: 500;
+}
+
+/* Buttons positioned to sit on wave */
+.actions {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(4rem, 8vh, 4rem);
+  top: 31rem;
+  width: 100%;
+  max-width: 300px;
+  z-index: 2;
+  gap: 1rem;
+
+  transform: scale(0.8);
+}
+
+
+/* --- Shared button base --- */
+.actions button {
+  width: 100%;
+  padding: 0.7rem 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  border-radius: 0.75rem;
+}
+
+/* --- LOGIN button (filled) --- */
+.loginBtn {
+  background-color: #FAFCFF;
+  color: #2D6A4F; /* deep green text */
+  border: none;
+}
+
+/* --- DAFTAR button (outline) --- */
+.registerBtn {
+  background-color: transparent;
+  color: #FAFCFF;
+  border: 1px solid #FAFCFF;
+}
+
+
+@media (min-width: 992px) {
+  .actions {
+    top: 33rem;
+    
+  }
+}
+
