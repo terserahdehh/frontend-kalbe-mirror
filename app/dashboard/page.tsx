@@ -1,7 +1,19 @@
 import { Navbar } from "@/components/navbar_wave"
+import RecentFeatures from "@/components/recent-feature"
+import { Footer } from "@/components/footer"
 
-export default function Test() {
+import styles from "./page.module.css"
+
+export default function Dashboard() {
     return (
-        <Navbar />
+        <div>
+            <Navbar />
+
+            <div className={styles.rfContainer}>
+                <RecentFeatures />
+            </div>
+
+            <Footer />
+        </div>
     )
 }
