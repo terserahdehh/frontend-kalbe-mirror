@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./page.module.css";
+import { Navbar } from "@/components/navbar_wave";
 
 /** ========= Types ========= */
 type Session = { id: string; title?: string; preview?: string };
@@ -265,35 +266,7 @@ export default function ChatbotPage() {
       {/* Header */}
       <header className={styles.nav}>
         <div className={styles.brand}>{headerTitle}</div>
-        <nav className={styles.menu} aria-label="Main">
-          <button
-            type="button"
-            className={styles.toggleSide}
-            title={collapsed ? "Tampilkan sidebar" : "Sembunyikan sidebar"}
-            aria-pressed={collapsed}
-            aria-label="Toggle sidebar"
-            onClick={() => setCollapsed((v) => !v)}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <line x1="10" y1="5" x2="10" y2="19" />
-            </svg>
-          </button>
-          <a href="#">Home</a>
-          <a href="#">Files</a>
-          <a href="#">Trials</a>
-          <a href="#"><strong>Chatbot</strong></a>
-        </nav>
+        <Navbar />
       </header>
 
       {/* Layout */}
