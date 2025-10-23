@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, KeyboardEvent } from "react";
 import styles from "./page.module.css";
 import Konva from "konva";
 import { Navbar } from "@/components/navbar_wave";
+import { Footer } from "@/components/footer";
 
 // ---------- Types ----------
 type StructuredData = Record<string, any>;
@@ -14,7 +15,7 @@ type PdfJsLib = {
 // ---------- Config ----------
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || ""; // e.g. http://127.0.0.1:8000
 const OCR_ENDPOINT = "/api/ocr"
-const SAVE_DB_ENDPOINT = "/api/save-to-db" 
+const SAVE_DB_ENDPOINT = "/api/save-to-db"  
 
 
 // REST endpoints for annotations/docs/comments
@@ -954,6 +955,7 @@ export default function Page() {
           </section>
         )}
       </main>
+      <Footer ></Footer>
     </>
   );
 }
