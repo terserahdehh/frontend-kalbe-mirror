@@ -263,11 +263,11 @@ export default function ChatbotPage() {
 
   return (
     <div className={`${styles.vars} ${styles.body}`}>
+
       {/* Header */}
-      <header className={styles.nav}>
-        <div className={styles.brand}>{headerTitle}</div>
+      <div>
         <Navbar />
-      </header>
+      </div>
 
       {/* Layout */}
       <main className={`${styles.wrap} ${collapsed ? styles.collapsed : ""}`}>
