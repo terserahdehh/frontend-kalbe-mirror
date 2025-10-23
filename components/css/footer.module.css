@@ -1,0 +1,22 @@
+.footer {
+  margin-top: auto;
+  border-top: 1px solid #bbf7d0;
+  background: #ecfdf5;
+  padding: 1.5rem 0;
+  width: 100%;
+  position: fixed;
+  bottom: 0;
+}
+
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #065f46;
+}
