@@ -9,6 +9,7 @@
   margin: 0 0 1rem 0; 
   color: #0f172a; 
   font-family: 'Secular One';
+  white-space: nowrap;
 }
 
 .grid {

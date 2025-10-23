@@ -37,9 +37,8 @@ export default function RecentFeatures() {
         const ac = new AbortController();
         (async () => {
             try {
-                const res = await fetch(`${DJANGO_BASE}/dashboard/recent-features/`, {
+                const res = await fetch("/api/recent-features", {
                     credentials: "include",
-                    headers: { Accept: "application/json" },
                 });
                 if (!res.ok) {
                     setError(res.status === 401 ? "Anda belum masuk. Silakan login." : "Gagal memuat riwayat fitur.");
