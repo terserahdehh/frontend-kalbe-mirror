@@ -1,23 +1,27 @@
-"use client"
+"use client";
 
-import styles from "../app/kalbe/page.module.css"
+import styles from "./css/wave-banner.module.css";
 
-export function WaveBanner() {
+type Props = {
+  style?: React.CSSProperties; 
+};
+
+export function WaveBanner({ style }: Props) {
   return (
-    <div className={styles.waveContainer}>
+    <div className={styles.container} style={style}>
       <img
         src="/wave.svg"
         alt=""
         aria-hidden="true"
-        className={styles.waveDesktop}
+        className={styles.desktop}
       />
       
       <img
         src="/wave-short.svg"
         alt=""
         aria-hidden="true"
-        className={styles.waveMobile}
+        className={styles.mobile}
       />
     </div>
-  )
+  );
 }

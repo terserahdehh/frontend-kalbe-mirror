@@ -1,91 +1,144 @@
 "use client"
 
-import Image from "next/image"
-import styles from "./page.module.css"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import styles from "./page.module.css"
+import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
-export default function Page() {
+export default function Login() {
+  const [form, setForm] = useState({ username: "", password: "" })
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState("")
   const router = useRouter()
-  const [username, setUsername] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError("")
+    setMessage("")
+    setLoading(true)
     try {
       const resp = await fetch("/api/authentication/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ username, password }),
-        credentials: "include", // store session cookie in browser
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+        credentials: "include",
       })
 
       const ct = resp.headers.get("content-type") || ""
-      const body = ct.includes("application/json") ? await resp.json() : await resp.text()
+      const data = ct.includes("application/json") ? await resp.json() : await resp.text()
 
       if (!resp.ok) {
-        throw new Error(
-          `Login failed (${resp.status})` +
-          (typeof body === "string" ? `: ${body}` : `: ${JSON.stringify(body)}`)
-        )
+        let readable = ""
+        if (typeof data === "object" && data.error) readable = data.error
+        else readable = typeof data === "string" ? data : JSON.stringify(data)
+
+        if (readable.includes("Invalid credentials"))
+          readable = "❌ Username atau password salah. Silakan coba lagi."
+        else if (readable.includes("Account not verified"))
+          readable = "❌ Akun Anda belum diverifikasi. Silakan cek email Anda."
+        else if (readable.includes("locked"))
+          readable = "❌ Akun Anda terkunci sementara. Silakan coba lagi nanti."
+
+        setMessage(readable)
+        setLoading(false)
+        return
       }
-      router.push("/dashboard")
-    } catch (err: any) {
-      setError(err?.message ?? "Login failed")
+
+      // Success
+      setMessage("✅ Login berhasil! Mengarahkan ke dashboard...")
+      setTimeout(() => router.push("/dashboard"), 1500)
+    } catch (err) {
+      console.error(err)
+      setMessage("❌ Terjadi kesalahan koneksi. Silakan coba lagi.")
+      setLoading(false)
     }
   }
 
   return (
-    <>
+    <div className={styles.page}>
+      <div className={styles.waveContainer}>
+        <WaveBannerWhiteLong />
+
+        <form onSubmit={handleLogin} className={styles.form}>
+          <h1 className={styles.registerTitle}>Login</h1>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              placeholder="Isikan username"
+              value={form.username}
+              onChange={handleChange}
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="password">Kata sandi</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Isikan kata sandi"
+              value={form.password}
+              onChange={handleChange}
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className={styles.registerButton}
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+
+          <div className={styles.authFooter}>
+            Belum punya akun?{" "}
+            <a href="/authentication/register" className={styles.loginLink}>
+              Daftar
+            </a>
+          </div>
+
+          <div className={styles.authFooter}>
+            <a href="/password-reset" className={styles.loginLink}>
+              Lupa password?
+            </a>
+          </div>
+        </form>
+      </div>
+
       <section className={styles.hero}>
-        <a href="#" className={styles.back} aria-label="Kembali">↩</a>
-        <div className={styles.brand}>
-          <Image src="/kalbe-logo-2.svg" alt="Kalbe" width={500} height={400} priority unoptimized />
-        </div>
-        <svg className={styles.wave} viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="lime" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#c2df63" />
-              <stop offset="50%" stopColor="#a9cf3f" />
-              <stop offset="100%" stopColor="#7fb029" />
-            </linearGradient>
-          </defs>
-          <path fill="url(#lime)" d="M0,120 C220,200 420,40 720,120 C1020,200 1220,40 1440,120 L1440,180 L0,180 Z" />
-        </svg>
+        <img
+          src="/kalbe-logo-2.svg"
+          alt="Kalbe DNA logo"
+          className={styles.heroLogo}
+        />
+        <p className={styles.heroSubtitle}>Selamat datang kembali</p>
       </section>
 
-      <main className={styles.page}>
-        <div className={styles.card}>
-          <h1 className={styles.title}>LOGIN</h1>
-
-          <form onSubmit={handleLogin}>
-            <div className={styles.formGroup}>
-              <label htmlFor="username">Username</label>
-              <input id="username" type="text" placeholder="Masukin username anda"
-                     value={username} onChange={(e) => setUsername(e.target.value)} required />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label htmlFor="password">Password</label>
-              <input id="password" type="password" placeholder="••••••••••"
-                     value={password} onChange={(e) => setPassword(e.target.value)} required />
-            </div>
-
-            {error && <div className={styles.error}>{error}</div>}
-
-            <div className={styles.actions}>
-              <button type="submit" className={styles.btn}>Login</button>
-            </div>
-          </form>
-
-          <div className={styles.helpRow}>
-            <a href="/password-reset" className={styles.link}>Lupa password?</a>
-            <span>Belum punya akun? <a href="/authentication/register" className={styles.link}>Daftar</a></span>
+      {message && (
+        <div className={styles.messageContainer}>
+          <div
+            className={
+              message.includes("❌")
+                ? styles.errorMessage
+                : styles.successMessage
+            }
+          >
+            {message}
           </div>
         </div>
-      </main>
-    </>
+      )}
+
+      <div className={styles.foot} />
+    </div>
   )
 }
