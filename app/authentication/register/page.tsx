@@ -45,27 +45,24 @@ export default function Register() {
       const ct = res.headers.get("content-type") || ""
       const data = ct.includes("application/json") ? await res.json() : await res.text()
 
-      if (res.ok) {
-        // Redirect to OTP verification page with username and email
-        router.push(`/authentication/verify-otp?username=${encodeURIComponent(form.username)}&email=${encodeURIComponent(form.email)}`)
+    if (res.ok) {
+      // Redirect to OTP verification page with username and email
+      router.push(`/authentication/verify-otp?username=${encodeURIComponent(form.username)}&email=${encodeURIComponent(form.email)}`)
+    } else if (typeof data === "object" && data.errors) {
+      // Field-specific errors
+      setErrors(data.errors)
+    } else if (typeof data === "object" && data.error) {
+      // General error message
+      if (data.error.includes("already exists")) {
+        setMessage("❌ User already exists. Please try a different username or email.")
       } else {
-        // Handle different types of errors
-        if (typeof data === "object" && data.errors) {
-          // Field-specific errors
-          setErrors(data.errors)
-        } else if (typeof data === "object" && data.error) {
-          // General error message
-          if (data.error.includes("already exists")) {
-            setMessage("❌ User already exists. Please try a different username or email.")
-          } else {
-            setMessage(`❌ ${data.error}`)
-          }
-        } else {
-          // Unknown error format
-          const errorMsg = typeof data === "string" ? data : JSON.stringify(data)
-          setMessage(`❌ Registration failed: ${errorMsg}`)
-        }
+        setMessage(`❌ ${data.error}`)
       }
+    } else {
+      // Unknown error format
+      const errorMsg = typeof data === "string" ? data : JSON.stringify(data)
+      setMessage(`❌ Registration failed: ${errorMsg}`)
+    }
     } catch (err) {
       console.error(err)
       setMessage("❌ Something went wrong. Please check your internet connection and try again.")
