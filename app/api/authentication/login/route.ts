@@ -11,7 +11,8 @@ export async function POST(req: Request) {
   const csrfSetCookie = csrfResp.headers.get("set-cookie") || ""
 
   // Extract csrftoken value from Set-Cookie (very simple parser)
-  const m = csrfSetCookie.match(/csrftoken=([^;]+)/i)
+  const re = /csrftoken=([^;]+)/i;
+  const m = re.exec(csrfSetCookie);
   const csrftoken = m ? decodeURIComponent(m[1]) : ""
 
   // 2) Send login with CSRF cookie + header
