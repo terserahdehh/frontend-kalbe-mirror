@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Navbar } from "@/components/navbar_wave"
 import RecentFeatures from "@/components/recent-feature"
+import RecentFiles from "@/components/recent-files";
 import { Footer } from "@/components/footer"
 
 import styles from "./page.module.css"
@@ -41,6 +42,8 @@ export default function Dashboard() {
                 <div className={styles.rfContainer}>
                     <RecentFeatures />
                 </div>
+
+                <RecentFiles />
             </div>
 
             <Footer />
