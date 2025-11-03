@@ -10,6 +10,7 @@ type Notification = {
   title: string;
   message: string;
   type: string;
+  type_display: string;
   created_at: string;
   is_read: boolean;
   job_id: string | null;
@@ -159,7 +160,7 @@ export default function NotificationsPage() {
                 >
                   <div className={styles.notificationHeader}>
                     <h3 className={styles.title}>{notification.title}</h3>
-                    <span className={styles.type}>{notification.type}</span>
+                    <span className={styles.type}>{notification.type_display}</span>
                   </div>
                   <p className={styles.message}>{notification.message}</p>
                   <div className={styles.meta}>
