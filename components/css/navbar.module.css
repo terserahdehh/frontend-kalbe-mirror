@@ -40,6 +40,10 @@
   align-items: center;
 }
 
+.notificationIcon {
+    width: 1rem;
+}
+
 .settings {
     width: 1rem;
 }

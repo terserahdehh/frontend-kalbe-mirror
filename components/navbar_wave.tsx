@@ -30,7 +30,9 @@ export function Navbar() {
         {/* Navigation links */}
         <div className={styles.menu}>
           <div className={styles.navlinkContainer}>
-            <Link className={styles.navlink} href="/notifications">Notifikasi</Link>
+            <Link className={styles.navlink} href="/notifications">
+                <img src="/notification.svg" alt="Notifikasi" aria-hidden="true" className={styles.notificationIcon}/>
+            </Link>
             {unreadCount > 0 && (
               <span className={styles.badge}>{unreadCount}</span>
             )}
