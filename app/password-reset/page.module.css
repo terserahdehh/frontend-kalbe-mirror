@@ -21,17 +21,17 @@
 }
 
 .foot {
-  position: fixed;        /* stick to bottom of the screen */
-  left: 0;                /* align to left edge */
-  bottom: 0;              /* align to bottom edge */
-  width: 100%;            /* span full width of screen */
+  position: fixed;        
+  left: 0;                
+  bottom: 0;              
+  width: 100%;            
   height: 20vh;            
   background-color: #FAFCFF;
 }
 
 .hero {
-  position: fixed;    /* make z-index take effect */
-  z-index: 2;            /* above .foot and any waves at z=0/1 */
+  position: fixed;    
+  z-index: 2;            
   align-items: center;
   text-align: center;
   padding-top: clamp(3rem, 8vh, 3rem);
@@ -40,25 +40,24 @@
 .heroLogo {
   width: clamp(11rem, 15vw, 13rem);
   height: auto;
-  margin-top: 0;         /* remove the negative margin */
+  margin-top: 0;         
 }
 
 .heroSubtitle {
   margin: 0;
-  /* remove negative margin here too */
   font-size: clamp(0.9rem, 1.8vw, 1.05rem);
   color: rgba(255, 255, 255, 0.85);
   font-weight: 300;
 }
 
-/* == FORM == */
+
 .form {
   position: fixed;
   top: 23vh;
   width: 100%;
-  max-width: 500px;             /* narrower form */       
+  max-width: 500px;                   
   z-index: 2;
-  transform: scale(0.57);       /* subtle visual shrink */
+  transform: scale(0.57);       
 }
 
 .formGroup {
@@ -67,7 +66,7 @@
   margin-bottom: 0.9rem;
 }
 
-/* Form labels */
+
 .formGroup label {
   font-size: 0.95rem;
   font-weight: 300;
@@ -75,7 +74,7 @@
   color: #000000;
 }
 
-/* Input fields */
+
 .formGroup input {
   padding: 0.6rem 0.9rem;
   border: 1px solid #cbd5e1;
@@ -92,26 +91,26 @@
 }
 
 .row {
-  display: flex;                     /* place input + button in one line */
-  align-items: center;               /* vertically align */
-  gap: 0.5rem;                       /* space between them */
+  display: flex;                     
+  align-items: center;               
+  gap: 0.5rem;                       
   width: 100%;
 }
 
-/* make the input take remaining space */
+
 .row input {
-  flex: 2;                           /* grows to fill available width */
+  flex: 2;                           
 }
 
-/* keep button height similar to input */
+
 .row button {
   flex: 0;
-  white-space: nowrap;               /* prevent wrapping text */
+  white-space: nowrap;               
   height: 100%;
   padding: 0.6rem 1rem;
 }
 
-/* OTP Verification specific styles */
+
 .otpInfo {
   text-align: center;
   margin-bottom: 1.5rem;
@@ -152,13 +151,13 @@
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-/* Hover */
+
 .resetBtn:hover {
   background-color: #8eb95e;       
   transform: scale(1.02);
 }
 
-/* Active (when pressed) */
+
 .restBtn:active {
   background-color: #7fa86f;
   transform: scale(0.98);
@@ -169,13 +168,13 @@
   justify-content: center;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1rem;        /* space above the text */
+  margin-top: 1rem;        
   font-size: 1rem;
   color: #1f2937;
 }
 
 .loginLink {
-  color: #87BD40;          /* same green as button */
+  color: #87BD40;          
   font-weight: 600;
   text-decoration: none;
 }
@@ -184,7 +183,7 @@
   text-decoration: underline;
 }
 
-/* Enhanced Error Message Styles */
+
 .messageContainer {
   position: fixed;                
   top: clamp(6rem, 18vh, 10rem);  
@@ -196,7 +195,7 @@
   pointer-events: none;           
 }
 
-/* allow interactions on the message box itself, if needed (close button, etc.) */
+
 .messageContainer > * { pointer-events: auto; }
 
 .errorMessage {
@@ -237,7 +236,7 @@
   }
 }
 
-/* Field-specific error styles */
+
 .inputError {
   border-color: #ef4444 !important;
   background-color: #fef2f2 !important;
@@ -262,14 +261,14 @@
 .ok{ color:#166534; margin:8px 0 0; text-align:center; }
 .err{ color:#b91c1c; margin:8px 0 0; text-align:center; }
 
-/* Disabled state used on the "Kirim OTP" button */
+
 .btnDisabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
 }
 
-/* ========= CONTENT ========= */
+
 .infoBtn{
   position: absolute; top: 2px; right: -280px;
   width: 42px; height: 42px; border-radius: 50%;
@@ -278,7 +277,7 @@
   text-decoration: none;
 }
 
-/* Upload tile */
+
 .drop{
   width: 190px; height: 190px; border-radius: 22px;
   background: var(--brand); color: #fff;
@@ -298,7 +297,7 @@
   font-size: 12px; text-align: center;
 }
 
-/* Result panel */
+
 .panel{
   margin: 30px auto 0;
   background: #fff; border-radius: 16px;
@@ -321,10 +320,10 @@
 .btn:hover{ transform: translateY(-1px); }
 .btnSecondary{ background: #e9eef0; color: #0b1320; }
 
-/* Hide the native file input */
+
 .fileInput{ display: none; }
 
-/* ========= FORM (shared) ========= */
+
 .formSection{ width: 100%; }
 .h2{
   margin: 0 0 14px 0;
@@ -343,43 +342,43 @@
   background: #fff;
 }
 
-/* Inline helpers (not the .row layout itself) */
+
 .emailInput{ flex: 1; }
 .inlineBtn{ height: 42px; padding: 0 14px; }
 
-/* OTP visual helper */
+
 .codeInput{ letter-spacing: 0.12em; text-align: center; }
 
-/* Responsive: stack button on small screens */
+
 @media (max-width: 520px){
   .inlineBtn{ width: 100%; }
 }
 
-/* Back button (top-left) */
+
 .backBtn{
   position: fixed;
-  top: max(20px, env(safe-area-inset-top)); /* respect notches */
+  top: max(20px, env(safe-area-inset-top)); 
   left: max(20px, env(safe-area-inset-left));
   width: 52px;
   height: 52px;
   border-radius: 50%;
 
-  /* CONTRAST so it's visible on green bg */
-  color: #ffffff;                /* arrow color */
-  border: 3px solid #ffffff;     /* circle border */
-  background: rgba(0,0,0,.18);   /* subtle pill for contrast */
-  backdrop-filter: blur(2px);    /* optional: nicer on images */
+  
+  color: #ffffff;                
+  border: 3px solid #ffffff;     
+  background: rgba(0,0,0,.18);   
+  backdrop-filter: blur(2px);    
 
   display: grid;
   place-items: center;
   cursor: pointer;
 
-  z-index: 50;                   /* above messageContainer(20), hero(2), form(2) */
+  z-index: 50;                  
 }
 .backBtn:hover{ background: rgba(5,101,52,.08); }
 .backBtn:active{ transform: scale(.98); }
 
-/* Mobile header tweaks */
+
 @media (max-width: 640px){
   .navbar{ height: 120px; }
   .title{ font-size: 18px; }

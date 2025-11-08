@@ -3,8 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 const SESSION_CHECK_PATH = "/auth/api/protected-endpoint/";
 
-/** Public vs protected */
-const PUBLIC_PATHS = ["/", "/login", "/register", 'password-reset'];
 const PROTECTED_PREFIXES = [
     "/dashboard", 
     "/ocr", 
@@ -17,47 +15,61 @@ function isProtected(p: string) {
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-
-  // Only check auth if needed (protected routes, landing, or login)
+  
   const needsAuthCheck = isProtected(pathname) || pathname === "/" || pathname === "/login";
-
   let isLoggedIn = false;
+
   if (needsAuthCheck) {
-    // Ask Django using your existing protected_endpoint.
-    // Forward the incoming cookies so Django can read `sessionid`.
-    const r = await fetch(`${DJANGO_BASE}${SESSION_CHECK_PATH}`, {
-      method: "GET",
-      headers: {
-        cookie: req.headers.get("cookie") || "",
-        accept: "application/json",
-      },
-      cache: "no-store",
-    });
-    // Your endpoint returns 200 when session has user_id/username, 401 otherwise.
-    isLoggedIn = r.ok;
+    const cookieHeader = req.headers.get("cookie") || "";
+    
+    try {
+      console.log("🔍 Checking auth for:", pathname);
+      console.log("🍪 Sending cookies:", cookieHeader);
+      console.log("🎯 Django URL:", `${DJANGO_BASE}${SESSION_CHECK_PATH}`);
+      
+      const r = await fetch(`${DJANGO_BASE}${SESSION_CHECK_PATH}`, { 
+        method: "GET",
+        headers: {
+          cookie: cookieHeader,
+          accept: "application/json",
+        },
+        cache: "no-store",
+      });
+      
+      console.log("📡 Django response status:", r.status);
+      const body = await r.text();
+      console.log("📄 Django response body:", body);
+      
+      isLoggedIn = r.ok;
+    } catch (error) {
+      console.error("❌ Fetch error:", error);
+      isLoggedIn = false;
+    }
   }
 
-  // If logged in and hitting landing or login, send to dashboard
+  console.log("🔐 Final isLoggedIn value:", isLoggedIn);
+  console.log("📍 Pathname:", pathname);
+
   if (isLoggedIn && (pathname === "/" || pathname === "/authentication/login")) {
+    console.log("➡️ REDIRECT: Logged in user to dashboard");
     const url = req.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = search;
     return NextResponse.redirect(url);
   }
 
-  // If not logged in and hitting protected, send to login with ?next=
   if (!isLoggedIn && isProtected(pathname)) {
+    console.log("➡️ REDIRECT: Not logged in, send to login");
     const url = req.nextUrl.clone();
     url.pathname = "/authentication/login";
     url.search = `?next=${encodeURIComponent(pathname + (search || ""))}`;
     return NextResponse.redirect(url);
   }
 
-  // Otherwise, allow
+  console.log("✅ ALLOW: Request proceeds");
   return NextResponse.next();
 }
 
 export const config = {
-  // Run for everything except the most common static asset paths
   matcher: ["/:path*"],
 };

@@ -1,4 +1,3 @@
-// app/api/login/route.ts
 import { NextResponse } from "next/server"
 
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
@@ -17,8 +16,7 @@ export async function POST(req: Request) {
   const re = /csrftoken=([^;]+)/i;
   const m = re.exec(csrfSetCookie);
   const csrftoken = m ? decodeURIComponent(m[1]) : ""
-
-  // 2) Send login with CSRF cookie + header
+  
   const loginResp = await fetch(`${DJANGO_BASE}/auth/login/`, {
     method: "POST",
     headers: {
@@ -34,8 +32,7 @@ export async function POST(req: Request) {
 
   const contentType = loginResp.headers.get("content-type") || "application/json"
   const text = await loginResp.text()
-
-  // 3) Forward Django session cookie to the browser
+  
   const out = new NextResponse(text, {
     status: loginResp.status,
     headers: {
@@ -44,10 +41,12 @@ export async function POST(req: Request) {
         "Access-Control-Allow-Credentials": "true",
       },
   })
+  
   const sessionSetCookie = loginResp.headers.get("set-cookie")
   if (sessionSetCookie) {
     out.headers.set("set-cookie", sessionSetCookie)
   }
+  
   return out
 }
 
