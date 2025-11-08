@@ -20,19 +20,38 @@ export async function middleware(req: NextRequest) {
   let isLoggedIn = false;
 
   if (needsAuthCheck) {
-    const r = await fetch(`${DJANGO_BASE}${SESSION_CHECK_PATH}`, { 
-      method: "GET",
-      headers: {
-        cookie: req.headers.get("cookie") || "",
-        accept: "application/json",
-      },
-      cache: "no-store",
-    });
+    const cookieHeader = req.headers.get("cookie") || "";
     
-    isLoggedIn = r.ok;
+    try {
+      console.log("🔍 Checking auth for:", pathname);
+      console.log("🍪 Sending cookies:", cookieHeader);
+      console.log("🎯 Django URL:", `${DJANGO_BASE}${SESSION_CHECK_PATH}`);
+      
+      const r = await fetch(`${DJANGO_BASE}${SESSION_CHECK_PATH}`, { 
+        method: "GET",
+        headers: {
+          cookie: cookieHeader,
+          accept: "application/json",
+        },
+        cache: "no-store",
+      });
+      
+      console.log("📡 Django response status:", r.status);
+      const body = await r.text();
+      console.log("📄 Django response body:", body);
+      
+      isLoggedIn = r.ok;
+    } catch (error) {
+      console.error("❌ Fetch error:", error);
+      isLoggedIn = false;
+    }
   }
 
+  console.log("🔐 Final isLoggedIn value:", isLoggedIn);
+  console.log("📍 Pathname:", pathname);
+
   if (isLoggedIn && (pathname === "/" || pathname === "/authentication/login")) {
+    console.log("➡️ REDIRECT: Logged in user to dashboard");
     const url = req.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = search;
@@ -40,12 +59,14 @@ export async function middleware(req: NextRequest) {
   }
 
   if (!isLoggedIn && isProtected(pathname)) {
+    console.log("➡️ REDIRECT: Not logged in, send to login");
     const url = req.nextUrl.clone();
     url.pathname = "/authentication/login";
     url.search = `?next=${encodeURIComponent(pathname + (search || ""))}`;
     return NextResponse.redirect(url);
   }
 
+  console.log("✅ ALLOW: Request proceeds");
   return NextResponse.next();
 }
 
