@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long";
 
-// ====== CONFIG: base URL backend Django ======
+
 const RAW_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
 if (!RAW_BASE || RAW_BASE === "undefined") {
   throw new Error(
@@ -14,7 +14,7 @@ if (!RAW_BASE || RAW_BASE === "undefined") {
 }
 const DJANGO_BASE = RAW_BASE.replace(/\/+$/, "");
 
-// Ambil CSRF token + set cookie 'csrftoken'
+
 async function getCsrfToken() {
   const res = await fetch(`${DJANGO_BASE}/api/csrf/`, {
     credentials: "include",
@@ -26,7 +26,7 @@ async function getCsrfToken() {
 export default function PasswordResetPage() {
   const router = useRouter();
 
-  // --- OTP reset state ---
+  
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
@@ -34,7 +34,7 @@ export default function PasswordResetPage() {
   const [otpErr, setOtpErr] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
-  // --- New password state ---
+
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
 
@@ -42,19 +42,19 @@ export default function PasswordResetPage() {
     "Minimal 8 karakter. Gunakan kombinasi huruf & angka untuk keamanan yang lebih baik.";
   const [help, setHelp] = useState(DEFAULT_HELP);
 
-  // --- submit state ---
+
   const [busy, setBusy] = useState(false);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  // cooldown ticker
+
   useEffect(() => {
     if (cooldown <= 0) return;
     const id = setInterval(() => setCooldown((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, [cooldown]);
 
-  // password help text
+
   useEffect(() => {
     if (!newPass && !confirmPass) {
       setHelp(DEFAULT_HELP);
@@ -67,7 +67,7 @@ export default function PasswordResetPage() {
     else setHelp("");
   }, [newPass, confirmPass]);
 
-  // validity: need email + otp + strong+matching password
+
   const valid = useMemo(() => {
     const okLen = newPass.length >= 8;
     const match = newPass === confirmPass;
@@ -134,7 +134,7 @@ export default function PasswordResetPage() {
       if (!res.ok) throw new Error(data?.error || "Gagal mengubah password.");
 
       setOkMsg("Password berhasil diubah. Mengarahkan ke halaman login...");
-      // redirect halus ke login
+      
       setTimeout(() => {
         router.push(data?.redirect || "/authentication/login");
       }, 1200);

@@ -7,8 +7,10 @@ export async function POST(req: Request) {
   
   const csrfResp = await fetch(`${DJANGO_BASE}/api/csrf/`, { method: "GET" })
   const csrfSetCookie = csrfResp.headers.get("set-cookie") || ""
-  
-  const m = csrfSetCookie.match(/csrftoken=([^;]+)/i)
+
+  // Extract csrftoken value from Set-Cookie (very simple parser)
+  const re = /csrftoken=([^;]+)/i;
+  const m = re.exec(csrfSetCookie);
   const csrftoken = m ? decodeURIComponent(m[1]) : ""
   
   const loginResp = await fetch(`${DJANGO_BASE}/auth/login/`, {
