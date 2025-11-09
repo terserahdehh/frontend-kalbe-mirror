@@ -3,10 +3,7 @@
 ---
 
 
-Learn more about GitLab Pages at https://pages.gitlab.io and the official
-documentation https://docs.gitlab.com/ce/user/project/pages/.
 
----
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
@@ -90,9 +87,11 @@ create a .env.local file in the root folder
 
 fill with this
 
+```dotenv
 # Django base URL
 DJANGO_BASE_URL=http://localhost:8000
 # Which endpoint to hit
 DJANGO_OCR_PATH=/ocr/           # <- this one expects "pdf"
 # Field name Django expects for that endpoint
 DJANGO_FILE_FIELD=pdf
+```

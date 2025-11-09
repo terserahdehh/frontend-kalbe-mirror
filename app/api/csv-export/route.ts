@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { saveToDatabase } from "@/lib/databaseClient"
+import { saveToDatabase } from "@/app/lib/databaseClient"
 
 export async function POST(req: Request) {
   try {
