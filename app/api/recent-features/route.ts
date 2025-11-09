@@ -18,4 +18,4 @@ export async function GET(req: Request) {
     headers: { "Content-Type": resp.headers.get("content-type") || "application/json" },
   })
   return out
-}
+} 
