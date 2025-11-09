@@ -101,16 +101,14 @@ function DirectoryView({ contents, currentPath, files }: { contents: { folders: 
       <Navbar />
       <div className={styles.container}>
         <h1 className={styles.title}>Files</h1>
-        {pathSegments.length > 0 && (
-          <div className={styles.breadcrumb}>
-            <Link href="/files">Home</Link>
-            {pathSegments.map((seg, i) => (
-              <span key={i}>
-                / <Link href={`/files/${pathSegments.slice(0, i+1).join('/')}`}>{seg}</Link>
-              </span>
-            ))}
-          </div>
-        )}
+        <div className={styles.breadcrumb}>
+          <Link href="/files">Home</Link>
+          {pathSegments.map((seg, i) => (
+            <span key={i}>
+              {' / '}<Link href={`/files/${pathSegments.slice(0, i+1).join('/')}`}>{seg}</Link>
+            </span>
+          ))}
+        </div>
         <div className={styles.list}>
           {contents.folders.map(folder => (
             <div key={folder} className={styles.item}>
@@ -151,7 +149,7 @@ function FileView({ file }: { file: FileItem }) {
     fetchContent()
   }, [file.file_url])
 
-  const pathSegments = file.directory ? file.directory.split('/') : []
+  const pathSegments = file.directory && file.directory !== "/" ? file.directory.split('/').filter(seg => seg) : []
 
   return (
     <div>
@@ -162,10 +160,10 @@ function FileView({ file }: { file: FileItem }) {
           <Link href="/files">Home</Link>
           {pathSegments.map((seg, i) => (
             <span key={i}>
-              / <Link href={`/files/${pathSegments.slice(0, i+1).join('/')}`}>{seg}</Link>
+              {' / '}<Link href={`/files/${pathSegments.slice(0, i+1).join('/')}`}>{seg}</Link>
             </span>
           ))}
-          <span> / {file.filename}</span>
+          <span>{' / '}{file.filename}</span>
         </div>
         {loading ? <div>Loading content...</div> : (
           <pre className={styles.fileContent}>{content}</pre>
