@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./css/recent-feature.module.css";
 
-const DJANGO_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE;
-
 type RecentFeature = {
     feature_key?: string;
     key?: string;
