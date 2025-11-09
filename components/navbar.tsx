@@ -15,6 +15,7 @@ export function Navbar({ title }: Readonly<NavbarProps>) {
         <Link className="navlink" href="/#/">Beranda</Link>
         <Link className="navlink" href="/#/files">Berkas</Link>
         <Link className="navlink" href="/ocr">Percobaan</Link>
+        <Link className="navlink" href="/predict">Prediksi</Link>
         <Link className="navlink" href="/#/chatbot">Chatbot</Link>
         <Link className="navlink navlinkActive" href="/password-reset">
           Pengaturan
