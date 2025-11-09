@@ -1,4 +1,15 @@
 /* === VARS + RESET HANYA DI DALAM CHATBOT === */
+.wrap {
+  margin-top: -90px;   /* adjust this until it looks good */
+  position: relative;
+  z-index: 1;          /* make sure it stays under the navbar */
+}
+/* optional: smooth blending under navbar wave */
+.body {
+  background: #f6f7f9;
+  position: relative;
+  z-index: 0;
+}
 .vars {
   /* semua custom props ditempel di wrapper ini */
   --green:#2f5f36;
@@ -91,16 +102,27 @@
 /* Chat panel */
 .chat{
   width:100%;
+  position: relative;
+  top: -8px; /* adjust this value (e.g., -20 to -32) to get your ideal overlap */
+  z-index: 0; /* keeps it behind the navbar */
   max-width:980px;
   margin:22px auto;
   display:flex;flex-direction:column;gap:14px;
   height:calc(100dvh - 64px - 100px);
   overflow:auto;
-  padding:14px 18px 14px 18px;
+  padding:14px px 14px 18px;
   scrollbar-gutter:stable both-edges;
 }
 .empty{margin:auto;text-align:center;color:#8c98a9;display:flex;flex-direction:column;gap:10px}
 .emoji{font-size:32px}
+
+/* Ensure navbar stays above it */
+.nav {
+  position: relative;
+  z-index: 2;
+  margin-bottom: -16px; /* visually connects navbar and chat area */
+}
+
 
 /* Bubbles */
 .msgRow{display:flex;gap:10px;align-items:flex-end}
@@ -149,3 +171,60 @@
 /* Typewriter caret (black) */
 .caret{display:inline-block;width:2px;height:1.1em;background:#111;margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+/* Make Riwayat chat use the app white (#F6F7F9) and keep green accents */
+.side {
+  background: #F6F7F9 !important;   /* desired background */
+  color: var(--green) !important;
+  border-right: 1px solid rgba(0,0,0,0.04);
+  box-shadow: none !important;
+}
+
+/* Header area stays subtle and not blocky */
+.sideHead {
+  background: transparent !important;
+  color: var(--green) !important;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Chat-new button: white, green outline, not blocky */
+.sideBtn {
+  background: #ffffff !important;
+  color: var(--green) !important;
+  border: 1px solid var(--green) !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+}
+
+/* List area: remove heavy card styles, keep hover tint */
+.sideList {
+  background: transparent !important;
+  padding: 8px;
+}
+.sideItem {
+  background: transparent !important;
+  border: none !important;
+  padding: 10px;
+  border-radius: 8px;
+  transition: background .16s ease;
+}
+.sideItem:hover {
+  background: rgba(47,95,54,0.06);
+}
+
+/* Selected/active */
+.active {
+  background: rgba(47,95,54,0.08) !important;
+  outline: none !important;
+}
+
+/* Small text colors */
+.sideTitleTxt { color: var(--green) !important; }
+.sidePrev { color: rgba(47,95,54,0.7) !important; }
+
+/* icons */
+.iconBtn {
+  background: transparent !important;
+  border: 1px solid rgba(47,95,54,0.14) !important;
+  color: var(--green) !important;
+}
+.iconBtn:hover { background: rgba(47,95,54,0.06) !important; }
