@@ -1,4 +1,26 @@
+.page {
+    position:relative;
+    height: 100%;
+    z-index: 0;
+}
+
+.contentContainer {
+  position: absolute;
+  margin-top: -5rem;     
+  padding-top: 0;
+  z-index: 2;
+}
+
+.subtitle {
+  padding-left: 1.5rem;
+  padding-bottom: 2rem;
+  font-size: 30px;
+  font-weight: 700;   
+  color: #a3c94b;  
+}
+
 .rfContainer {
-    position: relative;
-    width: 20vw;
+  position: relative;
+  max-width: 10vw;
+  transform: scale(0.8);
 }
