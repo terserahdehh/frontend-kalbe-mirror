@@ -67,6 +67,7 @@ export default function FilesCatchAllPage() {
     contents={contents}
     currentPath={path}
     files={files}
+    setFiles={setFiles}
     isSelecting={isSelecting}
     setIsSelecting={setIsSelecting}
     selectedFiles={selectedFiles}
@@ -171,6 +172,7 @@ function DirectoryView({
   contents,
   currentPath,
   files,
+  setFiles,
   isSelecting,
   setIsSelecting,
   selectedFiles,
@@ -187,6 +189,7 @@ function DirectoryView({
   contents: { folders: string[], files: FileItem[] },
   currentPath: string,
   files: FileItem[],
+  setFiles: (files: FileItem[]) => void,
   isSelecting: boolean,
   setIsSelecting: (value: boolean) => void,
   selectedFiles: number[],
@@ -202,6 +205,38 @@ function DirectoryView({
 }) {
   const pathSegments = currentPath ? currentPath.split('/') : []
   const recentFiles = files.slice(0, 5)
+
+  const handleRenameFile = async (fileId: number, newName: string) => {
+    try {
+      await fetchJSON(`/dataset/files/${fileId}/rename/`, {
+        method: 'POST',
+        body: JSON.stringify({ new_name: newName }),
+        headers: { 'Content-Type': 'application/json' }
+      })
+      // Refetch files
+      const data = await fetchJSON<{results?: FileItem[], count?: number} | FileItem[]>("/dataset/files/")
+      const filesData = Array.isArray(data) ? data : data.results || []
+      setFiles(filesData)
+    } catch (err) {
+      alert(`Failed to rename file: ${err instanceof Error ? err.message : 'Unknown error'}`)
+    }
+  }
+
+  const handleRenameFolder = async (sourceDir: string, newName: string) => {
+    try {
+      await fetchJSON('/dataset/folders/rename/', {
+        method: 'POST',
+        body: JSON.stringify({ source_dir: sourceDir, new_name: newName }),
+        headers: { 'Content-Type': 'application/json' }
+      })
+      // Refetch files
+      const data = await fetchJSON<{results?: FileItem[], count?: number} | FileItem[]>("/dataset/files/")
+      const filesData = Array.isArray(data) ? data : data.results || []
+      setFiles(filesData)
+    } catch (err) {
+      alert(`Failed to rename folder: ${err instanceof Error ? err.message : 'Unknown error'}`)
+    }
+  }
 
   if (contents.folders.length === 0 && contents.files.length === 0) {
     return (
@@ -351,7 +386,20 @@ function DirectoryView({
                         <span className={styles.rowName}>{folder}</span>
                       </Link>
                     </div>
-                    <div className={styles.rowRight}></div>
+                    <div className={styles.rowRight}>
+                      <button
+                        onClick={() => {
+                          const newName = prompt('Enter new name for folder:', folder)
+                          if (newName && newName !== folder) {
+                            const sourceDir = currentPath ? `${currentPath}/${folder}` : folder
+                            handleRenameFolder(sourceDir, newName)
+                          }
+                        }}
+                        className={styles.renameIcon}
+                      >
+                        ✏️
+                      </button>
+                    </div>
                   </div>
                 ))}
 
@@ -384,6 +432,17 @@ function DirectoryView({
                       <span className={styles.timestamp}>
                         {formatLocalDate(file.uploaded_at)}
                       </span>
+                      <button
+                        onClick={() => {
+                          const newName = prompt('Masukkan nama baru untuk berkas:', file.filename)
+                          if (newName && newName !== file.filename) {
+                            handleRenameFile(file.id, newName)
+                          }
+                        }}
+                        className={styles.renameIcon}
+                      >
+                        ✏️
+                      </button>
                     </div>
                   </div>
                 ))}

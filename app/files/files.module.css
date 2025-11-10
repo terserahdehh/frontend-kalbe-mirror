@@ -215,6 +215,10 @@
   margin-right: 16px;
 }
 
+.renameIcon {
+  margin-left: 16px;
+}
+
 /* smaller helpers */
 .empty {
   color: #8a8a8a;
