@@ -226,6 +226,23 @@ function DirectoryView({
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>SEMUA BERKAS</div>
                 <div className={styles.cardActions}>
+                  {isSelecting && (
+                    <button
+                      onClick={() => {
+                        const allSelected = selectedFiles.length === contents.files.length && selectedFolders.length === contents.folders.length
+                        if (allSelected) {
+                          setSelectedFiles([])
+                          setSelectedFolders([])
+                        } else {
+                          setSelectedFiles(contents.files.map(f => f.id))
+                          setSelectedFolders(contents.folders)
+                        }
+                      }}
+                      className={styles.selectAllButton}
+                    >
+                      {selectedFiles.length === contents.files.length && selectedFolders.length === contents.folders.length ? 'Hapus Pilihan Semua' : 'Pilih Semua'}
+                    </button>
+                  )}
                   <button onClick={() => setIsSelecting(!isSelecting)} className={styles.actionButton}>
                     {isSelecting ? 'Batal' : 'Pilih'}
                   </button>

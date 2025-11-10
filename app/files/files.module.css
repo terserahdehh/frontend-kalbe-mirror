@@ -211,6 +211,10 @@
   font-size: 0.95rem;
 }
 
+.selectAllButton {
+  margin-right: 16px;
+}
+
 /* smaller helpers */
 .empty {
   color: #8a8a8a;
