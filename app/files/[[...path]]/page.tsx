@@ -36,6 +36,7 @@ export default function FilesCatchAllPage() {
   const [selectedFiles, setSelectedFiles] = useState<number[]>([])
   const [selectedFolders, setSelectedFolders] = useState<string[]>([])
   const [targetDir, setTargetDir] = useState("")
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     const fetchFiles = async () => {
@@ -74,6 +75,8 @@ export default function FilesCatchAllPage() {
     setSelectedFolders={setSelectedFolders}
     targetDir={targetDir}
     setTargetDir={setTargetDir}
+    isDeleting={isDeleting}
+    setIsDeleting={setIsDeleting}
     onMove={async () => {
       // Move selected files and folders
       for (const fileId of selectedFiles) {
@@ -109,6 +112,42 @@ export default function FilesCatchAllPage() {
       setSelectedFolders([])
       setTargetDir("")
     }}
+    onDelete={async () => {
+      setIsDeleting(true)
+      // Delete selected files
+      for (const fileId of selectedFiles) {
+        try {
+          await fetchJSON(`/dataset/files/${fileId}/`, {
+            method: 'DELETE'
+          })
+        } catch (err) {
+          console.error(`Failed to delete file ${fileId}:`, err)
+        }
+      }
+      // Delete selected folders
+      for (const folderName of selectedFolders) {
+        const sourceDir = path ? `${path}/${folderName}` : folderName
+        try {
+          await fetchJSON('/dataset/folders/delete/', {
+            method: 'DELETE',
+            body: JSON.stringify({ source_dir: sourceDir }),
+            headers: { 'Content-Type': 'application/json' }
+          })
+        } catch (err) {
+          console.error(`Failed to delete folder ${folderName}:`, err)
+        }
+      }
+      // Refetch files
+      const data = await fetchJSON<{results?: FileItem[], count?: number} | FileItem[]>("/dataset/files/")
+      const filesData = Array.isArray(data) ? data : data.results || []
+      setFiles(filesData)
+      // Reset states
+      setIsSelecting(false)
+      setSelectedFiles([])
+      setSelectedFolders([])
+      setTargetDir("")
+      setIsDeleting(false)
+    }}
   />
 }
 
@@ -140,7 +179,10 @@ function DirectoryView({
   setSelectedFolders,
   targetDir,
   setTargetDir,
-  onMove
+  isDeleting,
+  setIsDeleting,
+  onMove,
+  onDelete
 }: {
   contents: { folders: string[], files: FileItem[] },
   currentPath: string,
@@ -153,7 +195,10 @@ function DirectoryView({
   setSelectedFolders: (value: string[]) => void,
   targetDir: string,
   setTargetDir: (value: string) => void,
-  onMove: () => void
+  isDeleting: boolean,
+  setIsDeleting: (value: boolean) => void,
+  onMove: () => void,
+  onDelete: () => void
 }) {
   const pathSegments = currentPath ? currentPath.split('/') : []
   const recentFiles = files.slice(0, 5)
@@ -240,7 +285,7 @@ function DirectoryView({
                       }}
                       className={styles.selectAllButton}
                     >
-                      {selectedFiles.length === contents.files.length && selectedFolders.length === contents.folders.length ? 'Hapus Pilihan Semua' : 'Pilih Semua'}
+                      {selectedFiles.length === contents.files.length && selectedFolders.length === contents.folders.length ? 'Batalkan Pilihan Semua' : 'Pilih Semua'}
                     </button>
                   )}
                   <button onClick={() => setIsSelecting(!isSelecting)} className={styles.actionButton}>
@@ -262,6 +307,17 @@ function DirectoryView({
                   />
                   <button onClick={onMove} className={styles.moveButton}>
                     Pindahkan yang dipilih ({selectedFiles.length + selectedFolders.length})
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm(`Apakah Anda yakin ingin menghapus ${selectedFiles.length + selectedFolders.length} item?`)) {
+                        onDelete()
+                      }
+                    }}
+                    disabled={isDeleting}
+                    className={styles.deleteButton}
+                  >
+                    {isDeleting ? 'Menghapus...' : `Hapus yang dipilih (${selectedFiles.length + selectedFolders.length})`}
                   </button>
                 </div>
               )}
