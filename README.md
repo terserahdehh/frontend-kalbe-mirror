@@ -80,7 +80,6 @@ unless you want to contribute back to the upstream project.
 [projpages]: https://docs.gitlab.com/ce/user/project/pages/introduction.html#project-pages
 
 ----
-
 ## HOW TO RUN OCR
 
 create a .env.local file in the root folder
