@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { cookies } from "next/headers";
 
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   const re = /csrftoken=([^;]+)/i;
   const m = re.exec(csrfSetCookie);
   const csrftoken = m ? decodeURIComponent(m[1]) : ""
-  
+
   const loginResp = await fetch(`${DJANGO_BASE}/auth/login/`, {
     method: "POST",
     headers: {
@@ -30,31 +31,26 @@ export async function POST(req: Request) {
     redirect: "manual",
   })
 
+  const sessionSetCookie = loginResp.headers.get("set-cookie") || "";
+  const sessionidMatch = /(?:^|;\s*)sessionid=([^;]+)/i.exec(sessionSetCookie);
+  const sessionid = sessionidMatch?.[1];
+
+  if (sessionid) {
+    const cookieStore = await cookies();
+    cookieStore.set("kscan_sessionid", sessionid, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 14,
+    });
+  }
+
   const contentType = loginResp.headers.get("content-type") || "application/json"
   const text = await loginResp.text()
-  
-  const out = new NextResponse(text, {
-    status: loginResp.status,
-    headers: {
-        "Content-Type": contentType,
-        "Access-Control-Allow-Origin": "https://data-assistant-omega.vercel.app",
-        "Access-Control-Allow-Credentials": "true",
-      },
-  })
-  
-  const sessionSetCookie = loginResp.headers.get("set-cookie")
-  if (sessionSetCookie) {
-    out.headers.set("set-cookie", sessionSetCookie)
-  }
-  
-  return out
-}
 
-export async function OPTIONS() {
-  const res = new NextResponse(null, { status: 204 })
-  res.headers.set("Access-Control-Allow-Origin", "https://data-assistant-omega.vercel.app")
-  res.headers.set("Access-Control-Allow-Methods", "POST, OPTIONS")
-  res.headers.set("Access-Control-Allow-Headers", "Content-Type, X-CSRFToken")
-  res.headers.set("Access-Control-Allow-Credentials", "true")
-  return res
+  return new NextResponse(text, {
+    status: loginResp.status,
+    headers: { "Content-Type": contentType },
+  });
 }
