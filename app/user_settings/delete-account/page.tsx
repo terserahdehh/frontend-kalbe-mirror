@@ -39,13 +39,22 @@ export default function DeleteAccount() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage('Akun berhasil dihapus. Anda akan dialihkan ke halaman login.');
+        setMessage('Akun berhasil dihapus. Anda akan dialihkan ke halaman utama.');
         setMessageType('success');
         
-        // Redirect to login page after 2 seconds
+        // Clear everything immediately
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Clear all cookies
+        document.cookie.split(";").forEach(function(c) { 
+          document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+        });
+        
+        // Redirect to landing page after 1.5 seconds
         setTimeout(() => {
-          router.push('/authentication/login');
-        }, 2000);
+          globalThis.location.href = '/';
+        }, 1500);
       } else {
         setMessage(data.message || 'Gagal menghapus akun');
         setMessageType('error');
