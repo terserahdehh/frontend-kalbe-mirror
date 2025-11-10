@@ -31,6 +31,12 @@ export default function FilesCatchAllPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Selection states
+  const [isSelecting, setIsSelecting] = useState(false)
+  const [selectedFiles, setSelectedFiles] = useState<number[]>([])
+  const [selectedFolders, setSelectedFolders] = useState<string[]>([])
+  const [targetDir, setTargetDir] = useState("")
+
   useEffect(() => {
     const fetchFiles = async () => {
       try {
@@ -56,7 +62,54 @@ export default function FilesCatchAllPage() {
   }
 
   const contents = getDirectoryContents(files, path)
-  return <DirectoryView contents={contents} currentPath={path} files={files} />
+  return <DirectoryView
+    contents={contents}
+    currentPath={path}
+    files={files}
+    isSelecting={isSelecting}
+    setIsSelecting={setIsSelecting}
+    selectedFiles={selectedFiles}
+    setSelectedFiles={setSelectedFiles}
+    selectedFolders={selectedFolders}
+    setSelectedFolders={setSelectedFolders}
+    targetDir={targetDir}
+    setTargetDir={setTargetDir}
+    onMove={async () => {
+      // Move selected files and folders
+      for (const fileId of selectedFiles) {
+        try {
+          await fetchJSON(`/dataset/files/${fileId}/move/`, {
+            method: 'POST',
+            body: JSON.stringify({ target_dir: targetDir }),
+            headers: { 'Content-Type': 'application/json' }
+          })
+        } catch (err) {
+          console.error(`Failed to move file ${fileId}:`, err)
+        }
+      }
+      for (const folderName of selectedFolders) {
+        const sourceDir = path ? `${path}/${folderName}` : folderName
+        try {
+          await fetchJSON('/dataset/folders/move/', {
+            method: 'POST',
+            body: JSON.stringify({ source_dir: sourceDir, target_dir: targetDir }),
+            headers: { 'Content-Type': 'application/json' }
+          })
+        } catch (err) {
+          console.error(`Failed to move folder ${folderName}:`, err)
+        }
+      }
+      // Refetch files
+      const data = await fetchJSON<{results?: FileItem[], count?: number} | FileItem[]>("/dataset/files/")
+      const filesData = Array.isArray(data) ? data : data.results || []
+      setFiles(filesData)
+      // Reset states
+      setIsSelecting(false)
+      setSelectedFiles([])
+      setSelectedFolders([])
+      setTargetDir("")
+    }}
+  />
 }
 
 function formatLocalDate(utcString: string) {
@@ -78,11 +131,29 @@ function formatLocalDate(utcString: string) {
 function DirectoryView({
   contents,
   currentPath,
-  files
+  files,
+  isSelecting,
+  setIsSelecting,
+  selectedFiles,
+  setSelectedFiles,
+  selectedFolders,
+  setSelectedFolders,
+  targetDir,
+  setTargetDir,
+  onMove
 }: {
   contents: { folders: string[], files: FileItem[] },
   currentPath: string,
-  files: FileItem[]
+  files: FileItem[],
+  isSelecting: boolean,
+  setIsSelecting: (value: boolean) => void,
+  selectedFiles: number[],
+  setSelectedFiles: (value: number[]) => void,
+  selectedFolders: string[],
+  setSelectedFolders: (value: string[]) => void,
+  targetDir: string,
+  setTargetDir: (value: string) => void,
+  onMove: () => void
 }) {
   const pathSegments = currentPath ? currentPath.split('/') : []
   const recentFiles = files.slice(0, 5)
@@ -93,6 +164,17 @@ function DirectoryView({
         <Navbar />
         <div className={styles.container}>
           <h1 className={styles.title}>Berkas</h1>
+
+          <div className={styles.breadcrumb}>
+            <Link href="/files">Beranda</Link>
+            {pathSegments.map((seg, i) => (
+              <span key={i}>
+                {" / "}
+                <Link href={`/files/${pathSegments.slice(0, i + 1).join("/")}`}>{seg}</Link>
+              </span>
+            ))}
+          </div>
+
           <p>Tidak ada berkas dalam direktori ini.</p>
         </div>
       </div>
@@ -144,15 +226,47 @@ function DirectoryView({
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>SEMUA BERKAS</div>
                 <div className={styles.cardActions}>
+                  <button onClick={() => setIsSelecting(!isSelecting)} className={styles.actionButton}>
+                    {isSelecting ? 'Batal' : 'Pilih'}
+                  </button>
                   <span className={styles.actionIcon}>🔎</span>
                   <span className={styles.actionIcon}>⚙️</span>
                 </div>
               </div>
 
+              {isSelecting && (
+                <div className={styles.moveControls}>
+                  <input
+                    type="text"
+                    placeholder="Direktori tujuan"
+                    value={targetDir}
+                    onChange={(e) => setTargetDir(e.target.value)}
+                    className={styles.targetDirInput}
+                  />
+                  <button onClick={onMove} className={styles.moveButton}>
+                    Pindahkan yang dipilih ({selectedFiles.length + selectedFolders.length})
+                  </button>
+                </div>
+              )}
+
               <div className={styles.cardBody}>
                 {contents.folders.map(folder => (
                   <div key={folder} className={styles.row}>
                     <div className={styles.rowLeft}>
+                      {isSelecting && (
+                        <input
+                          type="checkbox"
+                          checked={selectedFolders.includes(folder)}
+                          onChange={() => {
+                            if (selectedFolders.includes(folder)) {
+                              setSelectedFolders(selectedFolders.filter(f => f !== folder))
+                            } else {
+                              setSelectedFolders([...selectedFolders, folder])
+                            }
+                          }}
+                          className={styles.checkbox}
+                        />
+                      )}
                       <Link
                         href={`/files/${currentPath ? `${currentPath}/${folder}` : folder}`}
                         className={styles.rowLink}
@@ -168,6 +282,20 @@ function DirectoryView({
                 {contents.files.map((file, idx) => (
                   <div key={file.id} className={`${styles.row}`}>
                     <div className={styles.rowLeft}>
+                      {isSelecting && (
+                        <input
+                          type="checkbox"
+                          checked={selectedFiles.includes(file.id)}
+                          onChange={() => {
+                            if (selectedFiles.includes(file.id)) {
+                              setSelectedFiles(selectedFiles.filter(id => id !== file.id))
+                            } else {
+                              setSelectedFiles([...selectedFiles, file.id])
+                            }
+                          }}
+                          className={styles.checkbox}
+                        />
+                      )}
                       <Link
                         href={`/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`}
                         className={styles.rowLink}
