@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar_wave";
 
@@ -60,6 +62,32 @@ function uid() {
 }
 
 /** ========= Component ========= */
+function MarkdownMessage({ content }: { content: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        p: ({ node, ...props }) => <p className={styles.markdownP} {...props} />,
+        table: ({ node, ...props }) => (
+          <div className={styles.markdownTableWrap}>
+            <table {...props} className={styles.markdownTable} />
+          </div>
+        ),
+        thead: ({ node, ...props }) => <thead {...props} />,
+        tbody: ({ node, ...props }) => <tbody {...props} />,
+        tr: ({ node, ...props }) => <tr {...props} />,
+        th: ({ node, ...props }) => (
+          <th {...props} className={styles.markdownTh} />
+        ),
+        td: ({ node, ...props }) => (
+          <td {...props} className={styles.markdownTd} />
+        ),
+      }}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+}
 export default function ChatbotPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -198,20 +226,25 @@ export default function ChatbotPage() {
 
   /** Typewriter for answers */
   const typeTypewriter = useCallback((fullText: string) => {
-    const text = stripMarkdown(fullText);
     const id = uid();
     setMsgs((prev) => [...prev, { id, role: "assistant", content: "", typing: true }]);
 
     let i = 0;
     const step = () => {
-      i += 1;
+      i += 2; // chars per tick, tweak if you like
       setMsgs((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, content: text.slice(0, i), typing: i < text.length } : m)),
+        prev.map((m) =>
+          m.id === id
+            ? { ...m, content: fullText.slice(0, i), typing: i < fullText.length }
+            : m,
+        ),
       );
-      if (i < text.length) window.setTimeout(step, 16);
+      if (i < fullText.length) window.setTimeout(step, 16);
     };
+
     window.setTimeout(step, 16);
   }, []);
+
 
   /** Submit */
   const onSubmit = useCallback(
@@ -355,6 +388,8 @@ export default function ChatbotPage() {
                       <span className={styles.dot} />
                       <span className={styles.dot} />
                     </span>
+                  ) : m.role === "assistant" ? (
+                    <MarkdownMessage content={m.content} />
                   ) : (
                     m.content
                   )}
