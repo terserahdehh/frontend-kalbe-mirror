@@ -59,6 +59,19 @@ export default function FilesCatchAllPage() {
   return <DirectoryView contents={contents} currentPath={path} files={files} />
 }
 
+function formatLocalDate(utcString: string) {
+  const date = new Date(utcString)
+  const pad = (n: number) => String(n).padStart(2, "0")
+
+  const hours = pad(date.getHours())
+  const minutes = pad(date.getMinutes())
+  const day = pad(date.getDate())
+  const month = pad(date.getMonth() + 1)
+  const year = date.getFullYear()
+
+  return `${hours}:${minutes} ${day}/${month}/${year}`
+}
+
 /* ------------------------------
    DirectoryView Component
 ------------------------------ */
@@ -168,7 +181,9 @@ function DirectoryView({
                       </Link>
                     </div>
                     <div className={styles.rowRight}>
-                      <span className={styles.timestamp}>{file.uploaded_at}</span>
+                      <span className={styles.timestamp}>
+                        {formatLocalDate(file.uploaded_at)}
+                      </span>
                     </div>
                   </div>
                 ))}
