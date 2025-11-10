@@ -3,6 +3,8 @@
 import * as React from "react";
 import styles from "./css/recent-files.module.css";
 
+const DJANGO_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE
+
 type RecentFile = {
     name: string;
     path: string;
@@ -41,7 +43,7 @@ export default function RecentFiles() {
         let abort = false;
         (async () => {
             try {
-                const res = await fetch("/api/recent-files", {
+                const res = await fetch(`${DJANGO_BASE}/recent-files-json/10`, {
                     headers: { Accept: "application/json" }
                 });
                 if (!res.ok) {
