@@ -86,6 +86,7 @@ export const config = {
     "/ocr/:path*",
     "/annotate/:path*",
     "/chatbot/:path*",
+    "/user_settings/:path*",
     "/authentication/:path*",
   ],
 };
