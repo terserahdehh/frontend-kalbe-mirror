@@ -41,10 +41,14 @@ export default function Dashboard() {
                     <RecentFeatures />
                 </div>
 
-                <RecentFiles />
+                <div className={styles.rfilesContainer}>
+                    <RecentFiles />
+                </div>
             </div>
 
-            <Footer />
+            <footer className={styles.footer}>
+                <Footer />
+            </footer>
         </div>
     )
 }

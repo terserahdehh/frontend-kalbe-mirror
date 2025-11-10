@@ -13,7 +13,7 @@ type RecentFile = {
     updated_at: string | null;
 };
 
-function fmtDate(iso: string): string {
+function fmtDate(iso: string | null): string {
     if (!iso) return "—";
     const d = new Date(iso);
     if (isNaN(d.getTime()))
@@ -25,6 +25,15 @@ function fmtDate(iso: string): string {
         hour: "2-digit",
         minute: "2-digit",
     });
+}
+
+function extractFileName(name: string): string {
+    if (!name) return "Dokumen";
+    const parts = name.split("_");
+    if (parts.length < 3) return name; 
+
+    const core = parts.slice(2).join("_");
+    return core;
 }
 
 function fmtSize(bytes: number): string {
@@ -87,25 +96,17 @@ export default function RecentFiles() {
             <div className={styles.grid}>
                 {items.map((f) => (
                     <article key={`${f.bucket}/${f.path}`} className={styles.card}>
-                        <div className={styles.thumb}>CSV</div>
-
-
                         <div className={styles.info}>
-                            <div className={styles.rowTop}>
-                                <h3 className={styles.name}>{f.name || "Dokumen"}</h3>
-                                <span className={styles.badge}>csv</span>
-                            </div>
+                            <h3 className={styles.name}>{extractFileName(f.name)}</h3>
+                            <p className={styles.date}>{fmtDate(f.updated_at)}</p>
 
-                            <div className={styles.linkRow}>
-                                {process.env.NEXT_PUBLIC_SUPABASE_URL ? (
-                                    <a
-                                        className={styles.link}
-                                        href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${f.bucket}/${f.path}`}
-                                        target="_blank" rel="noreferrer"
-                                    >
-                                        Buka
-                                    </a>
-                                ) : null}
+                            <div className={styles.meta}>
+                                <div className={styles.metaItem}>
+                                    <i className={styles.metaIcon}>📄</i>
+                                </div>
+                                <div className={styles.metaItem}>CSV</div>
+                                <div className={styles.metaDot}></div>
+                                <div className={styles.metaItem}>⋯</div>
                             </div>
                         </div>
                     </article>
@@ -113,5 +114,4 @@ export default function RecentFiles() {
             </div>
         </div>
     );
-
 }
