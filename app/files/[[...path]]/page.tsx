@@ -157,7 +157,7 @@ function DirectoryView({
                 ))}
 
                 {contents.files.map((file, idx) => (
-                  <div key={file.id} className={`${styles.row} ${idx === 1 ? styles.selectedRow : ""}`}>
+                  <div key={file.id} className={`${styles.row}`}>
                     <div className={styles.rowLeft}>
                       <Link
                         href={`/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`}

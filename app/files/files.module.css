@@ -146,8 +146,9 @@
   border: 1px solid transparent;
 }
 .row:hover {
-  background: #fbfbfb;
-  transform: translateY(-1px);
+  background: #7fbf2f; /* green */
+  color: #fff;
+  box-shadow: none;
 }
 .rowLeft {
   display:flex;
@@ -163,12 +164,21 @@
   color: #222;
   font-weight: 600;
   font-size: 0.98rem;
+  transition: color .12s ease, transform .06s ease;
 }
 .rowIcon { font-size: 1.12rem; width:26px; text-align:center; }
 .rowName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color .12s ease, transform .06s ease;
+}
+.row:hover .rowLink {
+  color: #fff;
+}
+
+.row:hover .rowName {
+  color: #fff;
 }
 
 /* right side (timestamp) */
@@ -180,17 +190,6 @@
   font-size: 0.9rem;
   color: #6b6b6b;
 }
-
-/* selected row (green) */
-.selectedRow {
-  background: #7fbf2f; /* green */
-  color: #fff;
-  box-shadow: none;
-}
-.selectedRow .rowLink, .selectedRow .timestamp {
-  color: #fff;
-}
-.selectedRow .rowIcon { opacity: 0.95; }
 
 /* file content viewer (for FileView) */
 .fileContent {
