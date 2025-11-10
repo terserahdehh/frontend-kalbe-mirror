@@ -228,3 +228,114 @@
   color: var(--green) !important;
 }
 .iconBtn:hover { background: rgba(47,95,54,0.06) !important; }
+
+/* Markdown base */
+.mdP {
+  margin: 2px 0 6px;
+  white-space: pre-wrap;
+}
+
+.mdList {
+  margin: 4px 0 6px 18px;
+  padding: 0;
+}
+
+.mdListItem {
+  margin: 0 0 2px;
+}
+
+.mdStrong {
+  font-weight: 600;
+}
+
+.mdEm {
+  font-style: italic;
+}
+
+/* Inline / block code, optional but nice */
+.mdCodeInline {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f3f4f6;
+}
+
+.mdCodeBlock {
+  margin: 4px 0 6px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f6f7f9;
+  overflow-x: auto;
+}
+
+/* Table wrapper so it doesn't break the bubble on mobile */
+.mdTableWrap {
+  margin-top: 6px;
+  overflow-x: auto;
+}
+
+/* ChatGPT-style table */
+.mdTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mdTh,
+.mdTd {
+  padding: 6px 10px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mdTh {
+  font-weight: 600;
+  background: #f7f8fa;
+  color: #111827;
+}
+
+.mdTr:last-child .mdTd {
+  border-bottom: none;
+}
+
+/* Subtle zebra rows (optional) */
+.mdTable tbody tr:nth-child(odd) .mdTd {
+  background-color: #fcfdff;
+}
+
+
+.markdownP {
+  white-space: pre-wrap;
+  margin: 2px 0 6px;
+}
+
+/* wrapper to allow horizontal scroll on small screens */
+.markdownTableWrap {
+  margin-top: 6px;
+  overflow-x: auto;
+}
+
+/* table styling */
+.markdownTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.markdownTh,
+.markdownTd {
+  padding: 6px 10px;
+  border: 1px solid #edf0f4;
+  text-align: left;
+}
+
+.markdownTh {
+  background: #f7f8fa;
+  font-weight: 600;
+}
