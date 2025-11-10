@@ -78,40 +78,32 @@ export default function FilesCatchAllPage() {
     setTargetDir={setTargetDir}
     isDeleting={isDeleting}
     setIsDeleting={setIsDeleting}
-    onMove={async () => {
-      // Move selected files and folders
+    onMove={async (targetDirParam) => {
+      const moveDir = targetDirParam || targetDir; // fallback
       for (const fileId of selectedFiles) {
-        try {
-          await fetchJSON(`/dataset/files/${fileId}/move/`, {
-            method: 'POST',
-            body: JSON.stringify({ target_dir: targetDir }),
-            headers: { 'Content-Type': 'application/json' }
-          })
-        } catch (err) {
-          console.error(`Failed to move file ${fileId}:`, err)
-        }
+        await fetchJSON(`/dataset/files/${fileId}/move/`, {
+          method: 'POST',
+          body: JSON.stringify({ target_dir: moveDir }),
+          headers: { 'Content-Type': 'application/json' }
+        });
       }
       for (const folderName of selectedFolders) {
-        const sourceDir = path ? `${path}/${folderName}` : folderName
-        try {
-          await fetchJSON('/dataset/folders/move/', {
-            method: 'POST',
-            body: JSON.stringify({ source_dir: sourceDir, target_dir: targetDir }),
-            headers: { 'Content-Type': 'application/json' }
-          })
-        } catch (err) {
-          console.error(`Failed to move folder ${folderName}:`, err)
-        }
+        const sourceDir = path ? `${path}/${folderName}` : folderName;
+        await fetchJSON('/dataset/folders/move/', {
+          method: 'POST',
+          body: JSON.stringify({ source_dir: sourceDir, target_dir: moveDir }),
+          headers: { 'Content-Type': 'application/json' }
+        });
       }
-      // Refetch files
-      const data = await fetchJSON<{results?: FileItem[], count?: number} | FileItem[]>("/dataset/files/")
-      const filesData = Array.isArray(data) ? data : data.results || []
-      setFiles(filesData)
-      // Reset states
-      setIsSelecting(false)
-      setSelectedFiles([])
-      setSelectedFolders([])
-      setTargetDir("")
+
+      // Refetch files and reset selection
+      const data = await fetchJSON("/dataset/files/");
+      const filesData = Array.isArray(data) ? data : data.results || [];
+      setFiles(filesData);
+      setIsSelecting(false);
+      setSelectedFiles([]);
+      setSelectedFolders([]);
+      setTargetDir("");
     }}
     onDelete={async () => {
       setIsDeleting(true)
@@ -308,57 +300,93 @@ function DirectoryView({
             <div className={styles.card}>
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>SEMUA BERKAS</div>
+
                 <div className={styles.cardActions}>
                   {isSelecting && (
-                    <button
-                      onClick={() => {
-                        const allSelected = selectedFiles.length === contents.files.length && selectedFolders.length === contents.folders.length
-                        if (allSelected) {
-                          setSelectedFiles([])
-                          setSelectedFolders([])
-                        } else {
-                          setSelectedFiles(contents.files.map(f => f.id))
-                          setSelectedFolders(contents.folders)
-                        }
-                      }}
-                      className={styles.selectAllButton}
-                    >
-                      {selectedFiles.length === contents.files.length && selectedFolders.length === contents.folders.length ? 'Batalkan Pilihan Semua' : 'Pilih Semua'}
-                    </button>
+                    <>
+                      {/* Select all / unselect all (keeps original logic) */}
+                      <button
+                        onClick={() => {
+                          const allSelected =
+                            selectedFiles.length === contents.files.length &&
+                            selectedFolders.length === contents.folders.length;
+                          if (allSelected) {
+                            setSelectedFiles([]);
+                            setSelectedFolders([]);
+                          } else {
+                            setSelectedFiles(contents.files.map((f) => f.id));
+                            setSelectedFolders(contents.folders);
+                          }
+                        }}
+                        className={styles.selectAllButton}
+                      >
+                        {selectedFiles.length === contents.files.length &&
+                        selectedFolders.length === contents.folders.length
+                          ? "Batalkan Pilihan Semua"
+                          : "Pilih Semua"}
+                      </button>
+
+                      {/* Compact header controls: Move (prompt) and Delete (confirm) */}
+                      <div className={styles.headerControls}>
+                        <button
+                          title="Pindahkan yang dipilih"
+                          className={styles.iconButton}
+                          onClick={() => {
+                            const count = selectedFiles.length + selectedFolders.length;
+                            if (count === 0) {
+                              alert("Tidak ada item yang dipilih.");
+                              return;
+                            }
+                            const dir = prompt(
+                              "Masukkan direktori tujuan (contoh: folder/subfolder):\n(Isi dengan / untuk memindahkannya ke direktori root.)"
+                            );
+                            if (dir && dir.trim() !== "") {
+                              onMove(dir.trim());
+                            }
+                          }}
+                        >
+                          📂➡️
+                          <span className={styles.selectionBadge}>
+                            {selectedFiles.length + selectedFolders.length}
+                          </span>
+                        </button>
+
+                        <button
+                          title="Hapus yang dipilih"
+                          className={styles.iconButton}
+                          onClick={() => {
+                            const count = selectedFiles.length + selectedFolders.length;
+                            if (count === 0) {
+                              alert("Tidak ada item yang dipilih.");
+                              return;
+                            }
+                            if (
+                              confirm(
+                                `Apakah Anda yakin ingin menghapus ${count} item?`
+                              )
+                            ) {
+                              onDelete();
+                            }
+                          }}
+                        >
+                          🗑️
+                          <span className={styles.selectionBadge}>
+                            {selectedFiles.length + selectedFolders.length}
+                          </span>
+                        </button>
+                      </div>
+                    </>
                   )}
-                  <button onClick={() => setIsSelecting(!isSelecting)} className={styles.actionButton}>
-                    {isSelecting ? 'Batal' : 'Pilih'}
+
+                  {/* Toggle selection mode (unchanged) */}
+                  <button
+                    onClick={() => setIsSelecting(!isSelecting)}
+                    className={styles.actionButton}
+                  >
+                    {isSelecting ? "Batal" : "✅"}
                   </button>
-                  <span className={styles.actionIcon}>🔎</span>
-                  <span className={styles.actionIcon}>⚙️</span>
                 </div>
               </div>
-
-              {isSelecting && (
-                <div className={styles.moveControls}>
-                  <input
-                    type="text"
-                    placeholder="Direktori tujuan"
-                    value={targetDir}
-                    onChange={(e) => setTargetDir(e.target.value)}
-                    className={styles.targetDirInput}
-                  />
-                  <button onClick={onMove} className={styles.moveButton}>
-                    Pindahkan yang dipilih ({selectedFiles.length + selectedFolders.length})
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (confirm(`Apakah Anda yakin ingin menghapus ${selectedFiles.length + selectedFolders.length} item?`)) {
-                        onDelete()
-                      }
-                    }}
-                    disabled={isDeleting}
-                    className={styles.deleteButton}
-                  >
-                    {isDeleting ? 'Menghapus...' : `Hapus yang dipilih (${selectedFiles.length + selectedFolders.length})`}
-                  </button>
-                </div>
-              )}
 
               <div className={styles.cardBody}>
                 {contents.folders.map(folder => (
