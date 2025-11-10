@@ -95,3 +95,4 @@ DJANGO_OCR_PATH=/ocr/           # <- this one expects "pdf"
 # Field name Django expects for that endpoint
 DJANGO_FILE_FIELD=pdf
 ```
+
