@@ -26,4 +26,5 @@ create-pages:
     publish: out
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    
 
