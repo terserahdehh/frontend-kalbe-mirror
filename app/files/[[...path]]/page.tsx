@@ -250,17 +250,20 @@ function DirectoryView({
                 {recentFiles.length === 0 ? (
                   <div className={styles.empty}>Tidak ada berkas terkini</div>
                 ) : (
-                  recentFiles.map(f => (
-                    <div key={f.id} className={styles.recentItem}>
-                      <Link
-                        href={`/files/${currentPath ? `${currentPath}/${f.filename}` : f.filename}`}
-                        className={styles.recentLink}
-                      >
-                        <span className={styles.icon}>📄</span>
-                        <span className={styles.recentName}>{f.filename}</span>
-                      </Link>
-                    </div>
-                  ))
+                  recentFiles.map(f => {
+                    const filePath = f.file_path.replace(/^datasets\/csvs\//, '')
+                    return (
+                      <div key={f.id} className={styles.recentItem}>
+                        <Link
+                          href={`/files/${filePath}`}
+                          className={styles.recentLink}
+                        >
+                          <span className={styles.icon}>📄</span>
+                          <span className={styles.recentName}>{f.filename}</span>
+                        </Link>
+                      </div>
+                    )
+                  })
                 )}
               </div>
             </div>
@@ -462,14 +465,17 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
                 {recentFiles.length === 0 ? (
                   <div className={styles.empty}>Tidak ada berkas terkini</div>
                 ) : (
-                  recentFiles.map(f => (
-                    <div key={f.id} className={styles.recentItem}>
-                      <Link href={`/files/${f.filename}`} className={styles.recentLink}>
-                        <span className={styles.icon}>📄</span>
-                        <span className={styles.recentName}>{f.filename}</span>
-                      </Link>
-                    </div>
-                  ))
+                  recentFiles.map(f => {
+                    const filePath = f.file_path.replace(/^datasets\/csvs\//, '')
+                    return (
+                      <div key={f.id} className={styles.recentItem}>
+                        <Link href={`/files/${filePath}`} className={styles.recentLink}>
+                          <span className={styles.icon}>📄</span>
+                          <span className={styles.recentName}>{f.filename}</span>
+                        </Link>
+                      </div>
+                    )
+                  })
                 )}
               </div>
             </div>
