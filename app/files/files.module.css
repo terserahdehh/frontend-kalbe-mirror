@@ -1,63 +1,213 @@
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 28px 20px;
   font-family: Arial, sans-serif;
 }
 
+/* Page title */
 .title {
-  font-size: 2rem;
-  margin-bottom: 20px;
-  color: #333;
+  font-size: 1.6rem;
+  margin-bottom: 14px;
+  color: #1b1b1b;
+  font-weight: 600;
 }
 
+/* breadcrumbs */
 .breadcrumb {
-  margin-bottom: 20px;
-  font-size: 1rem;
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+  color: #4b4b4b;
 }
-
 .breadcrumb a {
   color: #007bff;
   text-decoration: none;
 }
-
 .breadcrumb a:hover {
   text-decoration: underline;
 }
 
-.list {
+/* overall layout: left sidebar + main content */
+.filesLayout {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+/* left sidebar (recent files) */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(12, 18, 16, 0.06);
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.panelHeader {
+  background: #f1f8ed; /* pale green header */
+  color: #2d7a06;
+  padding: 16px 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+.panelBody {
+  padding: 10px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.recentItem {
+  padding: 8px 6px;
+  border-radius: 6px;
+  transition: background .15s ease;
+}
+.recentItem:hover {
+  background: #f6f6f6;
+}
+.recentLink {
+  display: flex;
+  align-items: center;
   gap: 10px;
-}
-
-.item {
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background-color: #f9f9f9;
-}
-
-.folder, .file {
-  display: block;
-  color: #333;
+  color: #2b2b2b;
   text-decoration: none;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
 }
-
-.folder:hover, .file:hover {
+.recentLink:hover {
   color: #007bff;
 }
+.icon { font-size: 1.05rem; display:inline-block; width:20px; text-align:center; }
+.recentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
+/* main area */
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* card containing all files */
+.card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(12, 18, 16, 0.08);
+  border: 1px solid rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+/* header within the card */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  background: linear-gradient(180deg, rgba(245,245,245,0.6), rgba(255,255,255,0.6));
+}
+.cardTitle {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #2b2b2b;
+  letter-spacing: 0.3px;
+}
+.cardActions {
+  display:flex;
+  gap: 8px;
+  align-items:center;
+}
+.actionIcon { opacity: 0.7; font-size: 1rem; }
+
+/* card body lists rows */
+.cardBody {
+  padding: 8px;
+  display:flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* each row */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 6px;
+  transition: background .12s ease, transform .06s ease;
+  border: 1px solid transparent;
+}
+.row:hover {
+  background: #fbfbfb;
+  transform: translateY(-1px);
+}
+.rowLeft {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  min-width: 0;
+}
+.rowLink {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  text-decoration: none;
+  color: #222;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.rowIcon { font-size: 1.12rem; width:26px; text-align:center; }
+.rowName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* right side (timestamp) */
+.rowRight {
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+.timestamp {
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+
+/* selected row (green) */
+.selectedRow {
+  background: #7fbf2f; /* green */
+  color: #fff;
+  box-shadow: none;
+}
+.selectedRow .rowLink, .selectedRow .timestamp {
+  color: #fff;
+}
+.selectedRow .rowIcon { opacity: 0.95; }
+
+/* file content viewer (for FileView) */
 .fileContent {
   background-color: #f4f4f4;
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
   white-space: pre-wrap;
   word-wrap: break-word;
   font-family: monospace;
   font-size: 0.9rem;
   max-height: 600px;
   overflow-y: auto;
+}
+
+/* smaller helpers */
+.empty {
+  color: #8a8a8a;
+  font-size: 0.95rem;
 }
