@@ -206,6 +206,11 @@
   overflow-y: auto;
 }
 
+.downloadFileButton {
+  color: #007bff;
+  font-size: 0.95rem;
+}
+
 /* smaller helpers */
 .empty {
   color: #8a8a8a;

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams, usePathname } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
@@ -200,6 +200,10 @@ function DirectoryView({
    FileView Component
 ------------------------------ */
 function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
+  const searchParams = useSearchParams()
+  const pathname = usePathname()
+  const action = searchParams.get('action')
+
   const [content, setContent] = useState<string>("")
   const [loading, setLoading] = useState(true)
 
@@ -220,6 +224,20 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     return () => { mounted = false }
   }, [file.file_url])
 
+  // Download: trigger download and show message
+  if (action === 'download') {
+    if (typeof window !== 'undefined' && !loading) {
+      const a = document.createElement('a')
+      a.href = file.file_url
+      a.download = file.filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+    }
+    return null
+  }
+
+  // Default embedded view
   const pathSegments = file.directory && file.directory !== "/" ? file.directory.split('/').filter(seg => seg) : []
   const recentFiles = (files || []).slice(0, 5)
 
@@ -264,6 +282,9 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
             <div className={styles.card}>
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>{file.filename}</div>
+                <div className={styles.cardActions}>
+                  <Link href={`${pathname}?action=download`} className={styles.downloadFileButton}>Download</Link>
+                </div>
               </div>
 
               <div className={styles.cardBody}>
