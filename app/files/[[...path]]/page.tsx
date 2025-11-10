@@ -38,7 +38,7 @@ export default function FilesCatchAllPage() {
         const filesData = Array.isArray(data) ? data : data.results || []
         setFiles(filesData)
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load files")
+        setError(err instanceof Error ? err.message : "Gagal memuat berkas")
       } finally {
         setLoading(false)
       }
@@ -46,7 +46,7 @@ export default function FilesCatchAllPage() {
     fetchFiles()
   }, [])
 
-  if (loading) return <div>Loading...</div>
+  if (loading) return <div>Memuat...</div>
   if (error) return <div>Error: {error}</div>
 
   const isFile = Array.isArray(files) && files.some(f => f.file_path === `datasets/csvs/${path}`)
@@ -92,12 +92,8 @@ function DirectoryView({
       <div>
         <Navbar />
         <div className={styles.container}>
-          <h1 className={styles.title}>Files</h1>
-          <p>No files found in this directory.</p>
-          <details>
-            <summary>Debug: Raw API Response</summary>
-            <pre>{JSON.stringify(files, null, 2)}</pre>
-          </details>
+          <h1 className={styles.title}>Berkas</h1>
+          <p>Tidak ada berkas dalam direktori ini.</p>
         </div>
       </div>
     )
@@ -107,10 +103,10 @@ function DirectoryView({
     <div>
       <Navbar />
       <div className={styles.container}>
-        <h1 className={styles.title}>Files</h1>
+        <h1 className={styles.title}>Berkas</h1>
 
         <div className={styles.breadcrumb}>
-          <Link href="/files">Home</Link>
+          <Link href="/files">Beranda</Link>
           {pathSegments.map((seg, i) => (
             <span key={i}>
               {" / "}
@@ -122,10 +118,10 @@ function DirectoryView({
         <div className={styles.filesLayout}>
           <aside className={styles.sidebar}>
             <div className={styles.panel}>
-              <div className={styles.panelHeader}>RECENT FILES</div>
+              <div className={styles.panelHeader}>BERKAS TERKINI</div>
               <div className={styles.panelBody}>
                 {recentFiles.length === 0 ? (
-                  <div className={styles.empty}>No recent files</div>
+                  <div className={styles.empty}>Tidak ada berkas terkini</div>
                 ) : (
                   recentFiles.map(f => (
                     <div key={f.id} className={styles.recentItem}>
@@ -146,7 +142,7 @@ function DirectoryView({
           <main className={styles.main}>
             <div className={styles.card}>
               <div className={styles.cardHeader}>
-                <div className={styles.cardTitle}>ALL FILES</div>
+                <div className={styles.cardTitle}>SEMUA BERKAS</div>
                 <div className={styles.cardActions}>
                   <span className={styles.actionIcon}>🔎</span>
                   <span className={styles.actionIcon}>⚙️</span>
@@ -215,7 +211,7 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
         const text = await res.text()
         if (mounted) setContent(text)
       } catch {
-        if (mounted) setContent("Failed to load file content")
+        if (mounted) setContent("Gagal memuat isi berkas")
       } finally {
         if (mounted) setLoading(false)
       }
@@ -247,7 +243,7 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
       <div className={styles.container}>
         <h1 className={styles.title}>{file.filename}</h1>
         <div className={styles.breadcrumb}>
-          <Link href="/files">Home</Link>
+          <Link href="/files">Beranda</Link>
           {pathSegments.map((seg, i) => (
             <span key={i}>
               {" / "}
@@ -260,10 +256,10 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
         <div className={styles.filesLayout}>
           <aside className={styles.sidebar}>
             <div className={styles.panel}>
-              <div className={styles.panelHeader}>RECENT FILES</div>
+              <div className={styles.panelHeader}>BERKAS TERKINI</div>
               <div className={styles.panelBody}>
                 {recentFiles.length === 0 ? (
-                  <div className={styles.empty}>No recent files</div>
+                  <div className={styles.empty}>Tidak ada berkas terkini</div>
                 ) : (
                   recentFiles.map(f => (
                     <div key={f.id} className={styles.recentItem}>
@@ -283,12 +279,12 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>{file.filename}</div>
                 <div className={styles.cardActions}>
-                  <Link href={`${pathname}?action=download`} className={styles.downloadFileButton}>Download</Link>
+                  <Link href={`${pathname}?action=download`} className={styles.downloadFileButton}>Unduh</Link>
                 </div>
               </div>
 
               <div className={styles.cardBody}>
-                {loading ? <div>Loading content...</div> : (
+                {loading ? <div>Memuat isi...</div> : (
                   <pre className={styles.fileContent}>{content}</pre>
                 )}
               </div>
