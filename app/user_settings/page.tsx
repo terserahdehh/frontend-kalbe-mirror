@@ -12,7 +12,7 @@ export default function UserSettings() {
   }
 
   const handleDeleteAccount = () => {
-    console.log("Delete account - to be implemented")
+    router.push("/user_settings/delete-account")
   }
 
   const handleLogout = async () => {
