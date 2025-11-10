@@ -194,6 +194,7 @@
 /* file content viewer (for FileView) */
 .fileContent {
   background-color: #f4f4f4;
+  color: #2b2b2b;
   padding: 16px;
   border: 1px solid #e5e5e5;
   border-radius: 6px;
