@@ -1,6 +1,4 @@
-![Build Status](https://gitlab.com/pages/<project>/badges/master/build.svg)
 
----
 
 
 
