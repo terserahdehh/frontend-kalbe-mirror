@@ -1,11 +1,11 @@
 .footer {
-  margin-top: auto;
+  margin-top: auto;            
+  flex-shrink: 0;              
   border-top: 1px solid #bbf7d0;
   background: #ecfdf5;
   padding: 1.5rem 0;
   width: 100%;
-  position: fixed;
-  bottom: 0;
+  position: static;          
 }
 
 .inner {

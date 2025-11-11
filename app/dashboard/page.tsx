@@ -8,15 +8,13 @@ import { Footer } from "@/components/footer"
 
 import styles from "./page.module.css"
 
-const DJANGO_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE
-
 export default function Dashboard() {
     const [username, setUsername] = useState("");
 
     useEffect(() => {
         async function fetchUser() {
         try {
-            const res = await fetch(`${DJANGO_BASE}/dashboard/user`, {
+            const res = await fetch(`api/dashboard/user`, {
                 credentials: "include",
             });
             if (!res.ok) throw new Error("Failed to fetch user info");
@@ -43,10 +41,14 @@ export default function Dashboard() {
                     <RecentFeatures />
                 </div>
 
-                <RecentFiles />
+                <div className={styles.rfilesContainer}>
+                    <RecentFiles />
+                </div>
             </div>
 
-            <Footer />
+            <footer className={styles.footer}>
+                <Footer />
+            </footer>
         </div>
     )
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { cookies } from "next/headers";
 
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
@@ -6,8 +7,9 @@ export async function POST(req: Request) {
   try {
     const body = await req.json()
     
-    // Get cookies from the incoming request
-    const browserCookies = req.headers.get("cookie") || ""
+    // Get session cookie using Next.js cookies helper (same as recent-features)
+    const cookieStore = await cookies();
+    const sid = cookieStore.get("kscan_sessionid")?.value;
     
     // Get CSRF token first 
     const csrfResp = await fetch(`${DJANGO_BASE}/api/csrf/`, { method: "GET" })
@@ -18,8 +20,14 @@ export async function POST(req: Request) {
     const m = csrfRegex.exec(csrfSetCookie)
     const csrftoken = m ? decodeURIComponent(m[1]) : ""
     
-    // Combine browser cookies with CSRF cookie
-    const allCookies = browserCookies + (browserCookies ? "; " : "") + csrfSetCookie
+    // Build cookie string with session and CSRF token
+    let cookieHeader = "";
+    if (sid) {
+      cookieHeader = `sessionid=${sid}`;
+    }
+    if (csrfSetCookie) {
+      cookieHeader += (cookieHeader ? "; " : "") + csrfSetCookie;
+    }
     
     // Forward the request to Django with CSRF protection
     const response = await fetch(`${DJANGO_BASE}/api/user-settings/change-password/`, {
@@ -27,11 +35,12 @@ export async function POST(req: Request) {
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Cookie": allCookies, // Forward all cookies including session
+        "Cookie": cookieHeader,
         "X-CSRFToken": csrftoken,
       },
       body: JSON.stringify(body),
-      credentials: "include",
+      cache: "no-store",
+      redirect: "manual",
     })
 
     const data = await response.text()

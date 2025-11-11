@@ -76,7 +76,10 @@ export default function ChangePassword() {
       } else {
         if (response.status === 401) {
           setMessage("❌ Sesi Anda telah berakhir. Silakan login kembali.")
-          setTimeout(() => router.push("/authentication/login"), 2000)
+          setTimeout(() => {
+            // Clear any stored session data and redirect
+            window.location.href = "/authentication/login";
+          }, 2000)
           return
         }
 
