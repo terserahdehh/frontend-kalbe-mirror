@@ -80,30 +80,42 @@ export default function FilesCatchAllPage() {
     setIsDeleting={setIsDeleting}
     onMove={async (targetDirParam) => {
       const moveDir = targetDirParam || targetDir; // fallback
-      for (const fileId of selectedFiles) {
-        await fetchJSON(`/dataset/files/${fileId}/move/`, {
-          method: 'POST',
-          body: JSON.stringify({ target_dir: moveDir }),
-          headers: { 'Content-Type': 'application/json' }
-        });
-      }
-      for (const folderName of selectedFolders) {
-        const sourceDir = path ? `${path}/${folderName}` : folderName;
-        await fetchJSON('/dataset/folders/move/', {
-          method: 'POST',
-          body: JSON.stringify({ source_dir: sourceDir, target_dir: moveDir }),
-          headers: { 'Content-Type': 'application/json' }
-        });
+
+      // Check for duplicates before moving
+      const duplicateError = checkForDuplicates(files, selectedFiles, selectedFolders, path, moveDir);
+      if (duplicateError) {
+        alert(duplicateError);
+        return;
       }
 
-      // Refetch files and reset selection
-      const data = await fetchJSON("/dataset/files/");
-      const filesData = Array.isArray(data) ? data : data.results || [];
-      setFiles(filesData);
-      setIsSelecting(false);
-      setSelectedFiles([]);
-      setSelectedFolders([]);
-      setTargetDir("");
+      try {
+        for (const fileId of selectedFiles) {
+          await fetchJSON(`/dataset/files/${fileId}/move/`, {
+            method: 'POST',
+            body: JSON.stringify({ target_dir: moveDir }),
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+        for (const folderName of selectedFolders) {
+          const sourceDir = path ? `${path}/${folderName}` : folderName;
+          await fetchJSON('/dataset/folders/move/', {
+            method: 'POST',
+            body: JSON.stringify({ source_dir: sourceDir, target_dir: moveDir }),
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+
+        // Refetch files and reset selection
+        const data = await fetchJSON<{results?: FileItem[], count?: number} | FileItem[]>("/dataset/files/");
+        const filesData = Array.isArray(data) ? data : data.results || [];
+        setFiles(filesData);
+        setIsSelecting(false);
+        setSelectedFiles([]);
+        setSelectedFolders([]);
+        setTargetDir("");
+      } catch (err) {
+        alert(`Failed to move items: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      }
     }}
     onDelete={async () => {
       setIsDeleting(true)
@@ -192,7 +204,7 @@ function DirectoryView({
   setTargetDir: (value: string) => void,
   isDeleting: boolean,
   setIsDeleting: (value: boolean) => void,
-  onMove: () => void,
+  onMove: (targetDir: string) => void,
   onDelete: () => void
 }) {
   const pathSegments = currentPath ? currentPath.split('/') : []
@@ -611,4 +623,56 @@ function getDirectoryContents(files: FileItem[], currentPath: string): { folders
   const folders = Array.from(subFolders).sort()
   const sortedFiles = directFiles.sort((a, b) => a.filename.localeCompare(b.filename))
   return { folders, files: sortedFiles }
+}
+
+/* ------------------------------
+   Duplicate Check Helper
+------------------------------ */
+function checkForDuplicates(
+  files: FileItem[],
+  selectedFiles: number[],
+  selectedFolders: string[],
+  currentPath: string,
+  targetDir: string
+): string | null {
+  // Normalize targetDir
+  const normalizedTargetDir = targetDir === '/' ? '' : targetDir;
+
+  // Check files
+  for (const fileId of selectedFiles) {
+    const file = files.find(f => f.id === fileId);
+    if (!file) continue;
+    const filename = file.filename;
+    const newPath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${filename}` : `datasets/csvs/${filename}`;
+
+    // Check if a file with this name exists (case-insensitive)
+    if (files.some(f => f.file_path.toLowerCase() === newPath.toLowerCase())) {
+      return "A file with this name already exists in the target directory.";
+    }
+
+    // Check if a folder with the same base name exists (case-insensitive)
+    const baseNoExt = filename.split('.').slice(0, -1).join('.') || filename;
+    const potentialFolderPath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${baseNoExt}/` : `datasets/csvs/${baseNoExt}/`;
+    if (files.some(f => f.file_path.toLowerCase().startsWith(potentialFolderPath.toLowerCase()))) {
+      return "A folder with this name already exists in the target directory.";
+    }
+  }
+
+  // Check folders
+  for (const folderName of selectedFolders) {
+    const newFolderPrefix = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${folderName}/` : `datasets/csvs/${folderName}/`;
+
+    // Check if a folder with this name exists (case-insensitive)
+    if (files.some(f => f.file_path.toLowerCase().startsWith(newFolderPrefix.toLowerCase()))) {
+      return "A folder with this name already exists in the target directory.";
+    }
+
+    // Check if a file with the same base name exists (case-insensitive)
+    const newFilePath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${folderName}` : `datasets/csvs/${folderName}`;
+    if (files.some(f => f.file_path.toLowerCase() === newFilePath.toLowerCase() || f.file_path.toLowerCase().startsWith((newFilePath + '.').toLowerCase()))) {
+      return "A file with this name already exists in the target directory.";
+    }
+  }
+
+  return null;
 }
