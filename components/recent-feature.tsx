@@ -17,7 +17,7 @@ const iconMap: Record<string, { src: string; href?: string }> = {
     ocr: { src: "/csv-icon.svg", href: "/ocr" },
     import_file: { src: "/import-file-icon.svg", href: "/predict" },
     annotation: { src: "/annotasi-icon.svg", href: "/annotation" },
-    chatbot: { src: "/chatbot-icon.svg", href: "/chat" },
+    chatbot: { src: "/chatbot-icon.svg", href: "/chatbot" },
 };
 
 const labelOverride: Record<string, string> = {
