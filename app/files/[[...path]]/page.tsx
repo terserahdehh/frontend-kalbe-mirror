@@ -650,9 +650,8 @@ function checkForDuplicates(
       return "A file with this name already exists in the target directory.";
     }
 
-    // Check if a folder with the same base name exists (case-insensitive)
-    const baseNoExt = filename.split('.').slice(0, -1).join('.') || filename;
-    const potentialFolderPath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${baseNoExt}/` : `datasets/csvs/${baseNoExt}/`;
+    // Check if a folder with the exact same name exists (case-insensitive)
+    const potentialFolderPath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${filename}/` : `datasets/csvs/${filename}/`;
     if (files.some(f => f.file_path.toLowerCase().startsWith(potentialFolderPath.toLowerCase()))) {
       return "A folder with this name already exists in the target directory.";
     }
@@ -667,9 +666,9 @@ function checkForDuplicates(
       return "A folder with this name already exists in the target directory.";
     }
 
-    // Check if a file with the same base name exists (case-insensitive)
+    // Check if a file with the exact same name exists (case-insensitive)
     const newFilePath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${folderName}` : `datasets/csvs/${folderName}`;
-    if (files.some(f => f.file_path.toLowerCase() === newFilePath.toLowerCase() || f.file_path.toLowerCase().startsWith((newFilePath + '.').toLowerCase()))) {
+    if (files.some(f => f.file_path.toLowerCase() === newFilePath.toLowerCase())) {
       return "A file with this name already exists in the target directory.";
     }
   }
