@@ -1,6 +1,7 @@
 image: node:22.14.0
 
 stages:
+  - test
   - build
 
 variables:
@@ -15,6 +16,23 @@ cache:
 before_script:
   - npm ci --cache .npm --prefer-offline
 
+test-coverage:
+  stage: test
+  script:
+    - npm run test:coverage
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    paths:
+      - coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+    expire_in: 30 days
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
 create-pages:
   stage: build
   script:
@@ -26,5 +44,3 @@ create-pages:
     publish: out
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    
-
