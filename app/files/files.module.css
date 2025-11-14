@@ -325,3 +325,15 @@
   color: #ffffff;
   border-color: #0056b3;
 }
+
+/* Red "Batal" button */
+.cancelButton {
+  border-color: #dc3545; /* red border */
+  color: #dc3545;        /* red text */
+}
+
+.cancelButton:hover {
+  background: #dc3545;
+  color: #ffffff;
+  border-color: #b02a37;
+}

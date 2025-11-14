@@ -390,10 +390,9 @@ function DirectoryView({
                     </>
                   )}
 
-                  {/* Toggle selection mode (unchanged) */}
                   <button
                     onClick={() => setIsSelecting(!isSelecting)}
-                    className={styles.actionButton}
+                    className={`${styles.actionButton} ${isSelecting ? styles.cancelButton : ''}`}
                     title={!isSelecting ? "Pilih" : undefined}
                   >
                     {isSelecting ? "Batal" : "✅"}
