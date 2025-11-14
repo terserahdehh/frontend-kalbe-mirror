@@ -402,93 +402,103 @@ function DirectoryView({
               </div>
 
               <div className={styles.cardBody}>
-                {contents.folders.map(folder => (
-                  <div key={folder} className={styles.row}>
-                    <div className={styles.rowLeft}>
-                      {isSelecting && (
-                        <input
-                          type="checkbox"
-                          checked={selectedFolders.includes(folder)}
-                          onChange={() => {
-                            if (selectedFolders.includes(folder)) {
-                              setSelectedFolders(selectedFolders.filter(f => f !== folder))
-                            } else {
-                              setSelectedFolders([...selectedFolders, folder])
-                            }
-                          }}
-                          className={styles.checkbox}
-                        />
-                      )}
-                      <Link
-                        href={`/files/${currentPath ? `${currentPath}/${folder}` : folder}`}
-                        className={styles.rowLink}
-                      >
+                {contents.folders.map(folder => {
+                  const href = `/files/${currentPath ? `${currentPath}/${folder}` : folder}`;
+                  return (
+                    <div
+                      key={folder}
+                      className={styles.row}
+                      onClick={(e) => {
+                        // Ignore clicks on buttons or checkboxes
+                        if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).tagName === 'INPUT') return;
+                        window.location.href = href;
+                      }}
+                    >
+                      <div className={styles.rowLeft}>
+                        {isSelecting && (
+                          <input
+                            type="checkbox"
+                            checked={selectedFolders.includes(folder)}
+                            onChange={() => {
+                              if (selectedFolders.includes(folder)) {
+                                setSelectedFolders(selectedFolders.filter(f => f !== folder))
+                              } else {
+                                setSelectedFolders([...selectedFolders, folder])
+                              }
+                            }}
+                            className={styles.checkbox}
+                          />
+                        )}
                         <span className={styles.rowIcon}>📁</span>
                         <span className={styles.rowName}>{folder}</span>
-                      </Link>
-                    </div>
-                    <div className={styles.rowRight}>
-                      <button
-                        onClick={() => {
-                          const newName = prompt('Masukkan nama baru untuk folder:', folder)
-                          if (newName && newName !== folder) {
-                            const sourceDir = currentPath ? `${currentPath}/${folder}` : folder
-                            handleRenameFolder(sourceDir, newName)
-                          }
-                        }}
-                        className={styles.renameIcon}
-                        title="Ubah nama folder"
-                      >
-                        ✏️
-                      </button>
-                    </div>
-                  </div>
-                ))}
-
-                {contents.files.map((file, idx) => (
-                  <div key={file.id} className={`${styles.row}`}>
-                    <div className={styles.rowLeft}>
-                      {isSelecting && (
-                        <input
-                          type="checkbox"
-                          checked={selectedFiles.includes(file.id)}
-                          onChange={() => {
-                            if (selectedFiles.includes(file.id)) {
-                              setSelectedFiles(selectedFiles.filter(id => id !== file.id))
-                            } else {
-                              setSelectedFiles([...selectedFiles, file.id])
+                      </div>
+                      <div className={styles.rowRight}>
+                        <button
+                          onClick={() => {
+                            const newName = prompt('Masukkan nama baru untuk folder:', folder)
+                            if (newName && newName !== folder) {
+                              const sourceDir = currentPath ? `${currentPath}/${folder}` : folder
+                              handleRenameFolder(sourceDir, newName)
                             }
                           }}
-                          className={styles.checkbox}
-                        />
-                      )}
-                      <Link
-                        href={`/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`}
-                        className={styles.rowLink}
-                      >
+                          className={styles.renameIcon}
+                          title="Ubah nama folder"
+                        >
+                          ✏️
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+
+                {contents.files.map(file => {
+                  const href = `/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`;
+                  return (
+                    <div
+                      key={file.id}
+                      className={styles.row}
+                      onClick={(e) => {
+                        // Ignore clicks on buttons or checkboxes
+                        if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).tagName === 'INPUT') return;
+                        window.location.href = href;
+                      }}
+                    >
+                      <div className={styles.rowLeft}>
+                        {isSelecting && (
+                          <input
+                            type="checkbox"
+                            checked={selectedFiles.includes(file.id)}
+                            onChange={() => {
+                              if (selectedFiles.includes(file.id)) {
+                                setSelectedFiles(selectedFiles.filter(id => id !== file.id))
+                              } else {
+                                setSelectedFiles([...selectedFiles, file.id])
+                              }
+                            }}
+                            className={styles.checkbox}
+                          />
+                        )}
                         <span className={styles.rowIcon}>📄</span>
                         <span className={styles.rowName}>{file.filename}</span>
-                      </Link>
+                      </div>
+                      <div className={styles.rowRight}>
+                        <span className={styles.timestamp}>{formatLocalDate(file.uploaded_at)}</span>
+                        <button
+                          onClick={() => {
+                            const newName = prompt('Masukkan nama baru untuk berkas:', file.filename)
+                            if (newName && newName !== file.filename) {
+                              handleRenameFile(file.id, newName)
+                            }
+                          }}
+                          className={styles.renameIcon}
+                          title="Ubah nama berkas"
+                        >
+                          ✏️
+                        </button>
+                      </div>
                     </div>
-                    <div className={styles.rowRight}>
-                      <span className={styles.timestamp}>
-                        {formatLocalDate(file.uploaded_at)}
-                      </span>
-                      <button
-                        onClick={() => {
-                          const newName = prompt('Masukkan nama baru untuk berkas:', file.filename)
-                          if (newName && newName !== file.filename) {
-                            handleRenameFile(file.id, newName)
-                          }
-                        }}
-                        className={styles.renameIcon}
-                        title="Ubah nama berkas"
-                      >
-                        ✏️
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           </main>

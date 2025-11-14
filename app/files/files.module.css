@@ -144,6 +144,7 @@
   border-radius: 6px;
   transition: background .12s ease, transform .06s ease;
   border: 1px solid transparent;
+  cursor: pointer;
 }
 .row:hover {
   background: #7fbf2f; /* green */
