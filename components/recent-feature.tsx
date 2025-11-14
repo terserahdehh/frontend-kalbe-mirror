@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./css/recent-feature.module.css";
 
-const DJANGO_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE;
-
 type RecentFeature = {
     feature_key?: string;
     key?: string;
@@ -17,9 +15,13 @@ type RecentFeature = {
 
 const iconMap: Record<string, { src: string; href?: string }> = {
     ocr: { src: "/csv-icon.svg", href: "/ocr" },
-    import_file: { src: "/import-file-icon.svg", href: "/tools/import" },
+    import_file: { src: "/import-file-icon.svg", href: "/predict" },
     annotation: { src: "/annotasi-icon.svg", href: "/annotation" },
-    chatbot: { src: "/chatbot-icon.svg", href: "/chat" },
+    chatbot: { src: "/chatbot-icon.svg", href: "/chatbot" },
+};
+
+const labelOverride: Record<string, string> = {
+  import_file: "prediksi",
 };
 
 const pickKey = (it: RecentFeature) =>
@@ -37,9 +39,8 @@ export default function RecentFeatures() {
         const ac = new AbortController();
         (async () => {
             try {
-                const res = await fetch(`${DJANGO_BASE}/dashboard/recent-features/`, {
+                const res = await fetch("/api/recent-features", {
                     credentials: "include",
-                    headers: { Accept: "application/json" },
                 });
                 if (!res.ok) {
                     setError(res.status === 401 ? "Anda belum masuk. Silakan login." : "Gagal memuat riwayat fitur.");
@@ -74,7 +75,7 @@ export default function RecentFeatures() {
             <div className={styles.grid}>
                 {items.map((it, idx) => {
                     const key = pickKey(it);
-                    const label = pickLabel(it);
+                    const label = labelOverride[key] || pickLabel(it);
                     const mapped = iconMap[key] || {};
                     const href = mapped.href;
 

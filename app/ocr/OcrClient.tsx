@@ -19,16 +19,30 @@ const SAVE_DB_ENDPOINT = "/api/save-to-db"
 
 
 // REST endpoints for annotations/docs/comments
+// ---------- REST endpoints for annotations/docs/comments ----------
 const ANN_LIST = (docId: number | null, patId: number | null) =>
-  docId && patId ? `${API_BASE}/api/v1/annotations/?document=${docId}&patient=${patId}` : null;
-const ANN_POST = `${API_BASE}/api/v1/annotations/`;
-const ANN_ITEM = (id: number) => `${API_BASE}/api/v1/annotations/${id}/`;
+  // Proxy through Next.js route instead of Django
+  docId && patId ? `/api/annotations?document=${docId}&patient=${patId}` : null;
+
+const ANN_POST = `/api/annotations`;
+
+// Single route handles DELETE via ?id= query
+const ANN_ITEM = (id: number) => `/api/annotations?id=${id}`;
+
 const DOC_ITEM = (docId: number | null) =>
   docId ? `${API_BASE}/api/v1/documents/${docId}/` : null;
+
 const COMMENTS_LIST = (docId: number | null, patId: number | null) =>
-  docId ? `${API_BASE}/api/v1/comments/?document=${docId}${patId ? `&patient=${patId}` : ""}` : null;
+  docId
+    ? `${API_BASE}/api/v1/comments/?document=${docId}${
+        patId ? `&patient=${patId}` : ""
+      }`
+    : null;
+
 const COMMENTS_POST = `${API_BASE}/api/v1/comments/`;
+
 const COMMENT_ITEM = (id: number) => `${API_BASE}/api/v1/comments/${id}/`;
+
 
 // CSV export endpoint (kept as-is; likely a Next.js API route)
 const CSV_EXPORT_ENDPOINT = "/api/csv-export";

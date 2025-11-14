@@ -3,61 +3,91 @@ import { NextResponse, type NextRequest } from "next/server";
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 const SESSION_CHECK_PATH = "/auth/api/protected-endpoint/";
 
-/** Public vs protected */
-const PUBLIC_PATHS = ["/", "/login", "/register", 'password-reset'];
 const PROTECTED_PREFIXES = [
     "/dashboard", 
     "/ocr", 
     "/annotate",
+    '/user_settings',
+    '/chatbot',
 ];
 
 function isProtected(p: string) {
   return PROTECTED_PREFIXES.some((pref) => p.startsWith(pref));
 }
 
-export async function middleware(req: NextRequest) {
-  const { pathname, search } = req.nextUrl;
+async function checkSessionWithDjango(sessionId: string): Promise<boolean> {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), 3500);
 
-  // Only check auth if needed (protected routes, landing, or login)
-  const needsAuthCheck = isProtected(pathname) || pathname === "/" || pathname === "/login";
-
-  let isLoggedIn = false;
-  if (needsAuthCheck) {
-    // Ask Django using your existing protected_endpoint.
-    // Forward the incoming cookies so Django can read `sessionid`.
+  try {
     const r = await fetch(`${DJANGO_BASE}${SESSION_CHECK_PATH}`, {
       method: "GET",
       headers: {
-        cookie: req.headers.get("cookie") || "",
+        cookie: `sessionid=${sessionId}`,
         accept: "application/json",
       },
       cache: "no-store",
+      signal: ac.signal,
     });
-    // Your endpoint returns 200 when session has user_id/username, 401 otherwise.
-    isLoggedIn = r.ok;
+    return r.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(t);
   }
+}
 
-  // If logged in and hitting landing or login, send to dashboard
+export async function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  
+  const needsAuthCheck = isProtected(pathname) || pathname === "/" || pathname === "/login" || pathname === "/authentication/login";
+  let isLoggedIn = false;
+
+  if (needsAuthCheck) {
+    const mirrored = req.cookies.get("kscan_sessionid")?.value;
+    
+    if (!mirrored) {
+      isLoggedIn = false;
+    } else if (isProtected(pathname)) {
+      // Validate only for protected pages
+      isLoggedIn = await checkSessionWithDjango(mirrored);
+    } else {
+      // For non-protected pages, check if session is valid
+      isLoggedIn = await checkSessionWithDjango(mirrored);
+    }
+  }
+  console.log("🔐 Final isLoggedIn value:", isLoggedIn);
+  console.log("📍 Pathname:", pathname);
+
   if (isLoggedIn && (pathname === "/" || pathname === "/authentication/login")) {
+    console.log("➡️ REDIRECT: Logged in user to dashboard");
     const url = req.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = search;
     return NextResponse.redirect(url);
   }
 
-  // If not logged in and hitting protected, send to login with ?next=
   if (!isLoggedIn && isProtected(pathname)) {
+    console.log("➡️ REDIRECT: Not logged in, send to login");
     const url = req.nextUrl.clone();
     url.pathname = "/authentication/login";
     url.search = `?next=${encodeURIComponent(pathname + (search || ""))}`;
     return NextResponse.redirect(url);
   }
 
-  // Otherwise, allow
+  console.log("✅ ALLOW: Request proceeds");
   return NextResponse.next();
 }
 
 export const config = {
-  // Run for everything except the most common static asset paths
-  matcher: ["/:path*"],
+  matcher: [
+    // Match all app routes that may need auth
+    "/",
+    "/dashboard/:path*",
+    "/ocr/:path*",
+    "/annotate/:path*",
+    "/chatbot/:path*",
+    "/user_settings/:path*",
+    "/authentication/:path*",
+  ],
 };
