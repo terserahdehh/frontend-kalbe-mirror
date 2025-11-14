@@ -114,7 +114,7 @@ export default function FilesCatchAllPage() {
         setSelectedFolders([]);
         setTargetDir("");
       } catch (err) {
-        alert(`Failed to move items: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        alert(`Gagal memindahkan item: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
       }
     }}
     onDelete={async () => {
@@ -222,7 +222,7 @@ function DirectoryView({
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
     } catch (err) {
-      alert(`Failed to rename file: ${err instanceof Error ? err.message : 'Unknown error'}`)
+      alert(`Gagal mengubah nama berkas: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`)
     }
   }
 
@@ -238,7 +238,7 @@ function DirectoryView({
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
     } catch (err) {
-      alert(`Failed to rename folder: ${err instanceof Error ? err.message : 'Unknown error'}`)
+      alert(`Gagal mengubah nama folder: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`)
     }
   }
 
@@ -430,7 +430,7 @@ function DirectoryView({
                     <div className={styles.rowRight}>
                       <button
                         onClick={() => {
-                          const newName = prompt('Enter new name for folder:', folder)
+                          const newName = prompt('Masukkan nama baru untuk folder:', folder)
                           if (newName && newName !== folder) {
                             const sourceDir = currentPath ? `${currentPath}/${folder}` : folder
                             handleRenameFolder(sourceDir, newName)
@@ -650,13 +650,13 @@ function checkForDuplicates(
 
     // Check if a file with this name exists (case-insensitive)
     if (files.some(f => f.file_path.toLowerCase() === newPath.toLowerCase())) {
-      return "A file with this name already exists in the target directory.";
+      return "Berkas dengan nama ini sudah ada di direktori tujuan.";
     }
 
     // Check if a folder with the exact same name exists (case-insensitive)
     const potentialFolderPath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${filename}/` : `datasets/csvs/${filename}/`;
     if (files.some(f => f.file_path.toLowerCase().startsWith(potentialFolderPath.toLowerCase()))) {
-      return "A folder with this name already exists in the target directory.";
+      return "Folder dengan nama ini sudah ada di direktori tujuan.";
     }
   }
 
@@ -666,13 +666,13 @@ function checkForDuplicates(
 
     // Check if a folder with this name exists (case-insensitive)
     if (files.some(f => f.file_path.toLowerCase().startsWith(newFolderPrefix.toLowerCase()))) {
-      return "A folder with this name already exists in the target directory.";
+      return "Folder dengan nama ini sudah ada di direktori tujuan.";
     }
 
     // Check if a file with the exact same name exists (case-insensitive)
     const newFilePath = normalizedTargetDir ? `datasets/csvs/${normalizedTargetDir}/${folderName}` : `datasets/csvs/${folderName}`;
     if (files.some(f => f.file_path.toLowerCase() === newFilePath.toLowerCase())) {
-      return "A file with this name already exists in the target directory.";
+      return "Berkas dengan nama ini sudah ada di direktori tujuan.";
     }
   }
 
