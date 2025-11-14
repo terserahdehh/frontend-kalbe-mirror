@@ -410,8 +410,13 @@ function DirectoryView({
                       href={href}
                       className={styles.row}
                       onClick={(e) => {
-                        // Ignore clicks on buttons or checkboxes
-                        if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).tagName === 'INPUT') return;
+                        const target = e.target as HTMLElement
+                        // If a button inside the row was clicked, prevent Link navigation.
+                        if (target.closest('button')) {
+                          e.preventDefault()
+                          return
+                        }
+                        // If the click came from an INPUT, do nothing here — let the INPUT handle it.
                       }}
                     >
                       <div className={styles.rowLeft}>
@@ -419,12 +424,11 @@ function DirectoryView({
                           <input
                             type="checkbox"
                             checked={selectedFolders.includes(folder)}
+                            onClick={(e) => e.stopPropagation()}
                             onChange={() => {
-                              if (selectedFolders.includes(folder)) {
-                                setSelectedFolders(selectedFolders.filter(f => f !== folder))
-                              } else {
-                                setSelectedFolders([...selectedFolders, folder])
-                              }
+                              setSelectedFolders(prev =>
+                                prev.includes(folder) ? prev.filter(f => f !== folder) : [...prev, folder]
+                              )
                             }}
                             className={styles.checkbox}
                           />
@@ -460,7 +464,13 @@ function DirectoryView({
                       href={href}
                       className={styles.row}
                       onClick={(e) => {
-                        if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).tagName === 'INPUT') return;
+                        const target = e.target as HTMLElement
+                        // If a button inside the row was clicked, prevent Link navigation.
+                        if (target.closest('button')) {
+                          e.preventDefault()
+                          return
+                        }
+                        // If the click came from an INPUT, do nothing here — let the INPUT handle it.
                       }}
                     >
                       <div className={styles.rowLeft}>
@@ -468,12 +478,11 @@ function DirectoryView({
                           <input
                             type="checkbox"
                             checked={selectedFiles.includes(file.id)}
+                            onClick={(e) => e.stopPropagation()}            // <- prevent Link's onClick from running
                             onChange={() => {
-                              if (selectedFiles.includes(file.id)) {
-                                setSelectedFiles(selectedFiles.filter(id => id !== file.id))
-                              } else {
-                                setSelectedFiles([...selectedFiles, file.id])
-                              }
+                              setSelectedFiles(prev =>
+                                prev.includes(file.id) ? prev.filter(id => id !== file.id) : [...prev, file.id]
+                              )
                             }}
                             className={styles.checkbox}
                           />
