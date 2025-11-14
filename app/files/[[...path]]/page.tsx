@@ -394,6 +394,7 @@ function DirectoryView({
                   <button
                     onClick={() => setIsSelecting(!isSelecting)}
                     className={styles.actionButton}
+                    title={!isSelecting ? "Pilih" : undefined}
                   >
                     {isSelecting ? "Batal" : "✅"}
                   </button>
@@ -436,6 +437,7 @@ function DirectoryView({
                           }
                         }}
                         className={styles.renameIcon}
+                        title="Ubah nama folder"
                       >
                         ✏️
                       </button>
@@ -480,6 +482,7 @@ function DirectoryView({
                           }
                         }}
                         className={styles.renameIcon}
+                        title="Ubah nama berkas"
                       >
                         ✏️
                       </button>
