@@ -405,13 +405,13 @@ function DirectoryView({
                 {contents.folders.map(folder => {
                   const href = `/files/${currentPath ? `${currentPath}/${folder}` : folder}`;
                   return (
-                    <div
+                    <Link
                       key={folder}
+                      href={href}
                       className={styles.row}
                       onClick={(e) => {
                         // Ignore clicks on buttons or checkboxes
                         if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).tagName === 'INPUT') return;
-                        window.location.href = href;
                       }}
                     >
                       <div className={styles.rowLeft}>
@@ -434,7 +434,8 @@ function DirectoryView({
                       </div>
                       <div className={styles.rowRight}>
                         <button
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault(); // Prevent row link click
                             const newName = prompt('Masukkan nama baru untuk folder:', folder)
                             if (newName && newName !== folder) {
                               const sourceDir = currentPath ? `${currentPath}/${folder}` : folder
@@ -447,20 +448,19 @@ function DirectoryView({
                           ✏️
                         </button>
                       </div>
-                    </div>
+                    </Link>
                   )
                 })}
 
                 {contents.files.map(file => {
                   const href = `/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`;
                   return (
-                    <div
+                    <Link
                       key={file.id}
+                      href={href}
                       className={styles.row}
                       onClick={(e) => {
-                        // Ignore clicks on buttons or checkboxes
                         if ((e.target as HTMLElement).closest('button') || (e.target as HTMLElement).tagName === 'INPUT') return;
-                        window.location.href = href;
                       }}
                     >
                       <div className={styles.rowLeft}>
@@ -484,7 +484,8 @@ function DirectoryView({
                       <div className={styles.rowRight}>
                         <span className={styles.timestamp}>{formatLocalDate(file.uploaded_at)}</span>
                         <button
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault(); // Prevent row link click
                             const newName = prompt('Masukkan nama baru untuk berkas:', file.filename)
                             if (newName && newName !== file.filename) {
                               handleRenameFile(file.id, newName)
@@ -496,7 +497,7 @@ function DirectoryView({
                           ✏️
                         </button>
                       </div>
-                    </div>
+                    </Link>
                   )
                 })}
               </div>
