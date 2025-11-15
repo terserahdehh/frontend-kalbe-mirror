@@ -112,7 +112,6 @@ export default function DeleteAccount() {
               type="button"
               className={styles.backToSettingsButton}
               onClick={handleBackToSettings}
-              disabled={isSubmitting}
             >
               Kembali ke Settings
             </button>
