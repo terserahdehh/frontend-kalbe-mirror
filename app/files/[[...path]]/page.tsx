@@ -5,7 +5,6 @@ import { useParams, useSearchParams, usePathname } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
-import { fetchJSON } from "@/app/lib/fetchJSON"
 
 /* ------------------------------
    Interfaces
@@ -18,6 +17,47 @@ export interface FileItem {
   size: number | null
   directory: string
   uploaded_at: string
+}
+
+/* ------------------------------
+   Helper: extract meaningful error message from Response
+   (tries JSON fields, arrays, plain text, then HTTP status)
+------------------------------ */
+async function getErrorMessageFromResponse(res: Response): Promise<string> {
+  // Try JSON first (safely)
+  try {
+    const cloned = res.clone()
+    const data = await cloned.json()
+    if (typeof data === "string" && data.trim() !== "") {
+      return data
+    }
+    if (data && typeof data === "object") {
+      if (data.error && typeof data.error === "string") return data.error
+      if (data.message && typeof data.message === "string") return data.message
+      if (data.detail && typeof data.detail === "string") return data.detail
+      if (Array.isArray(data.errors)) {
+        const joined = data.errors.filter(Boolean).map((e: any) => String(e)).join("; ")
+        if (joined) return joined
+      }
+      // If object has any other useful text values, try to stringify a small useful representation
+      const maybe = JSON.stringify(data)
+      if (maybe && maybe !== "{}") return maybe
+    }
+  } catch (e) {
+    // ignore JSON parse errors
+  }
+
+  // Try plain text
+  try {
+    const cloned = res.clone()
+    const text = await cloned.text()
+    if (text && text.trim() !== "") return text.trim()
+  } catch (e) {
+    // ignore
+  }
+
+  // Fallback to HTTP status
+  return `HTTP ${res.status}: ${res.statusText}`
 }
 
 /* ------------------------------
@@ -42,7 +82,10 @@ export default function FilesCatchAllPage() {
     const fetchFiles = async () => {
       try {
         const res = await fetch("/api/files")
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+        if (!res.ok) {
+          const errorMessage = await getErrorMessageFromResponse(res)
+          throw new Error(errorMessage)
+        }
         const data = await res.json()
         const filesData = Array.isArray(data) ? data : data.results || []
         setFiles(filesData)
@@ -97,7 +140,10 @@ export default function FilesCatchAllPage() {
             body: JSON.stringify({ target_dir: moveDir }),
             headers: { 'Content-Type': 'application/json' }
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+          if (!res.ok) {
+            const errorMessage = await getErrorMessageFromResponse(res)
+            throw new Error(errorMessage)
+          }
         }
         for (const folderName of selectedFolders) {
           const sourceDir = path ? `${path}/${folderName}` : folderName;
@@ -106,12 +152,18 @@ export default function FilesCatchAllPage() {
             body: JSON.stringify({ source_dir: sourceDir, target_dir: moveDir }),
             headers: { 'Content-Type': 'application/json' }
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+          if (!res.ok) {
+            const errorMessage = await getErrorMessageFromResponse(res)
+            throw new Error(errorMessage)
+          }
         }
 
         // Refetch files and reset selection
         const res = await fetch("/api/files");
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        if (!res.ok) {
+          const errorMessage = await getErrorMessageFromResponse(res)
+          throw new Error(errorMessage)
+        }
         const data = await res.json();
         const filesData = Array.isArray(data) ? data : data.results || [];
         setFiles(filesData);
@@ -131,7 +183,10 @@ export default function FilesCatchAllPage() {
           const res = await fetch(`/api/files/${fileId}`, {
             method: 'DELETE'
           })
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+          if (!res.ok) {
+            const errorMessage = await getErrorMessageFromResponse(res)
+            throw new Error(errorMessage)
+          }
         } catch (err) {
           console.error(`Failed to delete file ${fileId}:`, err)
         }
@@ -145,14 +200,20 @@ export default function FilesCatchAllPage() {
             body: JSON.stringify({ source_dir: sourceDir }),
             headers: { 'Content-Type': 'application/json' }
           })
-          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+          if (!res.ok) {
+            const errorMessage = await getErrorMessageFromResponse(res)
+            throw new Error(errorMessage)
+          }
         } catch (err) {
           console.error(`Failed to delete folder ${folderName}:`, err)
         }
       }
       // Refetch files
       const res = await fetch("/api/files")
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+      if (!res.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res)
+        throw new Error(errorMessage)
+      }
       const data = await res.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
@@ -227,10 +288,16 @@ function DirectoryView({
         body: JSON.stringify({ new_name: newName }),
         headers: { 'Content-Type': 'application/json' }
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+      if (!res.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res)
+        throw new Error(errorMessage)
+      }
       // Refetch files
       const res2 = await fetch("/api/files")
-      if (!res2.ok) throw new Error(`HTTP ${res2.status}: ${res2.statusText}`)
+      if (!res2.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res2)
+        throw new Error(errorMessage)
+      }
       const data = await res2.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
@@ -246,10 +313,16 @@ function DirectoryView({
         body: JSON.stringify({ source_dir: sourceDir, new_name: newName }),
         headers: { 'Content-Type': 'application/json' }
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+      if (!res.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res)
+        throw new Error(errorMessage)
+      }
       // Refetch files
       const res2 = await fetch("/api/files")
-      if (!res2.ok) throw new Error(`HTTP ${res2.status}: ${res2.statusText}`)
+      if (!res2.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res2)
+        throw new Error(errorMessage)
+      }
       const data = await res2.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
@@ -549,11 +622,14 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     const fetchContent = async () => {
       try {
         const res = await fetch(file.file_url)
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+        if (!res.ok) {
+          const errorMessage = await getErrorMessageFromResponse(res)
+          throw new Error(errorMessage)
+        }
         const text = await res.text()
         if (mounted) setContent(text)
-      } catch {
-        if (mounted) setContent("Gagal memuat isi berkas")
+      } catch (err) {
+        if (mounted) setContent(`Gagal memuat isi berkas: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`)
       } finally {
         if (mounted) setLoading(false)
       }
