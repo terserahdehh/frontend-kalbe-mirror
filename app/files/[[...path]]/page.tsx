@@ -41,7 +41,9 @@ export default function FilesCatchAllPage() {
   useEffect(() => {
     const fetchFiles = async () => {
       try {
-        const data = await fetch("/api/files").then(r => r.json())
+        const res = await fetch("/api/files")
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+        const data = await res.json()
         const filesData = Array.isArray(data) ? data : data.results || []
         setFiles(filesData)
       } catch (err) {
@@ -90,23 +92,27 @@ export default function FilesCatchAllPage() {
 
       try {
         for (const fileId of selectedFiles) {
-          await fetch(`/api/files/${fileId}/move`, {
+          const res = await fetch(`/api/files/${fileId}/move`, {
             method: 'POST',
             body: JSON.stringify({ target_dir: moveDir }),
             headers: { 'Content-Type': 'application/json' }
           });
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
         }
         for (const folderName of selectedFolders) {
           const sourceDir = path ? `${path}/${folderName}` : folderName;
-          await fetch('/api/folders/move', {
+          const res = await fetch('/api/folders/move', {
             method: 'POST',
             body: JSON.stringify({ source_dir: sourceDir, target_dir: moveDir }),
             headers: { 'Content-Type': 'application/json' }
           });
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
         }
 
         // Refetch files and reset selection
-        const data = await fetch("/api/files").then(r => r.json());
+        const res = await fetch("/api/files");
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        const data = await res.json();
         const filesData = Array.isArray(data) ? data : data.results || [];
         setFiles(filesData);
         setIsSelecting(false);
@@ -122,9 +128,10 @@ export default function FilesCatchAllPage() {
       // Delete selected files
       for (const fileId of selectedFiles) {
         try {
-          await fetch(`/api/files/${fileId}`, {
+          const res = await fetch(`/api/files/${fileId}`, {
             method: 'DELETE'
           })
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
         } catch (err) {
           console.error(`Failed to delete file ${fileId}:`, err)
         }
@@ -133,17 +140,20 @@ export default function FilesCatchAllPage() {
       for (const folderName of selectedFolders) {
         const sourceDir = path ? `${path}/${folderName}` : folderName
         try {
-          await fetch('/api/folders/delete', {
+          const res = await fetch('/api/folders/delete', {
             method: 'DELETE',
             body: JSON.stringify({ source_dir: sourceDir }),
             headers: { 'Content-Type': 'application/json' }
           })
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
         } catch (err) {
           console.error(`Failed to delete folder ${folderName}:`, err)
         }
       }
       // Refetch files
-      const data = await fetch("/api/files").then(r => r.json());
+      const res = await fetch("/api/files")
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+      const data = await res.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
       // Reset states
@@ -197,9 +207,9 @@ function DirectoryView({
   isSelecting: boolean,
   setIsSelecting: (value: boolean) => void,
   selectedFiles: number[],
-  setSelectedFiles: (value: number[]) => void,
+  setSelectedFiles: React.Dispatch<React.SetStateAction<number[]>>,
   selectedFolders: string[],
-  setSelectedFolders: (value: string[]) => void,
+  setSelectedFolders: React.Dispatch<React.SetStateAction<string[]>>,
   targetDir: string,
   setTargetDir: (value: string) => void,
   isDeleting: boolean,
@@ -212,13 +222,16 @@ function DirectoryView({
 
   const handleRenameFile = async (fileId: number, newName: string) => {
     try {
-      await fetch(`/api/files/${fileId}/rename`, {
+      const res = await fetch(`/api/files/${fileId}/rename`, {
         method: 'POST',
         body: JSON.stringify({ new_name: newName }),
         headers: { 'Content-Type': 'application/json' }
       })
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
       // Refetch files
-      const data = await fetch("/api/files").then(r => r.json());
+      const res2 = await fetch("/api/files")
+      if (!res2.ok) throw new Error(`HTTP ${res2.status}: ${res2.statusText}`)
+      const data = await res2.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
     } catch (err) {
@@ -228,13 +241,16 @@ function DirectoryView({
 
   const handleRenameFolder = async (sourceDir: string, newName: string) => {
     try {
-      await fetch('/api/folders/rename', {
+      const res = await fetch('/api/folders/rename', {
         method: 'POST',
         body: JSON.stringify({ source_dir: sourceDir, new_name: newName }),
         headers: { 'Content-Type': 'application/json' }
       })
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
       // Refetch files
-      const data = await fetch("/api/files").then(r => r.json());
+      const res2 = await fetch("/api/files")
+      if (!res2.ok) throw new Error(`HTTP ${res2.status}: ${res2.statusText}`)
+      const data = await res2.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
     } catch (err) {
@@ -533,6 +549,7 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     const fetchContent = async () => {
       try {
         const res = await fetch(file.file_url)
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
         const text = await res.text()
         if (mounted) setContent(text)
       } catch {

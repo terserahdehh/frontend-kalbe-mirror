@@ -41,7 +41,9 @@ export default function NotificationsPage() {
     setLoading(true);
     setError(null);
     try {
-      const data: ApiResponse = await fetch(`/api/notifications/list?page=${page}`).then(r => r.json());
+      const res = await fetch(`/api/notifications/list?page=${page}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      const data: ApiResponse = await res.json();
       setNotifications(data.notifications);
       setPagination(data.pagination);
       setCurrentPage(page);
@@ -58,7 +60,8 @@ export default function NotificationsPage() {
 
   const markAsRead = useCallback(async (id: number) => {
     try {
-      await fetch(`/api/notifications/mark-read?id=${id}`, { method: "POST" });
+      const res = await fetch(`/api/notifications/mark-read?id=${id}`, { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
       );
@@ -69,7 +72,8 @@ export default function NotificationsPage() {
 
   const markAllAsRead = useCallback(async () => {
     try {
-      await fetch("/api/notifications/mark-all-read", { method: "POST" });
+      const res = await fetch("/api/notifications/mark-all-read", { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     } catch (err: any) {
       alert(`Failed to mark all as read: ${err.message}`);
