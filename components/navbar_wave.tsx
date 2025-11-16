@@ -11,7 +11,7 @@ export function Navbar() {
   useEffect(() => {
     const fetchUnreadCount = async () => {
       try {
-        const data = await fetchJSON<{ unread_count: number }>("/notification/count/")
+        const data = await fetch("/api/notifications/count").then(r => r.json())
         setUnreadCount(data.unread_count)
       } catch (error) {
         console.error("Failed to fetch unread notifications count:", error)
