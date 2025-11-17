@@ -108,6 +108,49 @@ export default function PredictPage() {
     }
   }, [file, backend]);
 
+  // ✅ Download hasil prediksi sebagai CSV
+  const downloadResults = useCallback(() => {
+    if (!rows.length) return;
+
+    const headers = Object.keys(rows[0] || {});
+
+    const escapeCsv = (value: string | null | undefined) => {
+      const s = value ?? '';
+      // kalau ada koma, kutip, atau newline → wrap pakai "..."
+      if (/[",\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    };
+
+    const lines: string[] = [];
+    // header
+    lines.push(headers.join(','));
+    // data
+    for (const row of rows) {
+      const line = headers.map((h) => escapeCsv(row[h])).join(',');
+      lines.push(line);
+    }
+
+    const csvContent = lines.join('\r\n');
+    const blob = new Blob([csvContent], {
+      type: 'text/csv;charset=utf-8;',
+    });
+
+    const defaultName =
+      file?.name?.replace(/(\.csv)?$/i, '_predictions.csv') ||
+      'predictions.csv';
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', defaultName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }, [rows, file]);
+
   const headers = rows.length ? Object.keys(rows[0]) : [];
 
   return (
@@ -172,7 +215,7 @@ export default function PredictPage() {
           )}
         </section>
 
-        {/* Run button */}
+        {/* Action buttons */}
         <div className="predict-actions">
           <button
             onClick={runPrediction}
@@ -182,6 +225,18 @@ export default function PredictPage() {
             }`}
           >
             {loading ? 'Menjalankan…' : 'Jalankan Prediksi'}
+          </button>
+
+          {/* ✅ Tombol "Simpan / Download" hasil */}
+          <button
+            type="button"
+            onClick={downloadResults}
+            disabled={!rows.length}
+            className={`predict-run-btn ${
+              !rows.length ? 'predict-run-disabled' : ''
+            }`}
+          >
+            Unduh Hasil
           </button>
 
           {error && <span className="predict-error">{error}</span>}
