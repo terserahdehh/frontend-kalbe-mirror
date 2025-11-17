@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SearchInput } from '@/components/search-input';
+import { SearchInput } from '../components/search-input';
 
 describe('SearchInput Component', () => {
   describe('Rendering', () => {
