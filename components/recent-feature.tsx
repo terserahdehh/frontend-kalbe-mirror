@@ -15,9 +15,13 @@ type RecentFeature = {
 
 const iconMap: Record<string, { src: string; href?: string }> = {
     ocr: { src: "/csv-icon.svg", href: "/ocr" },
-    import_file: { src: "/import-file-icon.svg", href: "/tools/import" },
+    import_file: { src: "/import-file-icon.svg", href: "/predict" },
     annotation: { src: "/annotasi-icon.svg", href: "/annotation" },
-    chatbot: { src: "/chatbot-icon.svg", href: "/chat" },
+    chatbot: { src: "/chatbot-icon.svg", href: "/chatbot" },
+};
+
+const labelOverride: Record<string, string> = {
+  import_file: "prediksi",
 };
 
 const pickKey = (it: RecentFeature) =>
@@ -71,7 +75,7 @@ export default function RecentFeatures() {
             <div className={styles.grid}>
                 {items.map((it, idx) => {
                     const key = pickKey(it);
-                    const label = pickLabel(it);
+                    const label = labelOverride[key] || pickLabel(it);
                     const mapped = iconMap[key] || {};
                     const href = mapped.href;
 

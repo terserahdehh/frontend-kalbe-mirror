@@ -12,12 +12,12 @@ export default function UserSettings() {
   }
 
   const handleDeleteAccount = () => {
-    console.log("Delete account - to be implemented")
+    router.push("/user_settings/delete-account")
   }
 
   const handleLogout = async () => {
     try {
-      const response = await fetch("/authentication/logout/", {
+      const response = await fetch("/api/authentication/logout", {
         method: "POST",
         credentials: "include",
       })
@@ -26,7 +26,7 @@ export default function UserSettings() {
         throw new Error("Logout failed")
       }
 
-      router.replace("/login")
+      router.replace("/kalbe")
     } catch (error) {
       console.error("Logout failed:", error)
     }

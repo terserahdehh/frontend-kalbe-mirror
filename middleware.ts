@@ -52,7 +52,8 @@ export async function middleware(req: NextRequest) {
       // Validate only for protected pages
       isLoggedIn = await checkSessionWithDjango(mirrored);
     } else {
-      isLoggedIn = true;
+      // For non-protected pages, check if session is valid
+      isLoggedIn = await checkSessionWithDjango(mirrored);
     }
   }
   console.log("🔐 Final isLoggedIn value:", isLoggedIn);
