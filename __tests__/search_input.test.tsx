@@ -47,6 +47,28 @@ describe('SearchInput Component', () => {
       expect(onChange).toHaveBeenCalledWith('hello');
       expect(onChange).toHaveBeenCalledTimes(5); // Once for each character
     });
+
+    it('should call onSearch callback when Enter key is pressed', async () => {
+      const user = userEvent.setup();
+      const onSearch = jest.fn();
+      render(<SearchInput onSearch={onSearch} />);
+      const input = screen.getByRole('textbox');
+
+      await user.type(input, 'search term');
+      await user.keyboard('{Enter}');
+      expect(onSearch).toHaveBeenCalledWith('search term');
+    });
+
+    it('should not call onSearch on other key presses', async () => {
+      const user = userEvent.setup();
+      const onSearch = jest.fn();
+      render(<SearchInput onSearch={onSearch} />);
+      const input = screen.getByRole('textbox');
+
+      await user.type(input, 'test');
+      await user.keyboard('a');
+      expect(onSearch).not.toHaveBeenCalled();
+    });
   });
 
   describe('Controlled Component Behavior', () => {
