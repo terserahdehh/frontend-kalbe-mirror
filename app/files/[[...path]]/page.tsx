@@ -280,6 +280,7 @@ function DirectoryView({
 }) {
   const pathSegments = currentPath ? currentPath.split('/') : []
   const recentFiles = files.slice(0, 5)
+  const selectionCount = selectedFiles.length + selectedFolders.length
 
   const handleRenameFile = async (fileId: number, newName: string) => {
     try {
@@ -431,7 +432,9 @@ function DirectoryView({
                       <div className={styles.headerControls}>
                         <button
                           title="Pindahkan yang dipilih"
-                          className={styles.iconButton}
+                          className={`${styles.iconButton} ${selectionCount === 0 ? styles.disabledIconButton : ''}`}
+                          disabled={selectionCount === 0}
+                          aria-disabled={selectionCount === 0}
                           onClick={() => {
                             const count = selectedFiles.length + selectedFolders.length;
                             if (count === 0) {
@@ -448,13 +451,15 @@ function DirectoryView({
                         >
                           📂➡️
                           <span className={styles.selectionBadge}>
-                            {selectedFiles.length + selectedFolders.length}
+                            {selectionCount}
                           </span>
                         </button>
 
                         <button
                           title="Hapus yang dipilih"
-                          className={styles.iconButton}
+                          className={`${styles.iconButton} ${selectionCount === 0 ? styles.disabledIconButton : ''}`}
+                          disabled={selectionCount === 0}
+                          aria-disabled={selectionCount === 0}
                           onClick={() => {
                             const count = selectedFiles.length + selectedFolders.length;
                             if (count === 0) {
@@ -472,7 +477,7 @@ function DirectoryView({
                         >
                           🗑️
                           <span className={styles.selectionBadge}>
-                            {selectedFiles.length + selectedFolders.length}
+                            {selectionCount}
                           </span>
                         </button>
                       </div>

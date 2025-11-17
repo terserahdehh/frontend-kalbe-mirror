@@ -337,3 +337,14 @@
   color: #ffffff;
   border-color: #b02a37;
 }
+
+/* Disabled state: same colors, but faded */
+.iconButton.disabledIconButton {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: auto;
+  background: #ffffff;      /* same as original iconButton */
+  border: 1px solid #2d7a06;/* same as original iconButton */
+  color: #2d7a06;           /* same as original iconButton */
+  transition: none;
+}
