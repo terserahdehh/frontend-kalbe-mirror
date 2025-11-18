@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Navbar } from "@/components/navbar_wave"
 import RecentFeatures from "@/components/recent-feature"
 import RecentFiles from "@/components/recent-files";
+import ChatSuggestions from "@/components/chat-suggestions";
 import { Footer } from "@/components/footer"
 
 import styles from "./page.module.css"
@@ -34,11 +35,15 @@ export default function Dashboard() {
             
             <div className={styles.contentContainer}>
                 <h1 className={styles.subtitle}>
-                    Selamat datang { username }
+                    Selamat datang {username}
                 </h1>
 
                 <div className={styles.rfContainer}>
                     <RecentFeatures />
+                </div>
+
+                <div className={styles.chatSuggestionsContainer}>
+                    <ChatSuggestions />
                 </div>
 
                 <div className={styles.rfilesContainer}>

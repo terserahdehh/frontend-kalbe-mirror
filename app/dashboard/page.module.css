@@ -8,10 +8,11 @@
   flex: 1;
   position: relative;
   margin-top: -4rem;
+  padding: 0 1.5rem;
 }
 
 .subtitle {
-  padding-left: 1.5rem;
+  padding-left: 0;
   padding-bottom: 2rem;
   font-size: 30px;
   font-weight: 700;
@@ -21,7 +22,13 @@
 .rfContainer { 
   position: relative; 
   max-width: 10vw; 
-  transform: scale(0.8); }
+  transform: scale(0.8);
+  margin-bottom: 2rem;
+}
+
+.chatSuggestionsContainer {
+  margin-bottom: 2rem;
+}
 
 .rfilesContainer,
 .container {
@@ -39,14 +46,22 @@
 @media (max-width: 640px) {
   .subtitle {
     font-size: 24px;
-    padding-left: 1rem;
     padding-bottom: 1.5rem;
   }
-  .rfilesContainer { padding: 0 0.5rem; }
+  
+  .contentContainer {
+    padding: 0 1rem;
+  }
+  
+  .rfilesContainer { 
+    padding: 0; 
+  }
 }
 
 @media (min-width: 641px) and (max-width: 1024px) {
-  .subtitle { font-size: 28px; padding-left: 1.5rem; }
+  .subtitle { 
+    font-size: 28px; 
+  }
 }
 
 .footer {

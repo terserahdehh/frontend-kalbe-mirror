@@ -27,6 +27,9 @@ export async function POST(req: NextRequest) {
   const sid = cookieStore.get("kscan_sessionid")?.value;
   const body = await req.text();
 
+  console.log("📤 Forwarding to Django:", `${DJANGO_BASE}/dashboard/api/chat-suggestions/`);
+  console.log("📦 Body:", body);
+
   const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/`, {
     method: "POST",
     headers: {
@@ -37,7 +40,10 @@ export async function POST(req: NextRequest) {
     body,
   });
 
+  console.log("📥 Django response status:", resp.status);
   const responseBody = await resp.text();
+  console.log("📥 Django response body:", responseBody);
+
   return new Response(responseBody, {
     status: resp.status,
     headers: { "Content-Type": "application/json" },
