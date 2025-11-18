@@ -9,6 +9,8 @@ const PROTECTED_PREFIXES = [
     "/annotate",
     '/user_settings',
     '/chatbot',
+    "/notifications",
+    "/files",
 ];
 
 function isProtected(p: string) {
@@ -89,5 +91,7 @@ export const config = {
     "/chatbot/:path*",
     "/user_settings/:path*",
     "/authentication/:path*",
+    "/notifications/:path*",
+    "/files/:path*",
   ],
 };
