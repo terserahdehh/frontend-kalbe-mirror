@@ -1,11 +1,7 @@
 'use client';
 
 import { useState, useCallback, DragEvent, ChangeEvent } from 'react';
-
-// ✅ Import shared components
 import { Navbar } from '@/components/navbar_wave';
-
-// ✅ Import page CSS (plain global file)
 import './predict-page.css';
 
 type Row = Record<string, string>;
@@ -15,6 +11,9 @@ export default function PredictPage() {
   const [file, setFile] = useState<File | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadId, setDownloadId] = useState<string | null>(null);
+  const [downloadFilename, setDownloadFilename] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const backend =
@@ -25,6 +24,8 @@ export default function PredictPage() {
     setFile(null);
     setRows([]);
     setError(null);
+    setDownloadId(null);
+    setDownloadFilename(null);
     setDragging(false);
   };
 
@@ -32,7 +33,7 @@ export default function PredictPage() {
     if (!f.name.toLowerCase().endsWith('.csv')) {
       throw new Error('Silakan pilih file dengan ekstensi .csv.');
     }
-    const MAX = 20 * 1024 * 1024; // 20MB
+    const MAX = 20 * 1024 * 1024;
     if (f.size > MAX) {
       throw new Error('Ukuran CSV terlalu besar (maksimal 20MB).');
     }
@@ -45,6 +46,8 @@ export default function PredictPage() {
     try {
       validateCsv(f);
       setFile(f);
+      setDownloadId(null);
+      setDownloadFilename(null);
     } catch (err: any) {
       setError(err.message);
       setFile(null);
@@ -67,6 +70,8 @@ export default function PredictPage() {
     try {
       validateCsv(f);
       setFile(f);
+      setDownloadId(null);
+      setDownloadFilename(null);
     } catch (err: any) {
       setError(err.message);
       setFile(null);
@@ -78,6 +83,8 @@ export default function PredictPage() {
     setLoading(true);
     setError(null);
     setRows([]);
+    setDownloadId(null);
+    setDownloadFilename(null);
 
     const form = new FormData();
     form.append('file', file);
@@ -86,6 +93,7 @@ export default function PredictPage() {
       const resp = await fetch(`${backend}/api/predict-csv/`, {
         method: 'POST',
         body: form,
+        credentials: 'include',
       });
 
       const raw = await resp.text();
@@ -93,14 +101,24 @@ export default function PredictPage() {
       if (!resp.ok) {
         try {
           const j = JSON.parse(raw);
+          if (resp.status === 403) {
+            throw new Error(
+              j.detail || 'Silakan login terlebih dahulu sebelum memprediksi.'
+            );
+          }
           throw new Error(j.detail || JSON.stringify(j));
         } catch {
+          if (resp.status === 403) {
+            throw new Error('Silakan login terlebih dahulu sebelum memprediksi.');
+          }
           throw new Error(raw || 'Prediction failed.');
         }
       }
 
       const data = JSON.parse(raw);
       setRows(Array.isArray(data?.rows) ? data.rows : []);
+      setDownloadId(data?.download_id ?? null);
+      setDownloadFilename(data?.download_filename ?? null);
     } catch (err: any) {
       setError(err.message || 'Terjadi kesalahan.');
     } finally {
@@ -108,54 +126,44 @@ export default function PredictPage() {
     }
   }, [file, backend]);
 
-  // ✅ Download hasil prediksi sebagai CSV
-  const downloadResults = useCallback(() => {
-    if (!rows.length) return;
-
-    const headers = Object.keys(rows[0] || {});
-
-    const escapeCsv = (value: string | null | undefined) => {
-      const s = value ?? '';
-      // kalau ada koma, kutip, atau newline → wrap pakai "..."
-      if (/[",\n]/.test(s)) {
-        return `"${s.replace(/"/g, '""')}"`;
+  const downloadResults = useCallback(async () => {
+    if (!downloadId) return;
+    setDownloading(true);
+    setError(null);
+    try {
+      const resp = await fetch(
+        `${backend}/api/predict-csv/download/${downloadId}/`,
+        {
+          method: 'GET',
+          credentials: 'include',
+        }
+      );
+      if (resp.status === 404) {
+        throw new Error('Link unduhan kedaluwarsa. Jalankan prediksi ulang.');
       }
-      return s;
-    };
-
-    const lines: string[] = [];
-    // header
-    lines.push(headers.join(','));
-    // data
-    for (const row of rows) {
-      const line = headers.map((h) => escapeCsv(row[h])).join(',');
-      lines.push(line);
+      if (!resp.ok) {
+        throw new Error('Gagal mengunduh hasil.');
+      }
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = downloadFilename || 'predictions.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setError(err.message || 'Gagal mengunduh hasil.');
+    } finally {
+      setDownloading(false);
     }
-
-    const csvContent = lines.join('\r\n');
-    const blob = new Blob([csvContent], {
-      type: 'text/csv;charset=utf-8;',
-    });
-
-    const defaultName =
-      file?.name?.replace(/(\.csv)?$/i, '_predictions.csv') ||
-      'predictions.csv';
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', defaultName);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }, [rows, file]);
+  }, [backend, downloadId, downloadFilename]);
 
   const headers = rows.length ? Object.keys(rows[0]) : [];
 
   return (
     <div className="predict-page">
-      {/* ✅ Green Navbar and Wave */}
       <Navbar />
 
       <main className="predict-main">
@@ -164,7 +172,6 @@ export default function PredictPage() {
           <span>“Jalankan Prediksi”</span>. Kami tidak menyimpan file Anda.
         </p>
 
-        {/* Upload box */}
         <section
           className={`predict-upload-card ${
             dragging ? 'predict-upload-dragging' : ''
@@ -174,12 +181,8 @@ export default function PredictPage() {
           onDragLeave={onDragLeave}
         >
           <div className="predict-upload-header">
-            <h1 className="predict-upload-title">
-              Unggah file CSV Anda di sini
-            </h1>
-            <p className="predict-upload-subtitle">
-              Kami tidak menyimpan file Anda
-            </p>
+            <h1 className="predict-upload-title">Unggah file CSV Anda di sini</h1>
+            <p className="predict-upload-subtitle">Kami tidak menyimpan file Anda</p>
           </div>
 
           <div className="predict-browse-row">
@@ -215,7 +218,6 @@ export default function PredictPage() {
           )}
         </section>
 
-        {/* Action buttons */}
         <div className="predict-actions">
           <button
             onClick={runPrediction}
@@ -227,22 +229,20 @@ export default function PredictPage() {
             {loading ? 'Menjalankan…' : 'Jalankan Prediksi'}
           </button>
 
-          {/* ✅ Tombol "Simpan / Download" hasil */}
           <button
             type="button"
             onClick={downloadResults}
-            disabled={!rows.length}
+            disabled={!downloadId || downloading}
             className={`predict-run-btn ${
-              !rows.length ? 'predict-run-disabled' : ''
+              !downloadId || downloading ? 'predict-run-disabled' : ''
             }`}
           >
-            Unduh Hasil
+            {downloading ? 'Mengunduh…' : 'Unduh Hasil'}
           </button>
 
           {error && <span className="predict-error">{error}</span>}
         </div>
 
-        {/* Results Table */}
         {rows.length > 0 && (
           <section className="predict-results">
             <h2 className="predict-results-title">Hasil</h2>

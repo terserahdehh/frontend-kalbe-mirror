@@ -11,6 +11,7 @@ const PROTECTED_PREFIXES = [
     '/chatbot',
     "/notifications",
     "/files",
+    "/predict",
 ];
 
 function isProtected(p: string) {
@@ -93,5 +94,6 @@ export const config = {
     "/authentication/:path*",
     "/notifications/:path*",
     "/files/:path*",
+    "/predict/:path*",
   ],
 };
