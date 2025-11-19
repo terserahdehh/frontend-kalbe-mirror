@@ -633,7 +633,10 @@ export default function Page() {
       const res = await fetch(CSV_EXPORT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "text/csv" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          data: payload,
+          filename: lastFileName
+        }),
       });
 
       if (!res.ok) {
@@ -644,8 +647,7 @@ export default function Page() {
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") || "";
       const match = cd.match(/filename="?([^";]+)"?/i);
-      const base = (lastFileName || "hasil").replace(/\.[^.]+$/, "");
-      const filename = match?.[1] || `${base}.csv`;
+      const filename = match?.[1] || `${(lastFileName || "hasil").replace(/\.[^.]+$/, "")}.csv`;
 
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), { href: url, download: filename });
