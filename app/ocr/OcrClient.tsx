@@ -15,7 +15,7 @@ type PdfJsLib = {
 // ---------- Config ----------
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || ""; // e.g. http://127.0.0.1:8000
 const OCR_ENDPOINT = "/api/ocr"
-const SAVE_DB_ENDPOINT = "/api/save-to-db"  
+const SAVE_DB_ENDPOINT = "/api/save-to-db"
 
 
 // REST endpoints for annotations/docs/comments
@@ -693,7 +693,7 @@ export default function Page() {
 
       const result = await res.json()
       setMeta(prev => prev.replace(/<span style="color:#b42318">.*<\/span>/, "") + 
-        ` • <span style="color:#16a34a">Berhasil disimpan ke database (ID: ${result.id})</span>`)
+        ` • <span style="color:#16a34a">Berhasil disimpan ke database (ID: ${result.id})${result.patient_id ? ` & Patient (ID: ${result.patient_id})` : ''}</span>`)
 
     } catch (err: any) {
       setMeta(err?.message ?? "Terjadi kesalahan saat menyimpan ke database")
