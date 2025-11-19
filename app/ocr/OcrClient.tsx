@@ -667,14 +667,16 @@ export default function Page() {
       setSaving(true)
       const jsonText = prettyJson && prettyJson.trim()
       if (!jsonText || jsonText === "{}") {
-        setMeta("Tidak ada data untuk disimpan")
+        setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + 
+          ` • <span style="color:#f59e0b">Tidak ada data untuk disimpan</span>`)
         return
       }
       let payload: any
       try {
         payload = JSON.parse(jsonText)
       } catch {
-        setMeta("Format JSON tidak valid untuk disimpan")
+        setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + 
+          ` • <span style="color:#b42318">Format JSON tidak valid untuk disimpan</span>`)
         return
       }
 
@@ -689,16 +691,34 @@ export default function Page() {
       })
 
       if (!res.ok) {
-        const text = await res.text()
-        throw new Error(text || "Gagal menyimpan ke database")
+        const errorData = await res.json().catch(() => ({}))
+        const errorMsg = errorData.details || errorData.error || "Gagal menyimpan ke database"
+        console.error("Save to database failed:", res.status, errorData)
+        throw new Error(`[${res.status}] ${errorMsg}`)
       }
 
       const result = await res.json()
-      setMeta(prev => prev.replace(/<span style="color:#b42318">.*<\/span>/, "") + 
-        ` • <span style="color:#16a34a">Berhasil disimpan ke database (ID: ${result.id})${result.patient_id ? ` & Patient (ID: ${result.patient_id})` : ''}</span>`)
+      console.log("Save to database response:", result)
+
+      let statusMsg = `<span style="color:#16a34a">✓ Berhasil disimpan ke database (ID: ${result.id})`
+      
+      if (result.patient_id) {
+        statusMsg += ` & Patient (ID: ${result.patient_id})`
+      }
+      
+      if (result.patient_error) {
+        statusMsg += `</span> • <span style="color:#f59e0b">⚠ ${result.patient_error}`
+      }
+      
+      statusMsg += `</span>`
+
+      setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + ` • ${statusMsg}`)
 
     } catch (err: any) {
-      setMeta(err?.message ?? "Terjadi kesalahan saat menyimpan ke database")
+      const errorMsg = err?.message || "Terjadi kesalahan saat menyimpan ke database"
+      console.error("onSaveToDatabase error:", err)
+      setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + 
+        ` • <span style="color:#b42318">✗ Error: ${errorMsg}</span>`)
     } finally {
       setSaving(false)
     }
@@ -781,12 +801,6 @@ export default function Page() {
         {visible && (
           <section id="resultPanel" className={styles.panel} aria-live="polite">
             <h3>Hasil Ekstraksi</h3>
-            <div
-              className={styles.meta}
-              id="meta"
-              // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: meta }}
-            />
             <pre id="jsonOut">{prettyJson}</pre>
             <div className={styles.actions}>
               <button className={styles.btn} id="downloadBtn" type="button" onClick={onDownload}>
@@ -814,6 +828,12 @@ export default function Page() {
                 Bersihkan
               </button>
             </div>
+            <div
+              className={styles.meta}
+              id="meta"
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: meta }}
+            />
           </section>
         )}
 
