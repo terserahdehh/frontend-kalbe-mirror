@@ -78,7 +78,7 @@ export default function ChangePassword() {
           setMessage("❌ Sesi Anda telah berakhir. Silakan login kembali.")
           setTimeout(() => {
             // Clear any stored session data and redirect
-            window.location.href = "/authentication/login";
+            globalThis.location.href = "/authentication/login";
           }, 2000)
           return
         }
