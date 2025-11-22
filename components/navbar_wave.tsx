@@ -1,10 +1,8 @@
 "use client"
 
-import React from "react"
+import React, { useEffect, useState, useRef } from "react"
 import Link from "next/link"
-import { useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
-import { fetchJSON } from "@/app/lib/fetchJSON"
 import styles from "./css/navbar.module.css"
 
 export function Navbar() {
