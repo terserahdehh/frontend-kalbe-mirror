@@ -43,28 +43,40 @@ export default function ChatSuggestions() {
 
   const fetchSuggestions = async () => {
     try {
-      const res = await fetch("/api/dashboard/chat-suggestions", {
+      const res = await fetch("/api/dashboard/user/chat-suggestions", {
         credentials: "include",
       })
-      if (!res.ok) throw new Error("Failed to fetch suggestions")
-      const data = await res.json()
       
-      // If no suggestions exist, create defaults
-      if (data.length === 0) {
-        await createDefaultSuggestions()
+      console.log("Suggestions response status:", res.status)
+      const text = await res.text()
+      console.log("Suggestions response body:", text)
+      
+      if (!res.ok) throw new Error("Failed to fetch suggestions")
+      
+      const data = JSON.parse(text)
+      
+      // Ensure data is array
+      if (Array.isArray(data)) {
+        if (data.length === 0) {
+          await createDefaultSuggestions()
+        } else {
+          setSuggestions(data)
+        }
       } else {
-        setSuggestions(data)
+        console.error("Expected array but got:", data)
+        setSuggestions([]) // Set to empty to prevent crash
       }
     } catch (err) {
       console.error("Error fetching suggestions:", err)
+      setSuggestions([]) // Prevent crash
     }
   }
-
+  
   const createDefaultSuggestions = async () => {
     try {
       const created = []
       for (let i = 0; i < DEFAULT_SUGGESTIONS.length; i++) {
-        const res = await fetch("/api/dashboard/chat-suggestions", {
+        const res = await fetch("/api/dashboard/user/chat-suggestions", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -118,7 +130,7 @@ export default function ChatSuggestions() {
     
     try {
       for (const id of selectedIds) {
-        await fetch(`/api/dashboard/chat-suggestions/${id}`, {
+        await fetch(`/api/dashboard/user/chat-suggestions/${id}`, {
           method: "DELETE",
           credentials: "include",
         })
@@ -140,7 +152,7 @@ export default function ChatSuggestions() {
       const suggestion = suggestions.find((s) => s.id === id)
       if (!suggestion) return
 
-      const res = await fetch(`/api/dashboard/chat-suggestions/${id}`, {
+      const res = await fetch(`/api/dashboard/user/chat-suggestions/${id}`, {
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -175,7 +187,7 @@ export default function ChatSuggestions() {
 
     try {
       const nextNum = suggestions.length + 1
-      const res = await fetch("/api/dashboard/chat-suggestions", {
+      const res = await fetch("/api/dashboard/user/chat-suggestions", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
