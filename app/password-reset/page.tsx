@@ -5,35 +5,15 @@ import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long";
 
-
-const RAW_BASE = process.env.NEXT_PUBLIC_DJANGO_BASE!;
-if (!RAW_BASE || RAW_BASE === "undefined") {
-  throw new Error(
-    "NEXT_PUBLIC_DJANGO_BASE belum diset. Tambahkan di .env.local, contoh: NEXT_PUBLIC_DJANGO_BASE=http://localhost:8000"
-  );
-}
-const DJANGO_BASE = RAW_BASE.replace(/\/+$/, "");
-
-
-async function getCsrfToken() {
-  const res = await fetch(`${DJANGO_BASE}/api/csrf/`, {
-    credentials: "include",
-  });
-  const data = await res.json().catch(() => ({}));
-  return data?.csrfToken as string | undefined;
-}
-
 export default function PasswordResetPage() {
   const router = useRouter();
 
-  
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMsg, setOtpMsg] = useState<string | null>(null);
   const [otpErr, setOtpErr] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
-
 
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
@@ -42,19 +22,31 @@ export default function PasswordResetPage() {
     "Minimal 8 karakter. Gunakan kombinasi huruf & angka untuk keamanan yang lebih baik.";
   const [help, setHelp] = useState(DEFAULT_HELP);
 
-
   const [busy, setBusy] = useState(false);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
+  const tips = [
+    "Gunakan frasa lucu yang hanya kamu yang paham, lalu tambahkan angka penting.",
+    "Campurkan huruf besar, kecil, angka, dan simbol seperti smoothie keamanan.",
+    "Password berbeda untuk tiap layanan bikin hidupmu lebih aman.",
+    "Jangan lupa mengganti password minimal setiap 3-6 bulan untuk menjaga akun tetap aman.",
+  ];
 
+  const securityTip = useMemo(
+    () => tips[Math.floor(Math.random() * tips.length)],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  // cooldown timer
   useEffect(() => {
     if (cooldown <= 0) return;
     const id = setInterval(() => setCooldown((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(id);
   }, [cooldown]);
 
-
+  // live help text
   useEffect(() => {
     if (!newPass && !confirmPass) {
       setHelp(DEFAULT_HELP);
@@ -66,7 +58,6 @@ export default function PasswordResetPage() {
     else if (!match) setHelp("Konfirmasi password tidak cocok.");
     else setHelp("");
   }, [newPass, confirmPass]);
-
 
   const valid = useMemo(() => {
     const okLen = newPass.length >= 8;
@@ -83,20 +74,16 @@ export default function PasswordResetPage() {
     setOtpMsg(null);
     setOtpErr(null);
     try {
-      const csrf = await getCsrfToken();
-      const res = await fetch(
-        `${DJANGO_BASE}/accounts/password-reset/otp/request/`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrf ?? "",
-          },
-          body: JSON.stringify({ email }),
-        }
-      );
+      const res = await fetch("/password-reset/otp/request", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
       if (!res.ok) throw new Error("Gagal mengirim OTP.");
+
       setOtpMsg(
         "Jika email terdaftar, kode OTP telah dikirim (berlaku 10 menit)."
       );
@@ -116,25 +103,19 @@ export default function PasswordResetPage() {
     setErrMsg(null);
 
     try {
-      const csrf = await getCsrfToken();
-      const res = await fetch(
-        `${DJANGO_BASE}/accounts/password-reset/otp/confirm/`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrf ?? "",
-          },
-          body: JSON.stringify({ email, otp, password: newPass }),
-        }
-      );
+      const res = await fetch("/password-reset/otp/confirm", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, otp, password: newPass }),
+      });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Gagal mengubah password.");
 
       setOkMsg("Password berhasil diubah. Mengarahkan ke halaman login...");
-      
+
       setTimeout(() => {
         router.push(data?.redirect || "/authentication/login");
       }, 1200);
@@ -154,9 +135,15 @@ export default function PasswordResetPage() {
         aria-label="Kembali ke Login"
         title="Kembali"
       >
-        {/* ikon panah kiri sederhana */}
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path
+            d="M15 6l-6 6 6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
 
@@ -175,25 +162,6 @@ export default function PasswordResetPage() {
         <WaveBannerWhiteLong />
       </div>
 
-      {/* 🔙 BACK BUTTON (bulat) */}
-      <button
-        onClick={() => router.push("/authentication/login")}
-        className={styles.backBtn}
-        aria-label="Kembali ke Login"
-        title="Kembali"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M15 6l-6 6 6 6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-
       {/* Page-level toasts */}
       {errMsg && (
         <div className={styles.messageContainer}>
@@ -206,7 +174,7 @@ export default function PasswordResetPage() {
         </div>
       )}
 
-      {/* MAIN */}
+      {/* MAIN FORM */}
       <form onSubmit={onSubmit} noValidate className={styles.form}>
         {/* Email + Kirim OTP */}
         <div className={styles.formGroup}>
@@ -224,14 +192,15 @@ export default function PasswordResetPage() {
               type="button"
               onClick={requestOtp}
               disabled={!email || otpBusy || cooldown > 0}
-              className={`${styles.resetBtn} ${!email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
-                }`}
+              className={`${styles.resetBtn} ${
+                !email || otpBusy || cooldown > 0 ? styles.btnDisabled : ""
+              }`}
             >
               {otpBusy
                 ? "Mengirim…"
                 : cooldown > 0
-                  ? `Kirim ulang (${cooldown}s)`
-                  : "Kirim OTP"}
+                ? `Kirim ulang (${cooldown}s)`
+                : "Kirim OTP"}
             </button>
           </div>
           {otpMsg && <p className={styles.ok}>{otpMsg}</p>}
@@ -287,6 +256,14 @@ export default function PasswordResetPage() {
         {/* Help */}
         <div className={styles.help} aria-live="polite" role="status">
           {help}
+        </div>
+
+        <div className={styles.tipCard}>
+          <span className={styles.tipEmoji}>💡</span>
+          <div>
+            <p className={styles.tipTitle}>Security tip of the day</p>
+            <p className={styles.tipText}>{securityTip}</p>
+          </div>
         </div>
 
         {/* Submit */}
