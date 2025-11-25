@@ -13,6 +13,7 @@ export interface FileItem {
   id: number
   file_path: string
   file_url: string
+  uploaded_url: string
   filename: string
   size: number | null
   directory: string
@@ -626,7 +627,10 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     let mounted = true
     const fetchContent = async () => {
       try {
-        const res = await fetch(file.file_url)
+        if (!file.uploaded_url) {
+          throw new Error("Tidak ada uploaded_url untuk berkas.")
+        }
+        const res = await fetch(file.uploaded_url)
         if (!res.ok) {
           const errorMessage = await getErrorMessageFromResponse(res)
           throw new Error(errorMessage)
@@ -641,13 +645,13 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     }
     fetchContent()
     return () => { mounted = false }
-  }, [file.file_url])
+  }, [file.uploaded_url])
 
   // Download: trigger download and show message
   if (action === 'download') {
-    if (typeof window !== 'undefined' && !loading) {
+    if (typeof window !== 'undefined' && !loading && file.uploaded_url) {
       const a = document.createElement('a')
-      a.href = file.file_url
+      a.href = file.uploaded_url
       a.download = file.filename
       document.body.appendChild(a)
       a.click()
