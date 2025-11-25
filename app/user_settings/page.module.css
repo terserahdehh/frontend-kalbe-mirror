@@ -1,0 +1,95 @@
+.page {
+  min-height: 100vh;
+  background: #f8fafc;
+  padding: 0;
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: calc(100vh - 200px); /* Account for navbar height and move higher */
+  padding-top: 0.5rem;
+}
+
+.menuSection {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 100%;
+  max-width: 400px;
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: white;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-align: left;
+}
+
+.menuItem:hover {
+  background: #f9fafb;
+}
+
+.menuItem:last-child {
+  border-bottom: none;
+}
+
+.menuIcon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-right: 1rem;
+  color: #059669;
+}
+
+.menuText {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #111827;
+}
+
+.menuArrow {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  color: #9ca3af;
+  font-weight: normal;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+    padding-top: 0.5rem;
+    min-height: calc(100vh - 150px);
+  }
+  
+  .menuSection {
+    max-width: 100%;
+  }
+  
+  .menuItem {
+    padding: 1rem 1.25rem;
+  }
+  
+  .menuIcon {
+    width: 20px;
+    height: 20px;
+    margin-right: 0.875rem;
+  }
+  
+  .menuText {
+    font-size: 0.95rem;
+  }
+}

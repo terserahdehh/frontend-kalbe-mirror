@@ -1,4 +1,75 @@
-.rfContainer {
-    position: relative;
-    width: 20vw;
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.contentContainer {
+  flex: 1;
+  position: relative;
+  margin-top: -4rem;
+  padding: 0 1.5rem;
+}
+
+.subtitle {
+  padding-left: 0;
+  padding-bottom: 2rem;
+  font-size: 30px;
+  font-weight: 700;
+  color: #a3c94b;
+}
+
+.rfContainer { 
+  position: relative; 
+  max-width: 10vw; 
+  transform: scale(0.8);
+  margin-bottom: 2rem;
+}
+
+.chatSuggestionsContainer {
+  margin-bottom: 2rem;
+}
+
+.rfilesContainer,
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin-bottom: 1rem;
+}
+
+.rfilesContainer * { transform: none; }
+
+@media (max-width: 640px) {
+  .subtitle {
+    font-size: 24px;
+    padding-bottom: 1.5rem;
+  }
+  
+  .contentContainer {
+    padding: 0 1rem;
+  }
+  
+  .rfilesContainer { 
+    padding: 0; 
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .subtitle { 
+    font-size: 28px; 
+  }
+}
+
+.footer {
+  position: relative;  
+  flex-shrink: 0;
+  padding: calc(1.5rem + var(--safe-bottom)) 0;
+  background: #f7f8f8;
+  border-top: 1px solid #e5e7eb;
+  text-align: center;
+  color: #666;
 }
