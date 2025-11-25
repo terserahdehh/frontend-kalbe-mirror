@@ -647,15 +647,10 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     return () => { mounted = false }
   }, [file.uploaded_url])
 
-  // Download: trigger download and show message
-  if (action === 'download') {
+  // View: redirect to file
+  if (action === 'view') {
     if (typeof window !== 'undefined' && !loading && file.uploaded_url) {
-      const a = document.createElement('a')
-      a.href = file.uploaded_url
-      a.download = file.filename
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
+      window.location.href = file.uploaded_url;
     }
     return null
   }
@@ -709,7 +704,39 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>{file.filename}</div>
                 <div className={styles.cardActions}>
-                  <Link href={`${pathname}?action=download`} className={styles.downloadFileButton}>Unduh</Link>
+                  <a
+                    href={`${pathname}?action=view`}
+                    className={styles.rawFileButton}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Lihat
+                  </a>
+                  <button
+                    className={styles.downloadFileButton}
+                    onClick={async () => {
+                      try {
+                        const res = await fetch(file.uploaded_url);
+                        if (!res.ok) throw new Error('Failed to fetch file.');
+                        const blob = await res.blob();
+                        const url = window.URL.createObjectURL(blob);
+
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = file.filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+
+                        // Release memory
+                        window.URL.revokeObjectURL(url);
+                      } catch (err) {
+                        alert(`Gagal mengunduh file: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
+                      }
+                    }}
+                  >
+                    Unduh
+                  </button>
                 </div>
               </div>
 

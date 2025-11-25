@@ -206,7 +206,7 @@
   overflow-y: auto;
 }
 
-.downloadFileButton {
+.rawFileButton, .downloadFileButton {
   color: #007bff;
   font-size: 0.95rem;
   border: 1px solid #007bff;
@@ -217,7 +217,7 @@
   transition: all 0.15s ease;
 }
 
-.downloadFileButton:hover {
+.rawFileButton:hover, .downloadFileButton:hover {
   background: #007bff;
   color: #ffffff;
 }
