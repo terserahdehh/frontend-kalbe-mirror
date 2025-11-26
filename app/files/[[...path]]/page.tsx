@@ -13,6 +13,7 @@ export interface FileItem {
   id: number
   file_path: string
   file_url: string
+  uploaded_url: string
   filename: string
   size: number | null
   directory: string
@@ -626,7 +627,10 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     let mounted = true
     const fetchContent = async () => {
       try {
-        const res = await fetch(file.file_url)
+        if (!file.uploaded_url) {
+          throw new Error("Tidak ada uploaded_url untuk berkas.")
+        }
+        const res = await fetch(file.uploaded_url)
         if (!res.ok) {
           const errorMessage = await getErrorMessageFromResponse(res)
           throw new Error(errorMessage)
@@ -641,19 +645,17 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
     }
     fetchContent()
     return () => { mounted = false }
-  }, [file.file_url])
+  }, [file.uploaded_url])
 
-  // Download: trigger download and show message
-  if (action === 'download') {
-    if (typeof window !== 'undefined' && !loading) {
-      const a = document.createElement('a')
-      a.href = file.file_url
-      a.download = file.filename
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
+  // View: redirect to file
+  if (action === 'view' || action === 'download') {
+    // Wait for content-load to finish so we know file.uploaded_url is available.
+    if (typeof window !== 'undefined' && !loading && file.uploaded_url) {
+      // Redirect to our new proxy endpoint that will set Content-Disposition
+      const proxyUrl = `/api/files/${file.id}/raw?action=${encodeURIComponent(action)}`;
+      window.location.href = proxyUrl;
     }
-    return null
+    return null;
   }
 
   // Default embedded view
@@ -705,7 +707,20 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>{file.filename}</div>
                 <div className={styles.cardActions}>
-                  <Link href={`${pathname}?action=download`} className={styles.downloadFileButton}>Unduh</Link>
+                  <a
+                    href={`/api/files/${file.id}/raw?action=view`}
+                    className={styles.rawFileButton}
+                    target="_blank"
+                  >
+                    Lihat
+                  </a>
+                  <a
+                    href={`/api/files/${file.id}/raw?action=download`}
+                    className={styles.downloadFileButton}
+                    target="_blank"
+                  >
+                    Unduh
+                  </a>
                 </div>
               </div>
 
