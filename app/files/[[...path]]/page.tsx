@@ -648,11 +648,14 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
   }, [file.uploaded_url])
 
   // View: redirect to file
-  if (action === 'view') {
+  if (action === 'view' || action === 'download') {
+    // Wait for content-load to finish so we know file.uploaded_url is available.
     if (typeof window !== 'undefined' && !loading && file.uploaded_url) {
-      window.location.href = file.uploaded_url;
+      // Redirect to our new proxy endpoint that will set Content-Disposition
+      const proxyUrl = `/api/files/${file.id}/raw?action=${encodeURIComponent(action)}`;
+      window.location.href = proxyUrl;
     }
-    return null
+    return null;
   }
 
   // Default embedded view
@@ -705,38 +708,19 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
                 <div className={styles.cardTitle}>{file.filename}</div>
                 <div className={styles.cardActions}>
                   <a
-                    href={`${pathname}?action=view`}
+                    href={`/api/files/${file.id}/raw?action=view`}
                     className={styles.rawFileButton}
                     target="_blank"
-                    rel="noopener noreferrer"
                   >
                     Lihat
                   </a>
-                  <button
+                  <a
+                    href={`/api/files/${file.id}/raw?action=download`}
                     className={styles.downloadFileButton}
-                    onClick={async () => {
-                      try {
-                        const res = await fetch(file.uploaded_url);
-                        if (!res.ok) throw new Error('Failed to fetch file.');
-                        const blob = await res.blob();
-                        const url = window.URL.createObjectURL(blob);
-
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = file.filename;
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-
-                        // Release memory
-                        window.URL.revokeObjectURL(url);
-                      } catch (err) {
-                        alert(`Gagal mengunduh file: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
-                      }
-                    }}
+                    target="_blank"
                   >
                     Unduh
-                  </button>
+                  </a>
                 </div>
               </div>
 
