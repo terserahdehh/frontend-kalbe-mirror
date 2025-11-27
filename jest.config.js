@@ -1,8 +1,15 @@
 /** @type {import('jest').Config} */
 const config = {
   testEnvironment: "jsdom",
+  preset: 'ts-jest',
   transform: {
-    "^.+\\.(ts|tsx)$": ["ts-jest", { tsconfig: "tsconfig.json" }],
+    "^.+\\.(ts|tsx)$": ["ts-jest", { 
+      tsconfig: {
+        jsx: "react",
+        esModuleInterop: true,
+        allowSyntheticDefaultImports: true,
+      }
+    }],
   },
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
