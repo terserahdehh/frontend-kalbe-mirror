@@ -3,6 +3,7 @@
 import { useState, forwardRef, ChangeEvent, KeyboardEvent, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '../lib/utils';
+import styles from './search-input.module.css';
 
 interface SearchInputProps {
   placeholder?: string;
@@ -29,7 +30,6 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   ) => {
     const [internalValue, setInternalValue] = useState(value);
 
-    // Keep internal state in sync when `value` prop changes (controlled usage)
     useEffect(() => {
       setInternalValue(value);
     }, [value]);
@@ -49,13 +49,13 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     return (
       <div
         className={cn(
-          'flex items-center gap-2 px-4 py-2 rounded-lg border border-green-600 bg-white w-full max-w-md',
-          disabled && 'opacity-50 cursor-not-allowed',
+          styles.wrapper,
+          disabled && styles.disabled,
           className
         )}
         data-testid={testId}
       >
-        <Search className="w-5 h-5 text-green-600 flex-shrink-0" />
+        <Search className={styles.icon} />
         <input
           ref={ref}
           type="text"
@@ -64,7 +64,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           disabled={disabled}
-          className="flex-1 bg-transparent outline-none text-gray-900 placeholder:text-gray-500"
+          className={styles.input}
           aria-label="Search input"
         />
       </div>
