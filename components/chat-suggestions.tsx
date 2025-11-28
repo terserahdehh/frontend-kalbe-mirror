@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import Image from "next/image"
 import styles from "./css/chat-suggestions.module.css"
 
@@ -37,57 +37,7 @@ export default function ChatSuggestions() {
   const [isCreating, setIsCreating] = useState(false)
   const [newContent, setNewContent] = useState("")
 
-  useEffect(() => {
-    fetchSuggestions()
-  }, [])
-
-  const fetchSuggestions = async () => {
-    try {
-      const res = await fetch("/api/dashboard/user/chat-suggestions", {
-        credentials: "include",
-      })
-
-      console.log("Suggestions response status:", res.status)
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch suggestions")
-      }
-
-      const raw = await res.json()
-
-      // Normalisasi bentuk respons jadi array
-      let data: ChatSuggestion[] = []
-
-      if (Array.isArray(raw)) {
-        data = raw
-      } else if (raw && Array.isArray(raw.results)) {
-        data = raw.results
-      } else if (raw && Array.isArray(raw.data)) {
-        data = raw.data
-      } else if (raw && Array.isArray(raw.suggestions)) {
-        data = raw.suggestions
-      } else if (raw && typeof raw === "object" && Object.keys(raw).length === 0) {
-        // {} dari backend -> treat as kosong
-        console.warn("Suggestions API returned empty object, treating as empty list")
-      } else {
-        console.warn("Unexpected suggestions response shape, treating as empty:", raw)
-      }
-
-      if (data.length === 0) {
-        // kalau kosong, seed default
-        await createDefaultSuggestions()
-      } else {
-        setSuggestions(data)
-        setCurrentPage(0)
-      }
-    } catch (err) {
-      console.error("Error fetching suggestions:", err)
-      setSuggestions([])
-      setCurrentPage(0)
-    }
-  }
-
-  const createDefaultSuggestions = async () => {
+  const createDefaultSuggestions = useCallback(async () => {
     try {
       const created: ChatSuggestion[] = []
 
@@ -115,7 +65,54 @@ export default function ChatSuggestions() {
     } catch (err) {
       console.error("Error creating default suggestions:", err)
     }
-  }
+  }, [])
+
+  const fetchSuggestions = useCallback(async () => {
+    try {
+      const res = await fetch("/api/dashboard/user/chat-suggestions", {
+        credentials: "include",
+      })
+
+      console.log("Suggestions response status:", res.status)
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch suggestions")
+      }
+
+      const raw = await res.json()
+
+      let data: ChatSuggestion[] = []
+
+      if (Array.isArray(raw)) {
+        data = raw
+      } else if (raw && Array.isArray(raw.results)) {
+        data = raw.results
+      } else if (raw && Array.isArray(raw.data)) {
+        data = raw.data
+      } else if (raw && Array.isArray(raw.suggestions)) {
+        data = raw.suggestions
+      } else if (raw && typeof raw === "object" && Object.keys(raw).length === 0) {
+        console.warn("Suggestions API returned empty object, treating as empty list")
+      } else {
+        console.warn("Unexpected suggestions response shape, treating as empty:", raw)
+      }
+
+      if (data.length === 0) {
+        await createDefaultSuggestions()
+      } else {
+        setSuggestions(data)
+        setCurrentPage(0)
+      }
+    } catch (err) {
+      console.error("Error fetching suggestions:", err)
+      setSuggestions([])
+      setCurrentPage(0)
+    }
+  }, [createDefaultSuggestions])
+
+  useEffect(() => {
+    fetchSuggestions()
+  }, [fetchSuggestions])
 
   // Biar nggak pernah 0, supaya currentPage nggak jadi -1
   const totalPages = Math.max(1, Math.ceil(suggestions.length / ITEMS_PER_PAGE))
