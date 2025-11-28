@@ -5,6 +5,7 @@ import { useParams, useSearchParams, usePathname } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
+import { SearchInput } from '@/components/search-input';
 
 /* ------------------------------
    Interfaces
@@ -338,6 +339,9 @@ function DirectoryView({
       <div>
         <Navbar />
         <div className={styles.container}>
+          <div className={styles.searchWrapper}>
+            <SearchInput />
+          </div>
           <h1 className={styles.title}>Berkas</h1>
 
           <div className={styles.breadcrumb}>
@@ -360,6 +364,9 @@ function DirectoryView({
     <div>
       <Navbar />
       <div className={styles.container}>
+        <div className={styles.searchWrapper}>
+          <SearchInput />
+        </div>
         <h1 className={styles.title}>Berkas</h1>
 
         <div className={styles.breadcrumb}>

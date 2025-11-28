@@ -3,7 +3,7 @@
 import { useState, forwardRef, ChangeEvent, KeyboardEvent, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '../lib/utils';
-import styles from './search-input.module.css';
+import styles from './css/search-input.module.css';
 
 interface SearchInputProps {
   placeholder?: string;

@@ -112,7 +112,7 @@
 /* header within the card */
 .cardHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 14px 18px;
   border-bottom: 1px solid rgba(0,0,0,0.04);
@@ -356,4 +356,15 @@
   border: 1px solid #2d7a06;/* same as original iconButton */
   color: #2d7a06;           /* same as original iconButton */
   transition: none;
+}
+
+.searchWrapper {
+  display: flex;
+  justify-content: center; /* horizontal center */
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.searchWrapper > * {
+  width: 100%;
 }
