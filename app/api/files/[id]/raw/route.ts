@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: any }) {
     }
 
     // Get session cookie from Next.js
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const sid = cookieStore.get("kscan_sessionid")?.value;
 
     // 1️⃣ Fetch file metadata from Django API
