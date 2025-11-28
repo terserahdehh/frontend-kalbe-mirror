@@ -7,46 +7,60 @@ export async function GET() {
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;
 
+  console.log("[API] GET /api/dashboard/user/chat-suggestions -> proxy to Django");
+
   const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/`, {
     headers: {
-      "Accept": "application/json",
-      "Cookie": sid ? `sessionid=${sid}` : "",
+      Accept: "application/json",
+      Cookie: sid ? `sessionid=${sid}` : "",
     },
     cache: "no-store",
   });
 
-  const body = await resp.text();
-  console.log("GET suggestions status:", resp.status, "body:", body);
-  
-  return new Response(body, {
-    status: resp.status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
+  const text = await resp.text();
+  console.log("[API] Django status:", resp.status);
+  console.log("[API] Django raw body:", text);
 
-export async function POST(req: NextRequest) {
-  const cookieStore = await cookies();
-  const sid = cookieStore.get("kscan_sessionid")?.value;
-  const body = await req.text();
+  if (!resp.ok) {
+    // just pass through status + body for debugging
+    return new Response(text, {
+      status: resp.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
 
-  console.log("POST to Django:", `${DJANGO_BASE}/dashboard/api/chat-suggestions/`);
-  console.log("Body:", body);
+  let parsed: any;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    console.error("[API] Failed to parse Django JSON:", e);
+    // forward raw text so frontend can at least see something
+    return new Response(text, {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
 
-  const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/`, {
-    method: "POST",
-    headers: {
-      "Accept": "application/json",
-      "Content-Type": "application/json",
-      "Cookie": sid ? `sessionid=${sid}` : "",
-    },
-    body,
-  });
+  // If Django returns DRF pagination { count, next, previous, results: [...] }
+  let out: any = parsed;
 
-  const responseBody = await resp.text();
-  console.log("Django response:", resp.status, responseBody);
+  if (parsed && typeof parsed === "object" && Array.isArray(parsed.results)) {
+    console.log(
+      "[API] Detected paginated response, unwrapping .results. count:",
+      parsed.count,
+      "results length:",
+      parsed.results.length,
+    );
+    out = parsed.results;
+  } else if (Array.isArray(parsed)) {
+    console.log("[API] Django already returned an array, forwarding as is. length:", parsed.length);
+    out = parsed;
+  } else {
+    console.warn("[API] Unexpected Django payload shape, forwarding as is:", parsed);
+  }
 
-  return new Response(responseBody, {
-    status: resp.status,
+  return new Response(JSON.stringify(out), {
+    status: 200,
     headers: { "Content-Type": "application/json" },
   });
 }

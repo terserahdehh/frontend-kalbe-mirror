@@ -5,7 +5,7 @@ const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { [key: string]: string } },
 ) {
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;

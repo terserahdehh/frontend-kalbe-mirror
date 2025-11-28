@@ -27,8 +27,20 @@ const DEFAULT_SUGGESTIONS = [
 
 const ITEMS_PER_PAGE = 6
 
+// create lightweight local objects so UI has data immediately and won't error on empty responses
+function makeLocalSuggestions(): ChatSuggestions[] {
+  const now = new Date().toISOString()
+  return DEFAULT_SUGGESTIONS.map((text, i) => ({
+    id: 100000 + i,
+    title: `Saran ${i + 1}`,
+    content: text,
+    created_at: now,
+    updated_at: now,
+  }))
+}
+
 export default function ChatSuggestions() {
-  const [suggestions, setSuggestions] = useState<ChatSuggestions[]>([])
+  const [suggestions, setSuggestions] = useState<ChatSuggestions[]>(() => makeLocalSuggestions())
   const [currentPage, setCurrentPage] = useState(0)
   const [isEditMode, setIsEditMode] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
@@ -36,46 +48,120 @@ export default function ChatSuggestions() {
   const [editContent, setEditContent] = useState("")
   const [isCreating, setIsCreating] = useState(false)
   const [newContent, setNewContent] = useState("")
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchSuggestions()
   }, [])
 
   const fetchSuggestions = async () => {
+    console.log("[ChatSuggestions] fetchSuggestions called")
+
     try {
       const res = await fetch("/api/dashboard/user/chat-suggestions", {
         credentials: "include",
       })
-      
-      console.log("Suggestions response status:", res.status)
+
+      console.log("[ChatSuggestions] /api response status:", res.status)
+      console.log("[ChatSuggestions] /api response headers:", Object.fromEntries(res.headers.entries()))
+
       const text = await res.text()
-      console.log("Suggestions response body:", text)
-      
-      if (!res.ok) throw new Error("Failed to fetch suggestions")
-      
-      const data = JSON.parse(text)
-      
+      console.log("[ChatSuggestions] /api raw response body:", text)
+
+      if (!res.ok) {
+        console.error("[ChatSuggestions] Non-OK response from /api:", res.status)
+        setError(`Frontend API error: status ${res.status}`)
+        // keep existing suggestions (local defaults) so UI still works
+        return
+      }
+
+      let data: unknown
+      try {
+        data = JSON.parse(text)
+      } catch (parseErr) {
+        console.error("[ChatSuggestions] Failed to parse JSON from /api:", parseErr)
+        setError("Frontend JSON parse error – see console for details.")
+        // fallback to local suggestions
+        setSuggestions(makeLocalSuggestions())
+        return
+      }
+
+      console.log(
+        "[ChatSuggestions] Parsed data type:",
+        Array.isArray(data) ? "array" : typeof data,
+      )
+
       // Ensure data is array
       if (Array.isArray(data)) {
-        if (data.length === 0) {
-          await createDefaultSuggestions()
-        } else {
-          setSuggestions(data)
+        console.log("[ChatSuggestions] data is array, length:", data.length)
+        if (data.length > 0) {
+          console.log(
+            "[ChatSuggestions] First element keys:",
+            Object.keys((data as any[])[0] ?? {}),
+          )
         }
+
+        if (data.length === 0) {
+          console.log("[ChatSuggestions] Backend returned empty array – using local defaults and creating persisted defaults.")
+          // populate UI immediately with local defaults to avoid empty-array errors,
+          // and asynchronously create persisted defaults on the server
+          const locals = makeLocalSuggestions()
+          setSuggestions(locals)
+          console.log("[ChatSuggestions] setSuggestions with local defaults, length:", locals.length)
+
+          // create persisted ones but don't block rendering
+          createDefaultSuggestions().catch((e) =>
+            console.error("[ChatSuggestions] createDefaultSuggestions failed", e),
+          )
+        } else {
+          const serverSuggestions = data as ChatSuggestions[]
+
+          // extra manual suggestion appended to whatever comes from backend
+          const extraSuggestion: ChatSuggestions = {
+            id: 1000000, // make sure it's unique relative to backend IDs
+            title: "Saran Tambahan",
+            content: "Coba analisis tren pasien berdasarkan uji klinis.",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          }
+
+          const combined = [...serverSuggestions, extraSuggestion]
+          console.log(
+            "[ChatSuggestions] Using backend suggestions + extra, backend length:",
+            serverSuggestions.length,
+            "combined length:",
+            combined.length,
+          )
+
+          setSuggestions(combined)
+        }
+
+        setError(null)
       } else {
-        console.error("Expected array but got:", data)
+        console.error("[ChatSuggestions] Expected array but got:", data)
+        setError("Backend returned non-array payload (see console).")
         setSuggestions([]) // Set to empty to prevent crash
       }
     } catch (err) {
-      console.error("Error fetching suggestions:", err)
-      setSuggestions([]) // Prevent crash
+      console.error("[ChatSuggestions] Error fetching suggestions (network or frontend):", err)
+      setError("Network/frontend error while fetching suggestions – using local defaults.")
+      // fallback to local suggestions on error
+      const locals = makeLocalSuggestions()
+      setSuggestions(locals)
+      console.log("[ChatSuggestions] Fallback to local suggestions, length:", locals.length)
     }
   }
-  
+
   const createDefaultSuggestions = async () => {
+    console.log("[ChatSuggestions] createDefaultSuggestions called")
+
     try {
-      const created = []
+      const created: ChatSuggestions[] = []
       for (let i = 0; i < DEFAULT_SUGGESTIONS.length; i++) {
+        console.log(
+          `[ChatSuggestions] Creating default suggestion ${i + 1}/${DEFAULT_SUGGESTIONS.length}`,
+        )
+
         const res = await fetch("/api/dashboard/user/chat-suggestions", {
           method: "POST",
           credentials: "include",
@@ -85,18 +171,38 @@ export default function ChatSuggestions() {
             content: DEFAULT_SUGGESTIONS[i],
           }),
         })
+
+        console.log(
+          `[ChatSuggestions] POST default suggestion ${i + 1} status:`,
+          res.status,
+        )
+
         if (res.ok) {
-          const data = await res.json()
+          const data = (await res.json()) as ChatSuggestions
           created.push(data)
+        } else {
+          console.warn(
+            `[ChatSuggestions] Failed to create default suggestion ${i + 1}, status:`,
+            res.status,
+          )
         }
       }
-      setSuggestions(created)
+
+      console.log(
+        "[ChatSuggestions] Finished createDefaultSuggestions, created length:",
+        created.length,
+      )
+
+      if (created.length > 0) {
+        setSuggestions(created)
+      }
     } catch (err) {
-      console.error("Error creating defaults:", err)
+      console.error("[ChatSuggestions] Error creating defaults:", err)
     }
   }
 
-  const totalPages = Math.ceil(suggestions.length / ITEMS_PER_PAGE)
+  // guard so we never get 0 pages (prevents weird negative page index edge cases)
+  const totalPages = Math.max(1, Math.ceil(suggestions.length / ITEMS_PER_PAGE))
   const startIdx = currentPage * ITEMS_PER_PAGE
   const currentSuggestions = suggestions.slice(startIdx, startIdx + ITEMS_PER_PAGE)
 
@@ -127,13 +233,19 @@ export default function ChatSuggestions() {
 
   const handleDeleteSelected = async () => {
     if (selectedIds.size === 0) return
-    
+
+    console.log("[ChatSuggestions] Deleting suggestions with ids:", Array.from(selectedIds))
+
     try {
       for (const id of selectedIds) {
-        await fetch(`/api/dashboard/user/chat-suggestions/${id}`, {
+        const res = await fetch(`/api/dashboard/user/chat-suggestions/${id}`, {
           method: "DELETE",
           credentials: "include",
         })
+        console.log(
+          `[ChatSuggestions] DELETE /api/dashboard/user/chat-suggestions/${id} status:`,
+          res.status,
+        )
       }
       await fetchSuggestions()
       setSelectedIds(new Set())
@@ -143,6 +255,7 @@ export default function ChatSuggestions() {
   }
 
   const handleStartEdit = (id: number, content: string) => {
+    console.log("[ChatSuggestions] Start edit id:", id)
     setEditingId(id)
     setEditContent(content)
   }
@@ -150,7 +263,12 @@ export default function ChatSuggestions() {
   const handleSaveEdit = async (id: number) => {
     try {
       const suggestion = suggestions.find((s) => s.id === id)
-      if (!suggestion) return
+      if (!suggestion) {
+        console.warn("[ChatSuggestions] handleSaveEdit: suggestion not found for id:", id)
+        return
+      }
+
+      console.log("[ChatSuggestions] Saving edit for id:", id)
 
       const res = await fetch(`/api/dashboard/user/chat-suggestions/${id}`, {
         method: "PUT",
@@ -162,10 +280,17 @@ export default function ChatSuggestions() {
         }),
       })
 
+      console.log(
+        `[ChatSuggestions] PUT /api/dashboard/user/chat-suggestions/${id} status:`,
+        res.status,
+      )
+
       if (res.ok) {
         await fetchSuggestions()
         setEditingId(null)
         setEditContent("")
+      } else {
+        console.error("[ChatSuggestions] Save edit failed with status:", res.status)
       }
     } catch (err) {
       console.error("Error updating suggestion:", err)
@@ -173,11 +298,13 @@ export default function ChatSuggestions() {
   }
 
   const handleCancelEdit = () => {
+    console.log("[ChatSuggestions] Cancel edit")
     setEditingId(null)
     setEditContent("")
   }
 
   const handleStartCreate = () => {
+    console.log("[ChatSuggestions] Start create")
     setIsCreating(true)
     setNewContent("")
   }
@@ -187,6 +314,8 @@ export default function ChatSuggestions() {
 
     try {
       const nextNum = suggestions.length + 1
+      console.log("[ChatSuggestions] Creating suggestion number:", nextNum)
+
       const res = await fetch("/api/dashboard/user/chat-suggestions", {
         method: "POST",
         credentials: "include",
@@ -197,10 +326,17 @@ export default function ChatSuggestions() {
         }),
       })
 
+      console.log(
+        "[ChatSuggestions] POST /api/dashboard/user/chat-suggestions status:",
+        res.status,
+      )
+
       if (res.ok) {
         await fetchSuggestions()
         setIsCreating(false)
         setNewContent("")
+      } else {
+        console.error("[ChatSuggestions] Create suggestion failed with status:", res.status)
       }
     } catch (err) {
       console.error("Error creating suggestion:", err)
@@ -208,6 +344,7 @@ export default function ChatSuggestions() {
   }
 
   const handleCancelCreate = () => {
+    console.log("[ChatSuggestions] Cancel create")
     setIsCreating(false)
     setNewContent("")
   }
@@ -236,6 +373,13 @@ export default function ChatSuggestions() {
           </button>
         </div>
       </div>
+
+      {/* simple debug banner so you can see errors without devtools */}
+      {error && (
+        <div style={{ color: "red", marginBottom: 8, fontSize: 12 }}>
+          [Debug] {error}
+        </div>
+      )}
 
       <div className={styles.content}>
         <button
