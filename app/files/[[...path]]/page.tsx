@@ -340,7 +340,15 @@ function DirectoryView({
         <Navbar />
         <div className={styles.container}>
           <div className={styles.searchWrapper}>
-            <SearchInput />
+            <SearchInput onSearch={async (query) => {
+              try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                console.log('Search results:', data);
+              } catch (error) {
+                console.error('Search error:', error);
+              }
+            }} />
           </div>
           <h1 className={styles.title}>Berkas</h1>
 
@@ -365,7 +373,15 @@ function DirectoryView({
       <Navbar />
       <div className={styles.container}>
         <div className={styles.searchWrapper}>
-          <SearchInput />
+          <SearchInput onSearch={async (query) => {
+            try {
+              const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+              const data = await response.json();
+              console.log('Search results:', data);
+            } catch (error) {
+              console.error('Search error:', error);
+            }
+          }} />
         </div>
         <h1 className={styles.title}>Berkas</h1>
 
