@@ -1,0 +1,128 @@
+"use client"
+
+import Link from "next/link"
+import { Navbar } from "@/components/navbar_wave"
+import styles from "@/app/files/files.module.css"
+import SearchBarClient from '@/components/search-bar-client'
+import { useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
+
+function formatLocalDate(utcString: string) {
+  const date = new Date(utcString)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const hours = pad(date.getHours())
+  const minutes = pad(date.getMinutes())
+  const day = pad(date.getDate())
+  const month = pad(date.getMonth() + 1)
+  const year = date.getFullYear()
+  return `${hours}:${minutes} ${day}/${month}/${year}`
+}
+
+async function fetchSearch(query: string) {
+  const url = `/api/search?q=${encodeURIComponent(query)}`
+  const res = await fetch(url, { cache: 'no-store' })
+  if (!res.ok) {
+    try {
+      const err = await res.json()
+      throw new Error(err.error || err.message || 'Search failed')
+    } catch (e) {
+      throw new Error('Search failed')
+    }
+  }
+  return res.json()
+}
+
+export default function SearchPage() {
+  const searchParams = useSearchParams()
+  const query = searchParams.get('query') || ''
+
+  const [results, setResults] = useState<any[]>([])
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (query) {
+      setLoading(true)
+      fetchSearch(query)
+        .then(data => {
+          setResults(
+            Array.isArray(data.files)
+              ? [...data.files].sort((a, b) => {
+                  const nameA = (a.name || a.filename || '').toLowerCase()
+                  const nameB = (b.name || b.filename || '').toLowerCase()
+                  return nameA.localeCompare(nameB)
+                })
+              : []
+          )
+          setErrorMessage(null)
+        })
+        .catch(err => {
+          setErrorMessage(err instanceof Error ? err.message : 'Gagal melakukan pencarian')
+          setResults([])
+        })
+        .finally(() => {
+          setLoading(false)
+        })
+    } else {
+      setResults([])
+      setErrorMessage(null)
+    }
+  }, [query])
+
+  return (
+    <div>
+      <Navbar />
+      <div className={styles.container}>
+        <div className={styles.searchWrapper}>
+          <SearchBarClient initialValue={query} />
+        </div>
+
+        <h1 className={styles.title}>Hasil Pencarian</h1>
+
+        <div className={styles.resultsTitle}>
+          {loading ? (
+            <div>Memuat...</div>
+          ) : query ? (
+            <p>Menampilkan {results.length} hasil untuk "{query}"</p>
+          ) : (
+            <p>Masukkan kata kunci pencarian.</p>
+          )}
+
+          {errorMessage && <div style={{ color: 'red' }}>Error: {errorMessage}</div>}
+        </div>
+
+        <div className={styles.filesLayout}>
+          <main className={styles.main}>
+            <div className={styles.card}>
+              <div className={styles.cardHeader}>
+                <div className={styles.cardTitle}>HASIL</div>
+              </div>
+
+              <div className={styles.cardBody}>
+                {results.length === 0 && query && !loading ? (
+                  <div className={styles.empty}>Tidak ada hasil.</div>
+                ) : (
+                  results.map((f: any) => {
+                    const filePath = String(f.file_path || '').replace(/^datasets\/csvs\//, '')
+                    const filename = f.name || f.filename || filePath.split('/').pop()
+                    return (
+                      <Link key={f.id} href={`/files/${filePath}`} className={styles.row}>
+                        <div className={styles.rowLeft}>
+                          <span className={styles.rowIcon}>📄</span>
+                          <span className={styles.rowName}>{filename}</span>
+                        </div>
+                        <div className={styles.rowRight}>
+                          <span className={styles.timestamp}>{f.created_at ? formatLocalDate(f.created_at) : ''}</span>
+                        </div>
+                      </Link>
+                    )
+                  })
+                )}
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  )
+}

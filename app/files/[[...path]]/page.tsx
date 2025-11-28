@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams, useSearchParams, usePathname } from "next/navigation"
+import { useParams, useSearchParams, usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
@@ -280,6 +280,7 @@ function DirectoryView({
   onMove: (targetDir: string) => void,
   onDelete: () => void
 }) {
+  const router = useRouter()
   const pathSegments = currentPath ? currentPath.split('/') : []
   const recentFiles = files.slice(0, 5)
   const selectionCount = selectedFiles.length + selectedFolders.length
@@ -340,14 +341,8 @@ function DirectoryView({
         <Navbar />
         <div className={styles.container}>
           <div className={styles.searchWrapper}>
-            <SearchInput onSearch={async (query) => {
-              try {
-                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-                const data = await response.json();
-                console.log('Search results:', data);
-              } catch (error) {
-                console.error('Search error:', error);
-              }
+            <SearchInput onSearch={(query) => {
+              router.push(`/search?query=${encodeURIComponent(query)}`);
             }} />
           </div>
           <h1 className={styles.title}>Berkas</h1>
@@ -373,14 +368,8 @@ function DirectoryView({
       <Navbar />
       <div className={styles.container}>
         <div className={styles.searchWrapper}>
-          <SearchInput onSearch={async (query) => {
-            try {
-              const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-              const data = await response.json();
-              console.log('Search results:', data);
-            } catch (error) {
-              console.error('Search error:', error);
-            }
+          <SearchInput onSearch={(query) => {
+            router.push(`/search?query=${encodeURIComponent(query)}`);
           }} />
         </div>
         <h1 className={styles.title}>Berkas</h1>
