@@ -30,7 +30,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { [key: string]: string } },
 ) {
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;
