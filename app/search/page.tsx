@@ -127,7 +127,13 @@ export default function SearchPage() {
                     const directoryLink = directory === '/' ? '/files' : `/files/${directory}`
 
                     return (
-                      <Link key={f.id} href={`/files/${filePath}`} className={styles.row}>
+                      <div key={f.id} className={styles.row}>
+                        <Link
+                          href={`/files/${filePath}`}
+                          className={styles.fileLinkOverlay}
+                          aria-label={`Open ${filename}`}
+                        />
+
                         <div className={styles.rowLeft}>
                           <span className={styles.rowIcon}>📄</span>
                           <div className={styles.rowNameContainer}>
@@ -143,7 +149,7 @@ export default function SearchPage() {
                             </Link>
                           )}
                         </div>
-                      </Link>
+                      </div>
                     )
                   })
                 )}
