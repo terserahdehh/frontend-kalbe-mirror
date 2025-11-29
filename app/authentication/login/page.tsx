@@ -49,7 +49,7 @@ export default function Login() {
 
       // Success
       setMessage("✅ Login berhasil! Mengarahkan ke dashboard...")
-      setTimeout(() => router.push("/dashboard"), 1500)
+      setTimeout(() => router.push("/dashboard"))
     } catch (err) {
       console.error(err)
       setMessage("❌ Terjadi kesalahan koneksi. Silakan coba lagi.")
