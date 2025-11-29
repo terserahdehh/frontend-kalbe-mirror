@@ -58,7 +58,15 @@ export default function SearchPage() {
                 const [baseB, extB] = splitName(b.name || '')
 
                 const cmpBase = baseA.localeCompare(baseB)
-                return cmpBase !== 0 ? cmpBase : extA.localeCompare(extB)
+                if (cmpBase !== 0) return cmpBase
+
+                const cmpExt = extA.localeCompare(extB)
+                if (cmpExt !== 0) return cmpExt
+
+                // Sort by file path if name and extension are identical
+                const pathA = String(a.file_path || '').replace(/^datasets\/csvs\//, '').toLowerCase()
+                const pathB = String(b.file_path || '').replace(/^datasets\/csvs\//, '').toLowerCase()
+                return pathA.localeCompare(pathB)
               }) : []
           )
           setErrorMessage(null)
