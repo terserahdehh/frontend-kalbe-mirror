@@ -374,3 +374,37 @@
 .searchWrapper > * {
   width: 100%;
 }
+
+/* Container for file name + directory */
+.rowNameContainer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Directory shown under file name */
+.rowDirectory {
+  font-size: 0.82rem;
+  color: #6b6b6b;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  margin-top: 2px;
+}
+
+/* Optional small button to go to directory */
+.gotoDirectoryButton {
+  font-size: 0.9rem;
+  color: #007bff;
+  background: #ffffff;
+  border: 1px solid #007bff;
+  padding: 12px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-left: 8px;
+  transition: all 0.15s ease;
+}
+
+.gotoDirectoryButton:hover {
+  background: #007bff;
+  color: #fff;
+}

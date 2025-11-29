@@ -105,14 +105,28 @@ export default function SearchPage() {
                   results.map((f: any) => {
                     const filePath = String(f.file_path || '').replace(/^datasets\/csvs\//, '')
                     const filename = f.name || f.filename || filePath.split('/').pop()
+                    let directory = filePath.split('/').slice(0, -1).join('/') // extract directory
+                    if (!directory) directory = '/'
+
+                    // Build the directory link safely
+                    const directoryLink = directory === '/' ? '/files' : `/files/${directory}`
+
                     return (
                       <Link key={f.id} href={`/files/${filePath}`} className={styles.row}>
                         <div className={styles.rowLeft}>
                           <span className={styles.rowIcon}>📄</span>
-                          <span className={styles.rowName}>{filename}</span>
+                          <div className={styles.rowNameContainer}>
+                            <span className={styles.rowName}>{filename}</span>
+                            {directory && <span className={styles.rowDirectory}>📁 {directory}</span>}
+                          </div>
                         </div>
                         <div className={styles.rowRight}>
                           <span className={styles.timestamp}>{f.created_at ? formatLocalDate(f.created_at) : ''}</span>
+                          {directory && (
+                            <Link href={directoryLink} className={styles.gotoDirectoryButton}>
+                              Buka direktori
+                            </Link>
+                          )}
                         </div>
                       </Link>
                     )
