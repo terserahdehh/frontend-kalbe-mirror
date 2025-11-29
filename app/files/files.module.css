@@ -165,21 +165,24 @@
   color: #fff;
   box-shadow: none;
 }
+
+.row:has(.renameIcon:hover),
+.row:has(.gotoDirectoryButton:hover) {
+  background: transparent; /* Reset background to default (transparent/white) */
+  color: inherit; /* Reset text color to default */
+  box-shadow: none; /* Keep box-shadow reset, or set to original default */
+}
+
+.row:has(.renameIcon:hover) .rowName,
+.row:has(.gotoDirectoryButton:hover) .rowName {
+  color: inherit; /* Set to the default, non-hover color for these elements */
+}
+
 .rowLeft {
   display:flex;
   align-items:center;
   gap: 12px;
   min-width: 0;
-}
-.rowLink {
-  display:flex;
-  align-items:center;
-  gap: 12px;
-  text-decoration: none;
-  color: #222;
-  font-weight: 600;
-  font-size: 0.98rem;
-  transition: color .12s ease, transform .06s ease;
 }
 .rowIcon { font-size: 1.12rem; width:26px; text-align:center; }
 .rowName {
