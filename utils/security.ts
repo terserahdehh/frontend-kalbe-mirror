@@ -6,14 +6,30 @@ export interface ChatSuggestion {
   updated_at: string
 }
 
-export const sanitizeInput = (input: string): string => {
-  if (!input || typeof input !== 'string') return ''
+export function sanitizeInput(input: unknown): string {
   
-  let sanitized = input.replace(/<[^>]*>/g, '')
+  if (typeof input !== 'string') {
+    if (input === null || input === undefined) {
+      return ''
+    }
+    return ''
+  }
+
+  let sanitized = input
+
+  const dangerousTags = ['script', 'iframe', 'object', 'embed', 'style']
+  dangerousTags.forEach(tag => {
+    const regex = new RegExp(`<${tag}\\b[^<]*(?:(?!<\\/${tag}>)<[^<]*)*<\\/${tag}>`, 'gi')
+    sanitized = sanitized.replace(regex, '')
+  })
+  
+  sanitized = sanitized.replace(/<[^>]+>/g, '')
   sanitized = sanitized.replace(/javascript:/gi, '')
+  sanitized = sanitized.replace(/vbscript:/gi, '')
   sanitized = sanitized.replace(/on\w+\s*=/gi, '')
   sanitized = sanitized.replace(/\0/g, '')
   
+  // Trim whitespace
   return sanitized.trim()
 }
 
