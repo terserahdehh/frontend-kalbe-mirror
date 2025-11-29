@@ -6,7 +6,6 @@ import RecentFeatures from "@/components/recent-feature"
 import RecentFiles from "@/components/recent-files";
 import ChatSuggestions from "@/components/chat-suggestions";
 import { Footer } from "@/components/footer"
-
 import styles from "./page.module.css"
 
 export default function Dashboard() {
