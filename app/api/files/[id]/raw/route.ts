@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: any }) {
   try {
     const { id } = params;
     const url = new URL(req.url);
@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     }
 
     // Get session cookie from Next.js
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const sid = cookieStore.get("kscan_sessionid")?.value;
 
     // 1️⃣ Fetch file metadata from Django API
