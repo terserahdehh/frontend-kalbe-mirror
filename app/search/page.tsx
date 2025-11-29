@@ -48,11 +48,18 @@ export default function SearchPage() {
           setResults(
             Array.isArray(data.files)
               ? [...data.files].sort((a, b) => {
-                  const nameA = (a.name || a.filename || '').toLowerCase()
-                  const nameB = (b.name || b.filename || '').toLowerCase()
-                  return nameA.localeCompare(nameB)
-                })
-              : []
+                const splitName = (fullName: string) => {
+                  const lastDot = fullName.lastIndexOf('.')
+                  if (lastDot === -1) return [fullName.toLowerCase(), '']
+                  return [fullName.slice(0, lastDot).toLowerCase(), fullName.slice(lastDot + 1).toLowerCase()]
+                }
+
+                const [baseA, extA] = splitName(a.name || '')
+                const [baseB, extB] = splitName(b.name || '')
+
+                const cmpBase = baseA.localeCompare(baseB)
+                return cmpBase !== 0 ? cmpBase : extA.localeCompare(extB)
+              }) : []
           )
           setErrorMessage(null)
         })
@@ -104,7 +111,7 @@ export default function SearchPage() {
                 ) : (
                   results.map((f: any) => {
                     const filePath = String(f.file_path || '').replace(/^datasets\/csvs\//, '')
-                    const filename = f.name || f.filename || filePath.split('/').pop()
+                    const filename = f.name
                     let directory = filePath.split('/').slice(0, -1).join('/') // extract directory
                     if (!directory) directory = '/'
 
