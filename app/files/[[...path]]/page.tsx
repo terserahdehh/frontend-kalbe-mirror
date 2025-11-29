@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams, useSearchParams, usePathname } from "next/navigation"
+import { useParams, useSearchParams, usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
+import { SearchInput } from '@/components/search-input';
 
 /* ------------------------------
    Interfaces
@@ -279,6 +280,7 @@ function DirectoryView({
   onMove: (targetDir: string) => void,
   onDelete: () => void
 }) {
+  const router = useRouter()
   const pathSegments = currentPath ? currentPath.split('/') : []
   const recentFiles = files.slice(0, 5)
   const selectionCount = selectedFiles.length + selectedFolders.length
@@ -338,6 +340,11 @@ function DirectoryView({
       <div>
         <Navbar />
         <div className={styles.container}>
+          <div className={styles.searchWrapper}>
+            <SearchInput onSearch={(query) => {
+              router.push(`/search?query=${encodeURIComponent(query)}`);
+            }} />
+          </div>
           <h1 className={styles.title}>Berkas</h1>
 
           <div className={styles.breadcrumb}>
@@ -360,6 +367,11 @@ function DirectoryView({
     <div>
       <Navbar />
       <div className={styles.container}>
+        <div className={styles.searchWrapper}>
+          <SearchInput onSearch={(query) => {
+            router.push(`/search?query=${encodeURIComponent(query)}`);
+          }} />
+        </div>
         <h1 className={styles.title}>Berkas</h1>
 
         <div className={styles.breadcrumb}>
