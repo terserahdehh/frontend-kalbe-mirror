@@ -1,22 +1,90 @@
+/* FOOTER WRAPPER */
 .footer {
-  margin-top: auto;            
-  flex-shrink: 0;              
-  border-top: 1px solid #bbf7d0;
-  background: #ecfdf5;
-  padding: 1.5rem 0;
-  width: 100%;
-  position: static;          
+  background: #f0f0f0;
+  color: 076535;
+  padding: 40px 0;
 }
 
-.inner {
-  max-width: 1120px;
+/* MAIN FLEX ROW -------------------------------------- */
+.footerContainer {
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 1rem;
-  text-align: center;
+  padding: 0 16px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  flex-wrap: wrap;
 }
 
-.text {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #065f46;
+/* LEFT SIDE (logo + address) -------------------------- */
+.footerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* keep logo sane size */
+.footerLogo img {
+  width: 120px;
+  height: auto;
+}
+
+/* address text */
+.footerAddress {
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* RIGHT SIDE (socials + policies) --------------------- */
+.footerRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* horizontal socials */
+.footerSocials {
+  display: flex;
+  gap: 20px;
+}
+
+.footerIcon {
+  transition: transform 0.2s ease;
+}
+
+.footerIcon:hover {
+  transform: scale(1.15);
+}
+
+/* policies */
+.footerPolicies {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.footerPolicies a {
+  text-decoration: none;
+  color: #616161;
+}
+
+.footerPolicies a:hover {
+  color: #7DBA35;
+}
+
+/* MOBILE FIX – center stack only on very small screens */
+@media (max-width: 640px) {
+  .footerContainer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .footerRight {
+    align-items: flex-start;
+  }
 }
