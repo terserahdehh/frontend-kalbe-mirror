@@ -35,6 +35,10 @@
   align-items: center;
   text-align: center;
   padding-top: clamp(3rem, 8vh, 3rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
 }
 
 .heroLogo {
@@ -256,6 +260,34 @@
   color: var(--muted, #6b7280);
   font-size: 13px;
   margin-top: 2px;
+}
+
+.tipCard {
+  display: flex;
+  gap: 0.8rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(6, 101, 53, 0.15);
+  padding: 0.85rem;
+  margin-top: 1rem;
+}
+
+.tipEmoji {
+  font-size: 1.2rem;
+}
+
+.tipTitle {
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #14532d;
+}
+
+.tipText {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: #1f2937;
 }
 
 .ok{ color:#166534; margin:8px 0 0; text-align:center; }

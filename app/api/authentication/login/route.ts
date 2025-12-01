@@ -49,6 +49,24 @@ export async function POST(req: Request) {
   const contentType = loginResp.headers.get("content-type") || "application/json"
   const text = await loginResp.text()
 
+  // If account is not verified, return special response
+  // Check for various status codes that might indicate unverified account
+  if (
+    (loginResp.status === 403 || loginResp.status === 400 || loginResp.status === 401) && 
+    (text.toLowerCase().includes("not verified") || 
+     text.toLowerCase().includes("verify") || 
+     text.toLowerCase().includes("email"))
+  ) {
+    return NextResponse.json(
+      { 
+        error: "Account not verified", 
+        requiresVerification: true,
+        username: username 
+      },
+      { status: 403 }
+    );
+  }
+
   return new NextResponse(text, {
     status: loginResp.status,
     headers: { "Content-Type": contentType },

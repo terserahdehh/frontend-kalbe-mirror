@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Navbar } from "@/components/navbar_wave";
-import { fetchJSON } from "@/app/lib/fetchJSON";
 import styles from "./page.module.css";
 
 type Notification = {
@@ -30,6 +29,50 @@ type ApiResponse = {
   pagination: Pagination;
 };
 
+/* ------------------------------
+   Helper: extract meaningful error message from Response
+   (tries JSON fields, arrays, plain text, then HTTP status)
+------------------------------ */
+async function getErrorMessageFromResponse(res: Response): Promise<string> {
+  // Try JSON first
+  try {
+    const cloned = res.clone();
+    const data = await cloned.json();
+    if (typeof data === "string" && data.trim() !== "") {
+      return data;
+    }
+    if (data && typeof data === "object") {
+      if (typeof data.error === "string" && data.error.trim() !== "") return data.error;
+      if (typeof data.message === "string" && data.message.trim() !== "") return data.message;
+      if (typeof data.detail === "string" && data.detail.trim() !== "") return data.detail;
+      if (Array.isArray(data.errors) && data.errors.length > 0) {
+        const joined = data.errors.filter(Boolean).map((e: any) => String(e)).join("; ");
+        if (joined) return joined;
+      }
+      // If object has other content, stringify small representation
+      const maybe = JSON.stringify(data);
+      if (maybe && maybe !== "{}") return maybe;
+    }
+  } catch (e) {
+    // ignore JSON parse errors
+  }
+
+  // Try plain text
+  try {
+    const cloned = res.clone();
+    const text = await cloned.text();
+    if (text && text.trim() !== "") return text.trim();
+  } catch (e) {
+    // ignore
+  }
+
+  // Fallback
+  return `HTTP ${res.status}: ${res.statusText}`;
+}
+
+/* ------------------------------
+   Component
+------------------------------ */
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
@@ -41,12 +84,17 @@ export default function NotificationsPage() {
     setLoading(true);
     setError(null);
     try {
-      const data: ApiResponse = await fetchJSON(`/notification/list/?page=${page}`);
+      const res = await fetch(`/api/notifications/list?page=${page}`);
+      if (!res.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res);
+        throw new Error(errorMessage);
+      }
+      const data: ApiResponse = await res.json();
       setNotifications(data.notifications);
       setPagination(data.pagination);
       setCurrentPage(page);
     } catch (err: any) {
-      setError(err.message || "Failed to load notifications");
+      setError(err instanceof Error ? err.message : String(err) || "Failed to load notifications");
     } finally {
       setLoading(false);
     }
@@ -58,21 +106,29 @@ export default function NotificationsPage() {
 
   const markAsRead = useCallback(async (id: number) => {
     try {
-      await fetchJSON(`/notification/mark-read/${id}/`, { method: "POST" });
+      const res = await fetch(`/api/notifications/mark-read?id=${id}`, { method: "POST" });
+      if (!res.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res);
+        throw new Error(errorMessage);
+      }
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
       );
     } catch (err: any) {
-      alert(`Failed to mark as read: ${err.message}`);
+      alert(`Failed to mark as read: ${err instanceof Error ? err.message : String(err)}`);
     }
   }, []);
 
   const markAllAsRead = useCallback(async () => {
     try {
-      await fetchJSON("/notification/mark-all-read/", { method: "POST" });
+      const res = await fetch("/api/notifications/mark-all-read", { method: "POST" });
+      if (!res.ok) {
+        const errorMessage = await getErrorMessageFromResponse(res);
+        throw new Error(errorMessage);
+      }
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     } catch (err: any) {
-      alert(`Failed to mark all as read: ${err.message}`);
+      alert(`Failed to mark all as read: ${err instanceof Error ? err.message : String(err)}`);
     }
   }, []);
 

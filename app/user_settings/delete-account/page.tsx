@@ -47,9 +47,9 @@ export default function DeleteAccount() {
         sessionStorage.clear();
         
         // Clear all cookies
-        document.cookie.split(";").forEach(function(c) { 
+        for (const c of document.cookie.split(";")) { 
           document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
-        });
+        }
         
         // Redirect to landing page after 1.5 seconds
         setTimeout(() => {
@@ -112,7 +112,6 @@ export default function DeleteAccount() {
               type="button"
               className={styles.backToSettingsButton}
               onClick={handleBackToSettings}
-              disabled={isSubmitting}
             >
               Kembali ke Settings
             </button>

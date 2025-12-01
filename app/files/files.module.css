@@ -1,0 +1,429 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 20px;
+  font-family: Arial, sans-serif;
+}
+
+/* Page title */
+.title {
+  font-size: 1.6rem;
+  margin-bottom: 14px;
+  color: #1b1b1b;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* breadcrumbs */
+.breadcrumb {
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+  color: #4b4b4b;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.breadcrumb a {
+  color: #007bff;
+  text-decoration: none;
+}
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.resultsTitle {
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* overall layout: left sidebar + main content */
+.filesLayout {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+/* left sidebar (recent files) */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(12, 18, 16, 0.06);
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.panelHeader {
+  background: #f1f8ed; /* pale green header */
+  color: #2d7a06;
+  padding: 16px 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+.panelBody {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recentItem {
+  padding: 8px 6px;
+  border-radius: 6px;
+  transition: background .15s ease;
+}
+.recentItem:hover {
+  background: #f6f6f6;
+}
+.recentLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #2b2b2b;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.recentLink:hover {
+  color: #007bff;
+}
+.icon { font-size: 1.05rem; display:inline-block; width:20px; text-align:center; }
+.recentName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* main area */
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* card containing all files */
+.card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(12, 18, 16, 0.08);
+  border: 1px solid rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+/* header within the card */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  background: linear-gradient(180deg, rgba(245,245,245,0.6), rgba(255,255,255,0.6));
+}
+.cardTitle {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #2b2b2b;
+  letter-spacing: 0.3px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.cardActions {
+  display:flex;
+  gap: 8px;
+  align-items:center;
+  flex-shrink: 0;
+}
+.actionIcon { opacity: 0.7; font-size: 1rem; }
+
+/* card body lists rows */
+.cardBody {
+  padding: 8px;
+  display:flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* each row */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 6px;
+  transition: background .12s ease, transform .06s ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  color: #2b2b2b;
+}
+.row:hover {
+  background: #7fbf2f; /* green */
+  color: #fff;
+  box-shadow: none;
+}
+
+.row:has(.renameIcon:hover),
+.row:has(.gotoDirectoryButton:hover) {
+  background: transparent; /* Reset background to default (transparent/white) */
+  color: inherit; /* Reset text color to default */
+  box-shadow: none; /* Keep box-shadow reset, or set to original default */
+}
+
+.row:has(.renameIcon:hover) .rowName,
+.row:has(.gotoDirectoryButton:hover) .rowName {
+  color: inherit; /* Set to the default, non-hover color for these elements */
+}
+
+.rowLeft {
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  min-width: 0;
+}
+.rowIcon { font-size: 1.12rem; width:26px; text-align:center; }
+.rowName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .12s ease, transform .06s ease;
+}
+.row:hover .rowLink {
+  color: #fff;
+}
+
+.row:hover .rowName {
+  color: #fff;
+}
+
+/* right side (timestamp) */
+.rowRight {
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+.timestamp {
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+
+/* file content viewer (for FileView) */
+.fileContent {
+  background-color: #f4f4f4;
+  color: #2b2b2b;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: monospace;
+  font-size: 0.9rem;
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.rawFileButton, .downloadFileButton {
+  color: #007bff;
+  font-size: 0.95rem;
+  border: 1px solid #007bff;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rawFileButton:hover, .downloadFileButton:hover {
+  background: #007bff;
+  color: #ffffff;
+}
+
+.selectAllButton {
+  margin-right: 4px;
+  border: 1px solid #7fbf2f;
+  background: #ffffff;
+  color: #2d7a06;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.15s ease;
+}
+
+.selectAllButton:hover {
+  background: #7fbf2f;
+  color: #ffffff;
+  border-color: #6ba629;
+}
+
+.renameIcon {
+  margin-left: 16px;
+  border: 1px solid #666666;
+  background: #ffffff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.15s ease;
+}
+
+.renameIcon:hover {
+  background: #666666;
+  color: #ffffff;
+  border-color: #333333;
+}
+
+/* smaller helpers */
+.empty {
+  color: #8a8a8a;
+  font-size: 0.95rem;
+}
+
+/* Header inline controls for selection mode */
+.headerControls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Icon-style buttons (move / delete) */
+.iconButton {
+  background: #ffffff;
+  border: 1px solid #2d7a06;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.98rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: #2d7a06;
+  font-weight: 600;
+}
+
+.iconButton:hover {
+  background: #2d7a06;
+  color: #ffffff;
+  border-color: #1d5a00;
+}
+
+/* Small badge showing how many items will be affected */
+.selectionBadge {
+  background: inherit;
+  color: inherit;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+/* Action button (toggle selection mode) */
+.actionButton {
+  border: 1px solid #007bff;
+  background: #ffffff;
+  color: #007bff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.actionButton:hover {
+  background: #007bff;
+  color: #ffffff;
+  border-color: #0056b3;
+}
+
+/* Red "Batal" button */
+.cancelButton {
+  border-color: #dc3545; /* red border */
+  color: #dc3545;        /* red text */
+}
+
+.cancelButton:hover {
+  background: #dc3545;
+  color: #ffffff;
+  border-color: #b02a37;
+}
+
+/* Disabled state: same colors, but faded */
+.iconButton.disabledIconButton {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: auto;
+  background: #ffffff;      /* same as original iconButton */
+  border: 1px solid #2d7a06;/* same as original iconButton */
+  color: #2d7a06;           /* same as original iconButton */
+  transition: none;
+}
+
+.searchWrapper {
+  display: flex;
+  justify-content: center; /* horizontal center */
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.searchWrapper > * {
+  width: 100%;
+}
+
+/* Container for file name + directory */
+.rowNameContainer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Directory shown under file name */
+.rowDirectory {
+  font-size: 0.82rem;
+  color: #6b6b6b;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  margin-top: 2px;
+}
+
+/* Optional small button to go to directory */
+.gotoDirectoryButton {
+  font-size: 0.9rem;
+  color: #007bff;
+  background: #ffffff;
+  border: 1px solid #007bff;
+  padding: 12px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-left: 8px;
+  transition: all 0.15s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.gotoDirectoryButton:hover {
+  background: #007bff;
+  color: #fff;
+}
+
+.fileLinkOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* Sits above the text */
+  opacity: 0; /* Invisible */
+}

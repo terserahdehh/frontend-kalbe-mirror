@@ -19,11 +19,17 @@ describe("POST /api/save-to-db", () => {
 
   it("✅ should return success response when Django returns ok", async () => {
     const mockData = { id: 42 }
+    const mockPatientData = { patient_id: 123 }
 
-    ;(global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockData,
-    })
+    ;(global.fetch as jest.Mock)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockData,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockPatientData,
+      })
 
     const req = new Request("http://localhost/api/save-to-db", {
       method: "POST",
@@ -46,7 +52,7 @@ describe("POST /api/save-to-db", () => {
     )
 
     expect(res.status).toBe(200)
-    expect(json).toEqual(mockData)
+    expect(json).toEqual({ id: 42, patient_id: 123, patient_error: null })
   })
 
   it("❌ should handle Django returning error response", async () => {
@@ -66,7 +72,7 @@ describe("POST /api/save-to-db", () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(1)
     expect(res.status).toBe(400)
-    expect(json).toEqual({ error: "Bad Request" })
+    expect(json).toEqual({ error: "Database save failed", status: 400, details: "Bad Request" })
   })
 
   it("❌ should handle thrown exception", async () => {
@@ -82,6 +88,7 @@ describe("POST /api/save-to-db", () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(1)
     expect(res.status).toBe(500)
-    expect(json.error).toContain("Network down")
+    expect(json.error).toBe("Internal server error")
+    expect(json.details).toContain("Network down")
   })
 })
