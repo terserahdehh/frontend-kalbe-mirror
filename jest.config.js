@@ -15,7 +15,8 @@ const config = {
 
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
-    "\\.(css|less|scss|sass)$": "identity-obj-proxy",
+    "^.+\\.module\\.(css|sass|scss)$": "identity-obj-proxy",
+    "^.+\\.(css|sass|scss)$": "identity-obj-proxy",
   },
 
   setupFilesAfterEnv: ["<rootDir>/jest.setup.cjs"],
