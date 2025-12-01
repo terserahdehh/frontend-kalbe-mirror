@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, forwardRef, ChangeEvent, KeyboardEvent, useEffect } from 'react';
+import React, { useState, forwardRef, ChangeEvent, KeyboardEvent, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '../lib/utils';
 import styles from './css/search-input.module.css';
