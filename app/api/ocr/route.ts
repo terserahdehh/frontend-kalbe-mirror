@@ -1,4 +1,5 @@
 import {  NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 
 export const dynamic = 'force-dynamic'
 
@@ -26,14 +27,15 @@ export async function POST(req: NextRequest) {
     const forward = new FormData();
     forward.append(FILE_FIELD, uploaded, uploaded.name);
 
+    const cookieStore = await cookies();
+    const sid = cookieStore.get("kscan_sessionid")?.value;
     const csrfToken = req.cookies.get("csrftoken")?.value ?? "";
-    const cookieHeader = req.headers.get("cookie") ?? "";
 
     const resp = await fetch(`${DJANGO_BASE}${DJANGO_PATH}`, {
       method: "POST",
       headers: {
-        Cookie: cookieHeader,           // send browser cookies through to Django
-        "X-CSRFToken": csrfToken,  
+        "X-CSRFToken": csrfToken,
+        "Cookie": `sessionid=${sid || ""}`,  
       },
       body: forward,
       // If your Django is same machine but different port, no need for CORS headers when proxying server-to-server
