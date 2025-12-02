@@ -14,7 +14,7 @@ export default function Dashboard() {
     useEffect(() => {
         async function fetchUser() {
         try {
-            const res = await fetch(`/api/dashboard/user`, {
+            const res = await fetch(`/api/dashboard/user/`, {
             credentials: "include",
             });
             
