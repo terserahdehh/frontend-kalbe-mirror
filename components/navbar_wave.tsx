@@ -64,63 +64,69 @@ export function Navbar() {
   }
 
   return (
-    <div className={styles.navbar}>
-        <Image src="/wave-background-short.svg" alt="" aria-hidden="true" className={styles.waveBackground} width={1920} height={200} priority />
+    <nav className={styles.navbar}>
+      {/* Logo on the left */}
+      <div className={styles.logoContainer}>
+        <Image src="/kalbe-logo-1.svg" alt="KALBE" width={80} height={40} priority />
+      </div>
 
-        <h1 className={styles.title}>K-SCAN</h1>
+      {/* Navigation links in the center */}
+      <div className={styles.menu}>
+        <Link className={styles.navlink} href="/dashboard">BERANDA</Link>
+        <Link className={styles.navlink} href="/files">BERKAS</Link>
+        <Link className={styles.navlink} href="/ocr">OCR</Link>
+        <Link className={styles.navlink} href="/predict">PREDIKSI</Link>
+        <Link className={styles.navlink} href="/chatbot">CHATBOT</Link>
+      </div>
 
-        {/* Navigation links */}
-        <div className={styles.menu}>
-          <div className={styles.navlinkContainer}>
-            <Link className={styles.navlink} href="/notifications">
-                <Image src="/notification.svg" alt="Notifikasi" aria-hidden="true" className={styles.notificationIcon} width={24} height={24} />
-            </Link>
-            {unreadCount > 0 && (
-              <span className={styles.badge}>{unreadCount}</span>
-            )}
-          </div>
-            <Link className={`${styles.navlink}`} href="/dashboard">Beranda</Link>
-            <Link className={styles.navlink} href="/files">Berkas</Link>
-            <Link className={styles.navlink} href="/ocr">OCR</Link>
-            <Link className={styles.navlink} href="/predict">Prediksi</Link>
-            <Link className={styles.navlink} href="/chatbot">Chatbot</Link>
-            
-            {/* Settings dropdown */}
-            <div className={styles.settingsDropdownContainer} ref={dropdownRef}>
-              <button 
-                className={styles.settingsButton} 
-                onClick={toggleSettingsDropdown}
-                aria-label="Settings"
-              >
-                <Image src="/settings.svg" alt="Settings" className={styles.settings} width={24} height={24} />
-              </button>
-              
-              {isSettingsDropdownOpen && (
-                <div className={styles.settingsDropdown}>
-                  <Link 
-                    href="/user_settings" 
-                    className={styles.dropdownItem}
-                    onClick={() => setIsSettingsDropdownOpen(false)}
-                  >
-                    Settings
-                  </Link>
-                  <Link 
-                    href="/user_settings/change-password" 
-                    className={styles.dropdownItem}
-                    onClick={() => setIsSettingsDropdownOpen(false)}
-                  >
-                    Ubah Password
-                  </Link>
-                  <button 
-                    className={styles.dropdownItem}
-                    onClick={handleLogout}
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
+      {/* Icons on the right */}
+      <div className={styles.iconsContainer}>
+        {/* Notification bell */}
+        <div className={styles.navlinkContainer}>
+          <Link className={styles.iconButton} href="/notifications" aria-label="Notifikasi">
+            <Image src="/notification.svg" alt="Notifikasi" className={styles.notificationIcon} width={20} height={20} />
+          </Link>
+          {unreadCount > 0 && (
+            <span className={styles.badge}>{unreadCount}</span>
+          )}
         </div>
-    </div>
+
+        {/* Settings dropdown */}
+        <div className={styles.settingsDropdownContainer} ref={dropdownRef}>
+          <button 
+            className={styles.settingsButton} 
+            onClick={toggleSettingsDropdown}
+            aria-label="Settings"
+          >
+            <Image src="/settings.svg" alt="Settings" className={styles.settingsIcon} width={20} height={20} />
+          </button>
+          
+          {isSettingsDropdownOpen && (
+            <div className={styles.settingsDropdown}>
+              <Link 
+                href="/user_settings" 
+                className={styles.dropdownItem}
+                onClick={() => setIsSettingsDropdownOpen(false)}
+              >
+                Settings
+              </Link>
+              <Link 
+                href="/user_settings/change-password" 
+                className={styles.dropdownItem}
+                onClick={() => setIsSettingsDropdownOpen(false)}
+              >
+                Ubah Password
+              </Link>
+              <button 
+                className={styles.dropdownItem}
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </nav>
   )
 }

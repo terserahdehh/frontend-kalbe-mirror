@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar_wave";
+import { FeatureTracker } from "@/components/feature-tracker";
 
 /** ========= Types ========= */
 type Session = { id: string; title?: string; preview?: string };
@@ -296,7 +297,8 @@ export default function ChatbotPage() {
 
   return (
     <div className={`${styles.vars} ${styles.body}`}>
-
+      <FeatureTracker />
+      
       {/* Header */}
       <div>
         <Navbar />

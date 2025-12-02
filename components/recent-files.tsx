@@ -87,31 +87,38 @@ export default function RecentFiles() {
     }
 
     return (
-        <div className={styles.container}>
-            <div className={styles.header}>
-                <h2 className={styles.title}>Riwayat Berkas</h2>
-            </div>
-
-
-            <div className={styles.grid}>
-                {items.map((f) => (
-                    <article key={`${f.bucket}/${f.path}`} className={styles.card}>
-                        <div className={styles.info}>
-                            <h3 className={styles.name}>{extractFileName(f.name)}</h3>
-                            <p className={styles.date}>{fmtDate(f.updated_at)}</p>
-
-                            <div className={styles.meta}>
-                                <div className={styles.metaItem}>
-                                    <i className={styles.metaIcon}>📄</i>
-                                </div>
-                                <div className={styles.metaItem}>CSV</div>
-                                <div className={styles.metaDot}></div>
-                                <div className={styles.metaItem}>⋯</div>
+        <div className={styles.grid}>
+            {items.map((f) => (
+                <article key={`${f.bucket}/${f.path}`} className={styles.card}>
+                    <div className={styles.thumbnail}>
+                        <div className={styles.documentPreview}>
+                            <div className={styles.docIcon}>📄</div>
+                            <div className={styles.docLines}>
+                                <div className={styles.docLine}></div>
+                                <div className={styles.docLine}></div>
+                                <div className={styles.docLine}></div>
                             </div>
                         </div>
-                    </article>
-                ))}
-            </div>
+                    </div>
+                    <div className={styles.info}>
+                        <h3 className={styles.name}>{extractFileName(f.name)}</h3>
+                        <p className={styles.date}>{fmtDate(f.updated_at)}</p>
+                        <div className={styles.meta}>
+                            <div className={styles.metaItem}>
+                                <svg className={styles.fileIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" strokeWidth="2"/>
+                                    <polyline points="13 2 13 9 20 9" strokeWidth="2"/>
+                                </svg>
+                                <span>{f.size ? fmtSize(f.size) : '10'}</span>
+                            </div>
+                            <div className={styles.metaDot}></div>
+                            <div className={styles.metaItem}>JPG</div>
+                            <div className={styles.metaDot}></div>
+                            <button className={styles.menuButton}>⋯</button>
+                        </div>
+                    </div>
+                </article>
+            ))}
         </div>
     );
 }
