@@ -5,7 +5,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar_wave";
-import { FeatureTracker } from "@/components/feature-tracker";
 
 /** ========= Types ========= */
 type Session = { id: string; title?: string; preview?: string };
@@ -33,21 +32,13 @@ function getCookie(name: string) {
 }
 
 async function fetchJSON<T>(path: string, opts?: RequestInit): Promise<T> {
-  const res = await fetch(withBase(path), {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      "X-CSRFToken": getCookie("csrftoken") ?? "",
-      ...(opts?.headers || {}),
-    },
-    ...opts,
-  });
-  const data = await res.json().catch(() => null);
+  const res = await fetch(path, opts);
+
   if (!res.ok) {
-    const msg = (data && (data.detail || data.message)) || res.statusText;
-    throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    throw new Error(`Request failed: ${res.status}`);
   }
-  return (data || {}) as T;
+
+  return (await res.json()) as T;
 }
 
 function stripMarkdown(text: string) {
@@ -123,7 +114,7 @@ export default function ChatbotPage() {
       }
 
       try {
-        const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions/");
+        const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions");
         if (!cancelled) {
           setSessions(data.sessions || []);
           if ((data.sessions || []).length && !sid) {
@@ -145,7 +136,7 @@ export default function ChatbotPage() {
 
   /** API wrappers */
   const refreshSessions = useCallback(async () => {
-    const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions/");
+    const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions");
     setSessions(data.sessions || []);
     return data.sessions || [];
   }, []);
@@ -153,7 +144,7 @@ export default function ChatbotPage() {
   const createSession = useCallback(async () => {
     setCreating(true);
     try {
-      const s = await fetchJSON<{ id: string }>("/api/chat/sessions/", {
+      const s = await fetchJSON<{ id: string }>("/api/chat/sessions", {
         method: "POST",
         body: JSON.stringify({}),
       });
@@ -297,8 +288,7 @@ export default function ChatbotPage() {
 
   return (
     <div className={`${styles.vars} ${styles.body}`}>
-      <FeatureTracker />
-      
+
       {/* Header */}
       <div>
         <Navbar />
