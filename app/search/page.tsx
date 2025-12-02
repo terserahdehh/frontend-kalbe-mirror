@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { Suspense } from "react"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
 import SearchBarClient from '@/components/search-bar-client'
@@ -32,7 +33,7 @@ async function fetchSearch(query: string) {
   return res.json()
 }
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams()
   const query = searchParams.get('query') || ''
 
@@ -159,5 +160,26 @@ export default function SearchPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={
+      <div>
+        <Navbar />
+        <div className={styles.container}>
+          <div className={styles.searchWrapper}>
+            <SearchBarClient initialValue="" />
+          </div>
+          <h1 className={styles.title}>Hasil Pencarian</h1>
+          <div className={styles.resultsTitle}>
+            <div>Memuat...</div>
+          </div>
+        </div>
+      </div>
+    }>
+      <SearchPageContent />
+    </Suspense>
   )
 }
