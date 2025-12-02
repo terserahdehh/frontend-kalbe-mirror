@@ -1121,11 +1121,15 @@ export default function Page() {
   };
 
   const onClear = () => {
-    setVisible(false);
-    setPrettyJson("{}");
-    setMeta("");
-    if (inputRef.current) inputRef.current.value = "";
+    // Reset file input so it doesn't keep the previous file
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+
+    // Hard refresh the current page (clears all React state, Konva, etc.)
+    window.location.reload();
   };
+
 
   // ---------- Render ----------
   return (
