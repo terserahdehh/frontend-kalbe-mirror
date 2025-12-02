@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import styles from "./css/recent-feature.module.css";
 
 type RecentFeature = {
@@ -88,7 +89,7 @@ export default function RecentFeatures() {
                             aria-label={label}
                         >
                             <div className={styles.iconWrap}>
-                                <img src={mapped.src} alt="" width={36} height={36} />
+                                <Image src={mapped.src} alt="" width={36} height={36} />
                             </div>
                             <div className={styles.label}>{label}</div>
                         </button>

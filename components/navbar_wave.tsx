@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import styles from "./css/navbar.module.css"
 
@@ -64,7 +65,7 @@ export function Navbar() {
 
   return (
     <div className={styles.navbar}>
-        <img src="/wave-background-short.svg" alt="" aria-hidden="true" className={styles.waveBackground}/>
+        <Image src="/wave-background-short.svg" alt="" aria-hidden="true" className={styles.waveBackground} width={1920} height={200} priority />
 
         <h1 className={styles.title}>K-SCAN</h1>
 
@@ -72,7 +73,7 @@ export function Navbar() {
         <div className={styles.menu}>
           <div className={styles.navlinkContainer}>
             <Link className={styles.navlink} href="/notifications">
-                <img src="/notification.svg" alt="Notifikasi" aria-hidden="true" className={styles.notificationIcon}/>
+                <Image src="/notification.svg" alt="Notifikasi" aria-hidden="true" className={styles.notificationIcon} width={24} height={24} />
             </Link>
             {unreadCount > 0 && (
               <span className={styles.badge}>{unreadCount}</span>
@@ -91,7 +92,7 @@ export function Navbar() {
                 onClick={toggleSettingsDropdown}
                 aria-label="Settings"
               >
-                <img src="/settings.svg" alt="Settings" className={styles.settings}/>
+                <Image src="/settings.svg" alt="Settings" className={styles.settings} width={24} height={24} />
               </button>
               
               {isSettingsDropdownOpen && (
