@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import Image from "next/image"
 import styles from "./page.module.css"
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
@@ -170,7 +171,7 @@ function VerifyOTPContent() {
   return (
     <main className={styles.page}>
       <section className={styles.hero}>
-        <img src="/kalbe-logo-2.svg" alt="Kalbe DNA logo" className={styles.heroLogo} />
+        <Image src="/kalbe-logo-2.svg" alt="Kalbe DNA logo" className={styles.heroLogo} width={200} height={100} priority />
         <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
       </section>
 

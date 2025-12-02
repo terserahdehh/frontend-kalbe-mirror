@@ -5,13 +5,14 @@ const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;
   const body = await req.text();
 
-  const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/${params.id}/`, {
+  const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/${id}/`, {
     method: "PUT",
     headers: {
       "Accept": "application/json",
@@ -30,12 +31,13 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;
 
-  const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/${params.id}/`, {
+  const resp = await fetch(`${DJANGO_BASE}/dashboard/api/chat-suggestions/${id}/`, {
     method: "DELETE",
     headers: {
       "Cookie": sid ? `sessionid=${sid}` : "",
