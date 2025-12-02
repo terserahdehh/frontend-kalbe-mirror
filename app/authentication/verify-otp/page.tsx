@@ -14,7 +14,11 @@ function VerifyOTPContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   
-  const username = searchParams.get('username')
+  // Get username from URL params or sessionStorage (for login redirect)
+  const urlUsername = searchParams.get('username')
+  const storedUsername = globalThis.window === undefined ? null : sessionStorage.getItem('pendingUsername')
+  const username = urlUsername || storedUsername
+  
   const email = searchParams.get('email')
 
   // Function to convert technical errors to user-friendly Indonesian messages
@@ -76,10 +80,10 @@ function VerifyOTPContent() {
 
   useEffect(() => {
     // Redirect to register if no username provided
-    if (!username || !email) {
+    if (!username) {
       router.push("/authentication/register")
     }
-  }, [username, email, router])
+  }, [username, router])
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -103,6 +107,10 @@ function VerifyOTPContent() {
       if (res.ok) {
         setMessage("Email berhasil diverifikasi! Mengarahkan ke halaman login...")
         setIsError(false)
+        // Clear the stored username from sessionStorage
+        if (storedUsername) {
+          sessionStorage.removeItem('pendingUsername')
+        }
         setTimeout(() => {
           router.push("/authentication/login")
         }, 2000)
@@ -155,7 +163,7 @@ function VerifyOTPContent() {
     }
   }
 
-  if (!username || !email) {
+  if (!username) {
     return null 
   }
 
@@ -181,9 +189,18 @@ function VerifyOTPContent() {
       )}
 
       <div className={styles.otpInfo}>
-        <p>Kode OTP telah dikirim ke email:</p>
-        <p><strong>{email}</strong></p>
-        <p>Masukkan kode 6 digit yang Anda terima:</p>
+        {email ? (
+          <>
+            <p>Kode OTP telah dikirim ke email:</p>
+            <p><strong>{email}</strong></p>
+            <p>Masukkan kode 6 digit yang Anda terima:</p>
+          </>
+        ) : (
+          <>
+            <p>Akun Anda belum diverifikasi.</p>
+            <p>Silakan masukkan kode OTP yang telah dikirim ke email Anda saat registrasi:</p>
+          </>
+        )}
       </div>
 
       <form onSubmit={handleVerifyOtp} className={styles.form}>

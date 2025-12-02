@@ -47,7 +47,7 @@ export default function ChangePassword() {
     }
 
     if (passwordForm.new_password === passwordForm.current_password) {
-      setMessage("❌ Password baru harus berbeda dari password saat ini")
+      setMessage("❌ Password baru harus berbeda dari password lama")
       setLoading(false)
       return
     }
@@ -78,7 +78,7 @@ export default function ChangePassword() {
           setMessage("❌ Sesi Anda telah berakhir. Silakan login kembali.")
           setTimeout(() => {
             // Clear any stored session data and redirect
-            window.location.href = "/authentication/login";
+            globalThis.location.href = "/authentication/login";
           }, 2000)
           return
         }
@@ -116,7 +116,7 @@ export default function ChangePassword() {
                 id="current_password"
                 name="current_password"
                 type="password"
-                placeholder="Text"
+                placeholder="Isi dengan password lama"
                 value={passwordForm.current_password}
                 onChange={handlePasswordChange}
                 required
@@ -131,7 +131,7 @@ export default function ChangePassword() {
                 id="new_password"
                 name="new_password"
                 type="password"
-                placeholder="Text"
+                placeholder="Isi dengan password baru"
                 value={passwordForm.new_password}
                 onChange={handlePasswordChange}
                 required
@@ -147,7 +147,7 @@ export default function ChangePassword() {
                 id="confirm_password"
                 name="confirm_password"
                 type="password"
-                placeholder="Text"
+                placeholder="Isi dengan konfirmasi password baru"
                 value={passwordForm.confirm_password}
                 onChange={handlePasswordChange}
                 required

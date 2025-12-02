@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 
 const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: any }) {
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;
 
