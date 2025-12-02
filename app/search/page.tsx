@@ -98,7 +98,7 @@ export default function SearchPage() {
           {loading ? (
             <div>Memuat...</div>
           ) : query ? (
-            <p>Menampilkan {results.length} hasil untuk "{query}"</p>
+            <p>Menampilkan {results.length} hasil untuk &quot;{query}&quot;</p>
           ) : (
             <p>Masukkan kata kunci pencarian.</p>
           )}

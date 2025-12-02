@@ -3,6 +3,7 @@
 import styles from "./page.module.css"
 import { WaveBanner } from "@/components/wave-banner"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 
 export default function Home() {
     const router = useRouter()
@@ -14,10 +15,13 @@ export default function Home() {
             </div>
             
             <section className={styles.hero} aria-labelledby="landing-title">
-                <img
+                <Image
                     src="/kalbe-logo-1.svg"
                     alt="Kalbe DNA logo"
                     className={styles.heroLogo}
+                    width={200}
+                    height={100}
+                    priority
                 />
                 <p className={styles.heroSubtitle}>Medical Trial Scanner</p>
             </section>
