@@ -43,6 +43,14 @@ const COMMENTS_POST = `${API_BASE}/api/v1/comments/`;
 
 const COMMENT_ITEM = (id: number) => `${API_BASE}/api/v1/comments/${id}/`;
 
+const SAVE_ANNOTATED_PAGE = (docId: number | null, page: number) =>
+  docId ? `${API_BASE}/api/v1/documents/${docId}/annotated-page/?page=${page}` : null;
+
+const BUILD_ANNOTATED_PDF = (docId: number | null) =>
+  docId ? `${API_BASE}/api/v1/documents/${docId}/build-annotated-pdf/` : null;
+
+
+
 
 // CSV export endpoint (kept as-is; likely a Next.js API route)
 const CSV_EXPORT_ENDPOINT = "/api/csv-export";
@@ -111,7 +119,7 @@ export default function Page() {
   const [totalPages, setTotalPages] = useState<number>(0);
   const [curPage, setCurPage] = useState<number>(1);
   const [zoomPct, setZoomPct] = useState<number>(110);
-  const [tool, setTool] = useState<"pan" | "pen" | "rect">("pan");
+  const [tool, setTool] = useState<"pan" | "pen" | "rect" | "eraser">("pan");
   
   // Konva handles
   const stageRef = useRef<Konva.Stage | null>(null);
@@ -122,8 +130,26 @@ export default function Page() {
   const isDrawingRef = useRef(false);
   const currentShapeRef = useRef<any>(null);
 
+  // Keep draggable/listening state synced when tool changes
+  useEffect(() => {
+    if (stageRef.current) {
+      stageRef.current.draggable(tool === "pan");
+      stageRef.current.container().style.cursor =
+        tool === "pan"
+          ? "grab"
+          : tool === "eraser"
+          ? "not-allowed"
+          : "crosshair";
+    }
+    if (surfaceRef.current) {
+      // still listen in eraser mode
+      surfaceRef.current.listening(tool !== "pan");
+    }
+  }, [tool]);
+
   // Comments state
   const [comments, setComments] = useState<any[]>([]);
+
   const [author, setAuthor] = useState("");
   const [commentText, setCommentText] = useState("");
   const [savingMsg, setSavingMsg] = useState("");
@@ -166,6 +192,77 @@ export default function Page() {
     return () => { cancelled = true; };
   }, []);
 
+  async function saveShapeToServer(node: any) {
+    const stage = stageRef.current;
+    if (!stage || !docId || !patientId) return;
+
+    const W = stage.width();
+    const H = stage.height();
+
+    let payload: any = null;
+
+    if (node.className === "Line") {
+      const pts: number[] = node.points();
+      const pairs: Array<[number, number]> = [];
+      for (let i = 0; i < pts.length; i += 2) {
+        const [nx, ny] = norm(pts[i], pts[i + 1], W, H);
+        pairs.push([nx, ny]);
+      }
+      if (pairs.length < 2) return; // ignore tiny strokes
+
+      payload = {
+        type: "pen",
+        page: curPage,
+        points: pairs,
+        width: 2,
+        color: "#ff5252",
+      };
+    } else if (node.className === "Rect") {
+      const x1 = node.x();
+      const y1 = node.y();
+      const x2 = x1 + node.width();
+      const y2 = y1 + node.height();
+      const [nx1, ny1] = norm(x1, y1, W, H);
+      const [nx2, ny2] = norm(x2, y2, W, H);
+
+      // ignore zero-size rectangles
+      if (Math.abs(nx2 - nx1) < 0.001 || Math.abs(ny2 - ny1) < 0.001) return;
+
+      payload = {
+        type: "rect",
+        page: curPage,
+        bbox: [nx1, ny1, nx2, ny2],
+        width: 2,
+        color: "#00c853",
+      };
+    } else {
+      return;
+    }
+
+    try {
+      const res = await apiFetch(ANN_POST, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          document: docId,
+          patient: patientId,
+          label: "",
+          drawing_data: payload,
+        }),
+      });
+      if (!res.ok) {
+        console.error("Gagal menyimpan anotasi", await res.text());
+        return;
+      }
+      const saved = await res.json();
+      // Simpan id ke node supaya bisa dihapus kemudian
+      node.setAttr("metaId", saved.id);
+      node.setAttr("isAnno", true);
+    } catch (err) {
+      console.error("Error autosave anotasi:", err);
+    }
+  }
+
   // Helper: attach drawing handlers to a surface
   function attachSurfaceHandlers(
     surface: Konva.Rect,
@@ -176,7 +273,9 @@ export default function Page() {
     surface.off("mousedown touchstart mousemove touchmove mouseup touchend mouseleave");
 
     surface.on("mousedown touchstart", () => {
-      if (!KonvaNS || tool === "pan") return;
+      // ❗ No drawing in pan/eraser mode
+      if (!KonvaNS || tool === "pan" || tool === "eraser") return;
+
       const p = stage.getPointerPosition();
       if (!p) return;
 
@@ -221,7 +320,9 @@ export default function Page() {
 
       if ((shape as any).className === "Line") {
         penPointsRef.current.push(p);
-        (shape as any).points(penPointsRef.current.flatMap((pt) => [pt.x, pt.y]));
+        (shape as any).points(
+          penPointsRef.current.flatMap((pt) => [pt.x, pt.y])
+        );
       } else if ((shape as any).className === "Rect") {
         const sx = (shape as any).x();
         const sy = (shape as any).y();
@@ -231,25 +332,24 @@ export default function Page() {
       layer.batchDraw();
     });
 
-    // release on surface
+    // 🔥 On end → autosave
     const end = () => {
       if (!isDrawingRef.current) return;
       isDrawingRef.current = false;
+
+      const shape = currentShapeRef.current as any;
       currentShapeRef.current = null;
+
+      if (shape) {
+        // fire-and-forget autosave
+        void saveShapeToServer(shape);
+      }
     };
+
     surface.on("mouseup touchend mouseleave", end);
   }
 
-  // Keep draggable/listening state synced when tool changes
-  useEffect(() => {
-    if (stageRef.current) {
-      stageRef.current.draggable(tool === "pan");
-      stageRef.current.container().style.cursor = tool === "pan" ? "grab" : "crosshair";
-    }
-    if (surfaceRef.current) {
-      surfaceRef.current.listening(tool !== "pan");
-    }
-  }, [tool]);
+
 
   useEffect(() => {
     const end = () => {
@@ -326,29 +426,64 @@ export default function Page() {
       surfaceRef.current = surface;
 
       // selection (click existing shapes)
-      stage.on("click tap", (e: any) => {
+      stage.on("click tap", async (e: any) => {
+        const layer = layerRef.current;
+        if (!layer) return;
+
+        // Clicked background?
         if (e.target === stage || e.target === surface) {
-          if (selectedNodeRef.current) {
+          if (tool !== "eraser" && selectedNodeRef.current) {
             (selectedNodeRef.current as any).strokeEnabled(false);
             layer.draw();
             selectedNodeRef.current = null;
           }
           return;
         }
-        const n = e.target.getParent()?.attrs?.metaId ? e.target.getParent() : e.target;
-        if (n && (n as any).attrs?.isAnno) {
-          if (selectedNodeRef.current) (selectedNodeRef.current as any).strokeEnabled(false);
-          selectedNodeRef.current = n;
-          (selectedNodeRef.current as any).stroke("dodgerblue");
-          (selectedNodeRef.current as any).strokeEnabled(true);
+
+        // Get annotation node (sometimes you click a child)
+        const raw = e.target.getParent()?.attrs?.isAnno
+          ? e.target.getParent()
+          : e.target;
+        const node: any = raw && raw.attrs?.isAnno ? raw : null;
+        if (!node) return;
+
+        // 🧽 Eraser mode → delete immediately (no confirm dialog)
+        if (tool === "eraser") {
+          const id = node.attrs?.metaId;
+          try {
+            if (id) {
+              const res = await apiFetch(ANN_ITEM(id), { method: "DELETE" });
+              if (!res.ok && res.status !== 204) {
+                console.error("Gagal menghapus anotasi:", await res.text());
+              }
+            }
+          } catch (err) {
+            console.error("Error delete anotasi:", err);
+          }
+
+          node.destroy();
           layer.draw();
+          if (selectedNodeRef.current === node) {
+            selectedNodeRef.current = null;
+          }
+          return;
         }
+
+        // ✏️ Normal mode → just select
+        if (selectedNodeRef.current) {
+          (selectedNodeRef.current as any).strokeEnabled(false);
+        }
+        selectedNodeRef.current = node;
+        node.stroke("dodgerblue");
+        node.strokeEnabled(true);
+        layer.draw();
       });
+
 
       // 🔧 attach drawing handlers here
       attachSurfaceHandlers(surface, stage, layer);
 
-      await loadAnnotationsForPage();
+      await loadAnnotationsForPage(pageNo);
     }
   }
 
@@ -360,13 +495,18 @@ export default function Page() {
   }, [pdfjs, KonvaNS, pdfUrl, curPage, zoomPct, tool]);
 
   // Load annotations for current page
-  async function loadAnnotationsForPage() {
+  async function loadAnnotationsForPage(pageOverride?: number) {
     const url = ANN_LIST(docId, patientId);
     if (!url || !stageRef.current || !KonvaNS) return;
 
-    const res = await apiFetch(url); // <- cookies ride along
+    // Fetch all annotations for this document/patient
+    const res = await apiFetch(url);
     let data: any = {};
-    try { data = await res.json(); } catch { data = {}; }
+    try {
+      data = await res.json();
+    } catch {
+      data = {};
+    }
 
     const items: any[] = Array.isArray(data?.results)
       ? data.results
@@ -374,19 +514,21 @@ export default function Page() {
       ? data
       : [];
 
-    // reset layer but KEEP stage; recreate surface and re-attach handlers
+    // Reset layer (but keep stage)
     if (layerRef.current) {
       layerRef.current.destroy();
     }
-    const newLayer = new Konva!.Layer();
-    stageRef.current.add(newLayer);
-    layerRef.current = newLayer;
 
     const stage = stageRef.current!;
+    const newLayer = new Konva.Layer();
+    stage.add(newLayer);
+    layerRef.current = newLayer;
+
     const w = stage.width();
     const h = stage.height();
 
-    const surface = new Konva!.Rect({
+    // Create transparent interactive surface again
+    const surface = new Konva.Rect({
       x: 0,
       y: 0,
       width: w,
@@ -397,18 +539,23 @@ export default function Page() {
     newLayer.add(surface);
     surfaceRef.current = surface;
 
-    // 🔧 re-attach handlers after layer reset
+    // Attach drawing handlers again
     attachSurfaceHandlers(surface, stage, newLayer);
 
+    // Determine which page's annotations to load
+    const activePage = pageOverride ?? curPage;
+
+    // Render annotations
     items.forEach((a: any) => {
       const d = a?.drawing_data || {};
-      if ((d.page || 1) !== curPage) return;
+      if ((d.page || 1) !== activePage) return;
 
       if (d.type === "rect" && d.bbox) {
         const [x1n, y1n, x2n, y2n] = d.bbox as [number, number, number, number];
         const [x1, y1] = denorm(x1n, y1n, w, h);
         const [x2, y2] = denorm(x2n, y2n, w, h);
-        const rect = new Konva!.Rect({
+
+        const rect = new Konva.Rect({
           x: x1,
           y: y1,
           width: x2 - x1,
@@ -418,10 +565,13 @@ export default function Page() {
           isAnno: true,
           metaId: a.id,
         });
+
         newLayer.add(rect);
+
       } else if (d.type === "pen" && d.points) {
         const pts = (d.points as [number, number][])
           .flatMap(([nx, ny]) => denorm(nx, ny, w, h)) as unknown as number[];
+
         const line = new Konva.Line({
           points: pts,
           stroke: d.color || "#ff5252",
@@ -431,12 +581,85 @@ export default function Page() {
           isAnno: true,
           metaId: a.id,
         });
+
         newLayer.add(line);
       }
     });
 
     newLayer.draw();
   }
+
+
+  async function exportAnnotatedPageBlob(): Promise<Blob | null> {
+    const pdfCanvas = canvasRef.current;
+    const stage = stageRef.current;
+    if (!pdfCanvas || !stage) {
+      alert("PDF atau anotasi belum siap.");
+      return null;
+    }
+
+    const w = pdfCanvas.width;
+    const h = pdfCanvas.height;
+
+    // Offscreen canvas to merge PDF + annotations
+    const tmp = document.createElement("canvas");
+    tmp.width = w;
+    tmp.height = h;
+    const ctx = tmp.getContext("2d");
+    if (!ctx) return null;
+
+    // 1) Draw PDF page
+    ctx.drawImage(pdfCanvas, 0, 0);
+
+    // 2) Draw Konva stage (annotations) onto same canvas
+    const annoDataUrl = stage.toDataURL({ pixelRatio: 1 });
+    await new Promise<void>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve();
+      };
+      img.onerror = (e) => reject(e);
+      img.src = annoDataUrl;
+    });
+
+    // 3) Export as PNG blob
+    return await new Promise<Blob | null>((resolve) =>
+      tmp.toBlob((b) => resolve(b), "image/png")
+    );
+  }
+
+  async function saveAnnotatedPage() {
+    if (!docId) {
+      alert("Tidak ada dokumen yang aktif.");
+      return;
+    }
+    const blob = await exportAnnotatedPageBlob();
+    if (!blob) return;
+
+    const url = SAVE_ANNOTATED_PAGE(docId, curPage);
+    if (!url) return;
+
+    const form = new FormData();
+    form.append("image", blob, `annotated_page_${curPage}.png`);
+
+    try {
+      const res = await apiFetch(url, {
+        method: "POST",
+        body: form,
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || "Gagal menyimpan halaman anotasi");
+      }
+      const data = await res.json();
+      alert("Berhasil disimpan ke Supabase:\n" + data.url);
+    } catch (err: any) {
+      console.error(err);
+      alert("Terjadi kesalahan saat menyimpan: " + err.message);
+    }
+  }
+
 
   async function saveLastShape() {
     const stage = stageRef.current;
@@ -489,6 +712,165 @@ export default function Page() {
       return;
     }
     await loadAnnotationsForPage();
+  }
+
+  async function renderPageWithAnnotationsToBlob(
+    pageNo: number,
+    annotations: any[]
+  ): Promise<Blob> {
+    if (!pdfjs || !pdfUrl) {
+      throw new Error("PDF belum siap.");
+    }
+
+    // Load document once per call of this helper
+    const loadingTask = pdfjs.getDocument(pdfUrl);
+    const pdf = await loadingTask.promise;
+
+    const page = await pdf.getPage(pageNo);
+    const viewport = page.getViewport({ scale: zoomPct / 100 });
+
+    // Offscreen canvas just for this page
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Tidak bisa membuat canvas context.");
+
+    // 1) Render PDF page into this offscreen canvas
+    await page.render({ canvasContext: ctx as any, viewport }).promise;
+
+    // 2) Draw annotations for this page
+    const pageAnnos = annotations.filter((a: any) => {
+      const d = a?.drawing_data || {};
+      return (d.page || 1) === pageNo;
+    });
+
+    for (const a of pageAnnos) {
+      const d = a.drawing_data || {};
+      ctx.save();
+
+      if (d.type === "rect" && d.bbox) {
+        const [x1n, y1n, x2n, y2n] = d.bbox as [number, number, number, number];
+        const [x1, y1] = denorm(x1n, y1n, canvas.width, canvas.height);
+        const [x2, y2] = denorm(x2n, y2n, canvas.width, canvas.height);
+
+        ctx.strokeStyle = d.color || "#00c853";
+        ctx.lineWidth = d.width || 2;
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      } else if (d.type === "pen" && d.points) {
+        const pts = d.points as [number, number][];
+        if (pts.length >= 2) {
+          ctx.strokeStyle = d.color || "#ff5252";
+          ctx.lineWidth = d.width || 2;
+
+          const [x0, y0] = denorm(pts[0][0], pts[0][1], canvas.width, canvas.height);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          for (let i = 1; i < pts.length; i++) {
+            const [x, y] = denorm(pts[i][0], pts[i][1], canvas.width, canvas.height);
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // 3) Convert to PNG blob
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((b) => {
+        if (!b) return reject(new Error("toBlob() gagal"));
+        resolve(b);
+      }, "image/png");
+    });
+
+    return blob;
+  }
+
+  async function buildAnnotatedPdf() {
+    if (!docId) {
+      alert("Tidak ada dokumen yang aktif.");
+      return;
+    }
+    if (!pdfUrl || !pdfjs) {
+      alert("PDF belum siap.");
+      return;
+    }
+
+    const ok = confirm("Buat PDF akhir dari SEMUA halaman yang sudah dianotasi?");
+    if (!ok) return;
+
+    try {
+      // 1) Ambil semua anotasi sekali saja
+      const annUrl = ANN_LIST(docId, patientId);
+      if (!annUrl) throw new Error("URL anotasi belum siap.");
+
+      const annRes = await apiFetch(annUrl);
+      let annData: any = {};
+      try {
+        annData = await annRes.json();
+      } catch {
+        annData = {};
+      }
+
+      const annotations: any[] = Array.isArray(annData?.results)
+        ? annData.results
+        : Array.isArray(annData)
+        ? annData
+        : [];
+
+      // 2) Load PDF & hitung jumlah halaman
+      const loadingTask = pdfjs.getDocument(pdfUrl);
+      const pdf = await loadingTask.promise;
+      const pageCount = pdf.numPages;
+
+      // 3) Untuk tiap halaman: render + anotasi -> PNG -> POST ke /annotated-page/
+      for (let pageNo = 1; pageNo <= pageCount; pageNo++) {
+        const blob = await renderPageWithAnnotationsToBlob(pageNo, annotations);
+
+        const saveUrl = SAVE_ANNOTATED_PAGE(docId, pageNo);
+        if (!saveUrl) continue;
+
+        const form = new FormData();
+        form.append("image", blob, `annotated_page_${pageNo}.png`);
+
+        const res = await apiFetch(saveUrl, {
+          method: "POST",
+          body: form,
+        });
+
+        if (!res.ok && res.status !== 201) {
+          const txt = await res.text();
+          throw new Error(`Gagal menyimpan halaman ${pageNo}: ${txt}`);
+        }
+      }
+
+      // 4) Setelah semua halaman tersimpan, minta backend gabung ke satu PDF
+      const buildUrl = BUILD_ANNOTATED_PDF(docId);
+      const res = await apiFetch(buildUrl, { method: "POST" });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || "Gagal membuat PDF annotated");
+      }
+
+      const data = await res.json();
+      const finalUrl = data.annotated_pdf_url as string | undefined;
+
+      if (finalUrl) {
+        alert("PDF annotated berhasil dibuat.\nURL: " + finalUrl);
+        // if you want:
+        // window.open(finalUrl, "_blank");
+      } else {
+        alert("PDF berhasil dibuat, tapi URL tidak ditemukan di respons.");
+      }
+    } catch (err: any) {
+      console.error(err);
+      alert(
+        "Terjadi kesalahan saat membuat PDF annotated: " + (err?.message || String(err))
+      );
+    }
   }
 
   async function deleteSelected() {
@@ -739,11 +1121,15 @@ export default function Page() {
   };
 
   const onClear = () => {
-    setVisible(false);
-    setPrettyJson("{}");
-    setMeta("");
-    if (inputRef.current) inputRef.current.value = "";
+    // Reset file input so it doesn't keep the previous file
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+
+    // Hard refresh the current page (clears all React state, Konva, etc.)
+    window.location.reload();
   };
+
 
   // ---------- Render ----------
   return (
@@ -847,18 +1233,24 @@ export default function Page() {
               display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center",
               border: "1px solid #e5e7eb", padding: 8, borderRadius: 10, background: "#fff", marginBottom: 8
             }}>
-              {(["pan", "pen", "rect"] as const).map((t) => (
+              {(["pan", "pen", "rect", "eraser"] as const).map((t) => (
                 <button
                   key={t}
                   className={styles.btn}
                   onClick={() => setTool(t)}
                   aria-pressed={tool === t}
                 >
-                  {t[0].toUpperCase() + t.slice(1)}
+                  {t === "pan"
+                    ? "Pan"
+                    : t === "pen"
+                    ? "Pen"
+                    : t === "rect"
+                    ? "Kotak"
+                    : "Hapus"}
                 </button>
               ))}
-              <button className={styles.btn} onClick={deleteSelected}>Hapus</button>
 
+              {/* Zoom Control */}
               <label className={styles.badge} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                 Zoom
                 <input
@@ -870,14 +1262,19 @@ export default function Page() {
                 />
               </label>
 
+              {/* Page Navigation */}
               <div className={styles.badge} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                 <button className={styles.btn} onClick={() => setCurPage((p) => Math.max(1, p - 1))}>‹</button>
                 <span className={styles.muted}>Page {totalPages ? curPage : "?"} of {totalPages || "?"}</span>
                 <button className={styles.btn} onClick={() => setCurPage((p) => (totalPages ? Math.min(totalPages, p + 1) : p))}>›</button>
               </div>
 
-              <button className={styles.btn} onClick={saveLastShape}>Simpan Bentuk</button>
+              {/* NEW: Save annotated PDF page to Supabase */}
+              <button className={styles.btn} onClick={saveAnnotatedPage}>Simpan Halaman Ini</button>
+              <button className={styles.btn} onClick={buildAnnotatedPdf}>Simpan PDF Akhir</button>
+              {/* Reload annotations */}
               <button className={styles.btn} onClick={loadAnnotationsForPage}>Muat Ulang</button>
+
             </div>
 
             {/* 2-column layout */}
