@@ -24,7 +24,7 @@
   hyphens: auto;
 }
 .breadcrumb a {
-  color: #007bff;
+  color: #80BC00;
   text-decoration: none;
 }
 .breadcrumb a:hover {
@@ -53,18 +53,18 @@
 .panel {
   background: #ffffff;
   border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(12, 18, 16, 0.06);
   overflow: hidden;
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid #CDD6DE;
 }
 
 .panelHeader {
-  background: #f1f8ed; /* pale green header */
-  color: #2d7a06;
-  padding: 16px 14px;
-  font-weight: 700;
+  background: #ffffff;
+  color: #2b2b2b;
+  padding: 14px 18px;
+  font-weight: 800;
   font-size: 0.95rem;
   border-bottom: 1px solid rgba(0,0,0,0.04);
+  letter-spacing: 0.3px;
 }
 
 .panelBody {
@@ -91,9 +91,12 @@
   font-size: 0.95rem;
 }
 .recentLink:hover {
-  color: #007bff;
+  color: #80BC00;
 }
-.icon { font-size: 1.05rem; display:inline-block; width:20px; text-align:center; }
+.icon { width:20px; height:20px; display: inline-flex; align-items: center; justify-content: center; }
+.recentItem:hover .icon {
+  filter: brightness(0.7);
+}
 .recentName {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -110,8 +113,7 @@
 .card {
   background: #ffffff;
   border-radius: 8px;
-  box-shadow: 0 12px 30px rgba(12, 18, 16, 0.08);
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid #CDD6DE;
   overflow: hidden;
 }
 
@@ -119,13 +121,15 @@
 .cardHeader {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   padding: 14px 18px;
   border-bottom: 1px solid rgba(0,0,0,0.04);
-  background: linear-gradient(180deg, rgba(245,245,245,0.6), rgba(255,255,255,0.6));
+  background: #ffffff;
+  position: relative;
 }
 .cardTitle {
-  flex: 1 1 0;
+  flex: 0 0 auto;
   min-width: 0;
   font-weight: 800;
   font-size: 0.95rem;
@@ -139,6 +143,13 @@
   gap: 8px;
   align-items:center;
   flex-shrink: 0;
+}
+.selectionCountCenter {
+  position: relative;
+  margin-left: 12px;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: #7A8D94;
 }
 .actionIcon { opacity: 0.7; font-size: 1rem; }
 
@@ -165,9 +176,9 @@
   color: #2b2b2b;
 }
 .row:hover {
-  background: #7fbf2f; /* green */
-  color: #fff;
-  box-shadow: none;
+  background: #DFEECB;
+  color: #000000;
+  box-shadow: none;   
 }
 
 .row:has(.renameIcon:hover),
@@ -185,10 +196,28 @@
 .rowLeft {
   display:flex;
   align-items:center;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
 }
-.rowIcon { font-size: 1.12rem; width:26px; text-align:center; }
+.rowIcon { width:20px; height:20px; display: inline-flex; align-items: center; justify-content: center; }
+.row:hover .rowIcon {
+  filter: brightness(0.7);
+}
+
+.checkboxButton {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.checkboxButton:hover img {
+  filter: brightness(0.7);
+}
 .rowName {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -200,17 +229,30 @@
 }
 
 .row:hover .rowName {
-  color: #fff;
+  color: #000000;
 }
 
 /* right side (timestamp) */
 .rowRight {
   flex-shrink: 0;
   margin-left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .timestamp {
   font-size: 0.9rem;
-  color: #6b6b6b;
+  color: #A7BCC5;
+  transition: filter 0.15s ease;
+}
+
+.row:hover .timestamp {
+  filter: brightness(0.6);
+}
+
+.row:hover .renameIcon:hover .timestamp,
+.renameIcon:hover .timestamp {
+  filter: brightness(0.3);
 }
 
 /* file content viewer (for FileView) */
@@ -229,55 +271,62 @@
 }
 
 .rawFileButton, .downloadFileButton {
-  color: #007bff;
+  color: #80BC00;
   font-size: 0.95rem;
-  border: 1px solid #007bff;
+  border: 1px solid #80BC00;
   background: #ffffff;
-  padding: 6px 12px;
+  padding: 12px 12px;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .rawFileButton:hover, .downloadFileButton:hover {
-  background: #007bff;
+  background: #80BC00;
   color: #ffffff;
 }
 
 .selectAllButton {
   margin-right: 4px;
-  border: 1px solid #7fbf2f;
-  background: #ffffff;
-  color: #2d7a06;
+  border: none;
+  background: #80BC00;
+  color: #ffffff;
   padding: 8px 14px;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 400;
   font-size: 0.9rem;
   transition: all 0.15s ease;
 }
 
 .selectAllButton:hover {
-  background: #7fbf2f;
+  background: #5F9200;
   color: #ffffff;
-  border-color: #6ba629;
 }
 
 .renameIcon {
   margin-left: 16px;
-  border: 1px solid #666666;
-  background: #ffffff;
+  border: none;
+  background: transparent;
   padding: 6px 10px;
-  border-radius: 6px;
   cursor: pointer;
-  font-size: 1rem;
   transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.renameIcon:hover {
-  background: #666666;
-  color: #ffffff;
-  border-color: #333333;
+.renameIcon img {
+  width: 20px;
+  height: 20px;
+}
+
+.row:hover .renameIcon img {
+  filter: brightness(0.6);
+}
+
+.renameIcon:hover img {
+  filter: brightness(0.3);
 }
 
 /* smaller helpers */
@@ -289,14 +338,33 @@
 /* Header inline controls for selection mode */
 .headerControls {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   align-items: center;
+}
+
+/* Batal button for exit selection mode */
+.batalButton {
+  background: transparent;
+  color: #2b2b2b;
+  border: 1px solid #80BC00;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 400;
+  font-size: 0.9rem;
+  transition: all 0.15s ease;
+}
+
+.batalButton:hover {
+  background: #80BC00;
+  color: #2b2b2b;
+  border-color: #80BC00;
 }
 
 /* Icon-style buttons (move / delete) */
 .iconButton {
-  background: #ffffff;
-  border: 1px solid #2d7a06;
+  background: transparent;
+  border: none;
   padding: 8px 12px;
   border-radius: 6px;
   font-size: 0.98rem;
@@ -305,18 +373,20 @@
   gap: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
-  color: #2d7a06;
-  font-weight: 600;
+  color: #A7BCC5;
+  font-weight: 400;
 }
 
 .iconButton:hover {
-  background: #2d7a06;
-  color: #ffffff;
-  border-color: #1d5a00;
+  background: transparent;
+  color: #A7BCC5;
+  border-color: transparent;
+  filter: brightness(0.6);
 }
 
 /* Small badge showing how many items will be affected */
 .selectionBadge {
+  display: none;
   background: inherit;
   color: inherit;
   padding: 2px 6px;
@@ -327,25 +397,26 @@
 }
 
 /* Action button (toggle selection mode) */
-.actionButton {
-  border: 1px solid #007bff;
-  background: #ffffff;
-  color: #007bff;
-  padding: 8px 14px;
-  border-radius: 6px;
+.selectIconButton {
+  background: transparent;
+  border: none;
+  padding: 4px;
   cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9rem;
-  transition: all 0.15s ease;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  transition: all 0.15s ease;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #2d7a06;
 }
 
-.actionButton:hover {
-  background: #007bff;
-  color: #ffffff;
-  border-color: #0056b3;
+.selectIconButton:hover img {
+  filter: brightness(0.7);
+}
+
+.selectIconButton:hover:not(:has(img)) {
+  color: #1d5a00;
 }
 
 /* Red "Batal" button */
@@ -365,9 +436,9 @@
   opacity: 0.5;
   cursor: not-allowed;
   pointer-events: auto;
-  background: #ffffff;      /* same as original iconButton */
-  border: 1px solid #2d7a06;/* same as original iconButton */
-  color: #2d7a06;           /* same as original iconButton */
+  background: transparent;  /* same as original iconButton */
+  border: none;             /* same as original iconButton */
+  color: #80BC00;           /* same as original iconButton */
   transition: none;
 }
 
@@ -375,7 +446,8 @@
   display: flex;
   justify-content: center; /* horizontal center */
   width: 100%;
-  margin-bottom: 16px;
+  margin-top: 48px;
+  margin-bottom: 48px;
 }
 
 .searchWrapper > * {
@@ -396,26 +468,6 @@
   overflow-wrap: anywhere;
   hyphens: auto;
   margin-top: 2px;
-}
-
-/* Optional small button to go to directory */
-.gotoDirectoryButton {
-  font-size: 0.9rem;
-  color: #007bff;
-  background: #ffffff;
-  border: 1px solid #007bff;
-  padding: 12px 14px;
-  border-radius: 6px;
-  text-decoration: none;
-  margin-left: 8px;
-  transition: all 0.15s ease;
-  position: relative;
-  z-index: 2;
-}
-
-.gotoDirectoryButton:hover {
-  background: #007bff;
-  color: #fff;
 }
 
 .fileLinkOverlay {
