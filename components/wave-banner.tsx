@@ -25,6 +25,8 @@ export function WaveBanner({ style }: Props) {
         alt=""
         aria-hidden="true"
         className={styles.mobile}
+        width={620}
+        height={200}
       />
     </div>
   );

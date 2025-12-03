@@ -5,6 +5,7 @@ import styles from "./page.module.css";
 import Konva from "konva";
 import { Navbar } from "@/components/navbar_wave";
 import { Footer } from "@/components/footer";
+import { FeatureTracker } from "@/components/feature-tracker";
 
 // ---------- Types ----------
 type StructuredData = Record<string, any>;
@@ -748,6 +749,7 @@ export default function Page() {
   // ---------- Render ----------
   return (
     <>
+      <FeatureTracker />
       {/* NAVBAR (unchanged) */}
       <header>
         <Navbar />
