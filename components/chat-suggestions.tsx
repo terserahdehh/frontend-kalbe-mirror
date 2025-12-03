@@ -37,10 +37,6 @@ export default function ChatSuggestions() {
   const [isCreating, setIsCreating] = useState(false)
   const [newContent, setNewContent] = useState("")
 
-  useEffect(() => {
-    fetchSuggestions()
-  }, [])
-
   const fetchSuggestions = async () => {
     try {
       const res = await fetch("/api/dashboard/user/chat-suggestions", {
@@ -95,6 +91,11 @@ export default function ChatSuggestions() {
       console.error("Error creating defaults:", err)
     }
   }
+
+  useEffect(() => {
+    fetchSuggestions()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const totalPages = Math.ceil(suggestions.length / ITEMS_PER_PAGE)
   const startIdx = currentPage * ITEMS_PER_PAGE

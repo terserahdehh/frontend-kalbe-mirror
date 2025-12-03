@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long";
 
 export default function PasswordResetPage() {
@@ -149,10 +150,13 @@ export default function PasswordResetPage() {
 
       {/* HERO */}
       <section className={styles.hero}>
-        <img
+        <Image
           src="/kalbe-logo-2.svg"
           alt="Kalbe DNA logo"
           className={styles.heroLogo}
+          width={200}
+          height={100}
+          priority
         />
         <p className={styles.heroSubtitle}>Halaman Lupa Kata Sandi</p>
       </section>

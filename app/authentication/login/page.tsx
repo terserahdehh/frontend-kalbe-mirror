@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import styles from "./page.module.css"
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
@@ -128,10 +129,13 @@ export default function Login() {
       </div>
 
       <section className={styles.hero}>
-        <img
+        <Image
           src="/kalbe-logo-2.svg"
           alt="Kalbe DNA logo"
           className={styles.heroLogo}
+          width={200}
+          height={100}
+          priority
         />
         <p className={styles.heroSubtitle}>Selamat datang kembali</p>
       </section>
