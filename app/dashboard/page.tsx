@@ -136,7 +136,7 @@ export default function Dashboard() {
                                     <h3 className={styles.cardTitle}>OCR</h3>
                                     <ol className={styles.cardSteps}>
                                         <li>Buka OCR</li>
-                                        <li>Klik tombol "+"</li>
+                                        <li>Klik tombol &quot;+&quot;</li>
                                         <li>Pilih Berkas</li>
                                         <li>Masukkan Berkas</li>
                                         <li>Unduh JSON/Ekspor CSV/ Simpan ke database</li>
@@ -154,7 +154,7 @@ export default function Dashboard() {
                                     <h3 className={styles.cardTitle}>Prediksi</h3>
                                     <ol className={styles.cardSteps}>
                                         <li>Buka Prediksi</li>
-                                        <li>Klik tombol "+"</li>
+                                        <li>Klik tombol &quot;+&quot;</li>
                                         <li>Pilih Berkas</li>
                                         <li>Masukkan Berkas</li>
                                     </ol>
@@ -205,7 +205,7 @@ export default function Dashboard() {
                                         <li>Klik tombol Settings</li>
                                         <li>Pilih Ubah Password</li>
                                         <li>Isi semua input</li>
-                                        <li>Klik tombol "Ubah Password"</li>
+                                        <li>Klik tombol &quot;Ubah Password&quot;</li>
                                     </ol>
                                 </div>
 
@@ -224,7 +224,7 @@ export default function Dashboard() {
                                         <li>Klik tombol Settings</li>
                                         <li>Pilih Hapus Akun</li>
                                         <li>Masukkan Password</li>
-                                        <li>Klik tombol "Hapus Akun"</li>
+                                        <li>Klik tombol &quot;Hapus Akun&quot;</li>
                                     </ol>
                                 </div>
                             </div>
