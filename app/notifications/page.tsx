@@ -172,7 +172,6 @@ export default function NotificationsPage() {
       <Navbar />
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1>Notifikasi</h1>
           {notifications.some((n) => !n.is_read) && (
             <button onClick={markAllAsRead} className={styles.markAllBtn}>
               Tandai Semua Dibaca
@@ -218,7 +217,6 @@ export default function NotificationsPage() {
                     <h3 className={styles.title}>{notification.title}</h3>
                     <span className={styles.type}>{notification.type_display}</span>
                   </div>
-                  <p className={styles.message}>{notification.message}</p>
                   <div className={styles.meta}>
                     <span className={styles.date}>{formatDate(notification.created_at)}</span>
                     {!notification.is_read && (
