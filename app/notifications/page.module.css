@@ -6,7 +6,7 @@
 
 .header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   margin-bottom: 20px;
 }
@@ -17,7 +17,7 @@
 }
 
 .markAllBtn {
-  background-color: #007bff;
+  background-color: #80BC00;
   color: white;
   border: none;
   padding: 8px 16px;
@@ -27,7 +27,7 @@
 }
 
 .markAllBtn:hover {
-  background-color: #0056b3;
+  background-color: #6a9f00;
 }
 
 .notificationsList {
@@ -45,7 +45,7 @@
 }
 
 .unread {
-  border-left: 4px solid #007bff;
+  border-left: 4px solid #80BC00;
   background-color: #f8f9ff;
 }
 
@@ -94,7 +94,7 @@
 }
 
 .markReadBtn {
-  background-color: #28a745;
+  background-color: #076535;
   color: white;
   border: none;
   padding: 4px 12px;
@@ -104,7 +104,7 @@
 }
 
 .markReadBtn:hover {
-  background-color: #218838;
+  background-color: #054d28;
 }
 
 .pagination {
@@ -117,7 +117,7 @@
 }
 
 .pageBtn {
-  background-color: #007bff;
+  background-color: #80BC00;
   color: white;
   border: none;
   padding: 8px 16px;
@@ -131,7 +131,7 @@
 }
 
 .pageBtn:hover:not(:disabled) {
-  background-color: #0056b3;
+  background-color: #6a9f00;
 }
 
 .empty {

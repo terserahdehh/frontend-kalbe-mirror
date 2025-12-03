@@ -4,6 +4,7 @@ import { useState, useCallback, DragEvent, ChangeEvent } from 'react';
 
 // ✅ Import shared components
 import { Navbar } from '@/components/navbar_wave';
+import { FeatureTracker } from '@/components/feature-tracker';
 
 // ✅ Import page CSS (plain global file)
 import './predict-page.css';
@@ -155,6 +156,7 @@ export default function PredictPage() {
 
   return (
     <div className="predict-page">
+      <FeatureTracker />
       {/* ✅ Green Navbar and Wave */}
       <Navbar />
 
