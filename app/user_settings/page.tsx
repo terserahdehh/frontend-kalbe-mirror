@@ -1,11 +1,38 @@
 "use client"
 
 import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "./page.module.css"
 
 export default function UserSettings() {
   const router = useRouter()
+  const [username, setUsername] = useState<string>("")
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch("/api/dashboard/user/", {
+          method: "GET",
+          credentials: "include",
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          // Use display_name if available, otherwise fall back to username
+          if (data.display_name) {
+            setUsername(data.display_name)
+          } else if (data.username) {
+            setUsername(data.username)
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch user data:", error)
+      }
+    }
+
+    fetchUserData()
+  }, [])
 
   const handleChangePassword = () => {
     router.push("/user_settings/change-password")
@@ -36,6 +63,11 @@ export default function UserSettings() {
     <div className={styles.page}>
       <Navbar />
       <div className={styles.container}>
+        <div className={styles.usernameDisplay}>
+          <label className={styles.usernameLabel}>Username</label>
+          <div className={styles.usernameValue}>{username || "Loading..."}</div>
+        </div>
+
         <div className={styles.menuSection}>
           <button className={styles.menuItem} onClick={handleChangePassword}>
             <div className={styles.menuIcon}>
