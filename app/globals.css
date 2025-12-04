@@ -1,5 +1,7 @@
 /* globals.css */
 
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap');
+
 /* --- Tailwind reset/layers --- */
 @tailwind base;
 @tailwind components;
@@ -8,7 +10,7 @@
 /* --- Color Variables (light + dark mode) --- */
 :root {
   --brand: #056534; /* brand green */
-  --bg: #f6f7f9;
+  --bg: #ffffff;
   --ink: #0f172a;
   --muted: #6b7280;
 
@@ -45,7 +47,7 @@ body {
   line-height: 1.5;
   letter-spacing: .2px;
   color: var(--text);
-  background: #f8fafb;
+  background: #ffffff;
 
   /* If you prefer the gradient background instead, replace the two lines above with:
   color: rgb(var(--foreground-rgb));
