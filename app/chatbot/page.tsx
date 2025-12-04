@@ -239,7 +239,7 @@ export default function ChatbotPage() {
       const id = sessionId ?? sid;
       if (!id) return;
       setMsgs([]);
-      const data = await fetchJSON<{ messages: ApiMessage[] }>(`/api/chat/sessions/${id}/messages/list/`);
+      const data = await fetchJSON<{ messages: ApiMessage[] }>(`/api/chat/sessions/${id}/messages/list`);
       const mapped: Message[] = (data.messages || []).map((m) => ({
         id: uid(),
         role: m.role,
@@ -258,7 +258,7 @@ export default function ChatbotPage() {
     }
     setCreating(true);
     try {
-      const s = await fetchJSON<{ id: string }>("/api/chat/sessions/", {
+      const s = await fetchJSON<{ id: string }>("/api/chat/sessions", {
         method: "POST",
         body: JSON.stringify({}),
       });
@@ -306,7 +306,7 @@ export default function ChatbotPage() {
 
       try {
         const id = await ensureSession();
-        const res = await fetch(withBase(`/api/chat/sessions/${id}/ask/`), {
+        const res = await fetch((`/api/chat/sessions/${id}/ask`), {
           method: "POST",
           credentials: "include",
           headers: {
