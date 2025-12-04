@@ -338,15 +338,15 @@
 /* Header inline controls for selection mode */
 .headerControls {
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
 }
 
 /* Batal button for exit selection mode */
 .batalButton {
-  background: transparent;
-  color: #2b2b2b;
-  border: 1px solid #80BC00;
+  background: #A7BCC5;
+  color: #ffffff;
+  border: none;
   padding: 8px 14px;
   border-radius: 6px;
   cursor: pointer;
@@ -356,9 +356,8 @@
 }
 
 .batalButton:hover {
-  background: #80BC00;
-  color: #2b2b2b;
-  border-color: #80BC00;
+  background: #658390;
+  color: #ffffff;
 }
 
 /* Icon-style buttons (move / delete) */

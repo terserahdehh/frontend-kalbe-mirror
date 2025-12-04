@@ -63,22 +63,40 @@
 
 /* Upload tile */
 .drop{
-  width:190px; height:190px; border-radius:22px;
-  background:var(--brand); color:#fff;
+  width:400px; height:250px; border-radius:16px;
+  background:#ffffff; color:#80BC00;
   display:grid; grid-auto-rows:1fr auto; place-items:center;
-  gap:6px; padding:18px; cursor:pointer;
-  box-shadow:0 10px 30px rgba(5,101,52,.18);
+  gap:12px; padding:18px; cursor:pointer;
   user-select:none; outline:2px solid transparent; outline-offset:4px;
+  border:3px dashed #80BC00;
+  transition:all 0.15s ease;
 }
-.drop:focus-visible{ outline-color:rgba(5,101,52,.35) }
+.drop:focus-visible{ outline-color:#80BC00 }
+.drop:hover{
+  background:#E4EBEE;
+  border-color:#76AB30;
+}
 
 .plus{
-  width:54px; height:54px; display:grid; place-items:center;
-  border-radius:16px; background:rgba(255,255,255,.1);
+  width:80px; height:80px; display:grid; place-items:center;
+  border-radius:8px; background:#80BC00;
+  color:#ffffff;
+  transition:all 0.15s ease;
+}
+
+.drop:hover .plus{
+  background:#76AB30;
 }
 .dropCaption{
-  font-family: var(--font-baloo-bhai-2), cursive;
-  font-size:12px; text-align:center;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+  font-size:14px; text-align:center;
+  color:#80BC00;
+  font-weight:600;
+  transition:all 0.15s ease;
+}
+
+.drop:hover .dropCaption{
+  color:#76AB30;
 }
 
 /* Result panel */
@@ -94,16 +112,397 @@
 }
 .actions{ display:flex; gap:10px; margin-top:12px; }
 .btn{
-  border:none; border-radius:12px; padding:10px 14px; cursor:pointer;
-  background:var(--brand); color:#fff; font-weight:600;
+  border:none; border-radius:8px; padding:10px 16px; cursor:pointer;
+  background:#E4EBEE; color:#2b2b2b; font-weight:500;
+  transition: all 0.15s ease;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+  font-size:0.9rem;
 }
-.btnSecondary{ background:#e9eef0; color:#0b1320; }
+
+.btn:hover{
+  background:#A7BCC5;
+}
+
+.btnSave{
+  background:#80BC00;
+  color:#ffffff;
+}
+
+.btnSave:hover{
+  background:#76AB30;
+}
 
 @media (max-width:640px){
   .navbar{height:120px}
   .title{font-size:18px}
   .brand{font-size:22px}
   .navlinks{gap:16px}
+}
+
+/* ========= WORK AREA ========= */
+.workArea {
+  margin-top: 20px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  max-width: 100%;
+}
+
+.workAreaTitle {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  color: #2b2b2b;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+/* Toolbar styles */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.toolButton {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+  font-size: 0.85rem;
+  color: #2b2b2b;
+  transition: all 0.15s ease;
+  font-weight: 500;
+}
+
+.toolIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #E4EBEE;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+
+.toolButton:hover .toolIcon {
+  background: #A7BCC5;
+}
+
+/* Zoom section */
+.zoomSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.zoomLabel {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #A7BCC5;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.zoomRange {
+  width: 800px;
+  height: 10px;
+  border-radius: 5px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #E4EBEE;
+  cursor: pointer;
+}
+
+.zoomRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #A7BCC5;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zoomRange::-webkit-slider-thumb:hover {
+  background: #658390;
+}
+
+.zoomRange::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #A7BCC5;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+}
+
+.zoomRange::-moz-range-thumb:hover {
+  background: #658390;
+}
+
+.zoomRange::-webkit-slider-runnable-track {
+  background: #E4EBEE;
+  height: 10px;
+  border-radius: 5px;
+}
+
+.zoomRange::-moz-range-track {
+  background: transparent;
+  border: none;
+}
+
+.zoomRange::-moz-range-progress {
+  background: #E4EBEE;
+  height: 10px;
+  border-radius: 5px;
+}
+
+/* Page navigation */
+.pageNav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.pageButton {
+  background: transparent;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #A7BCC5;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.pageButton:hover {
+  color: #658390;
+}
+
+.pageText {
+  font-size: 0.9rem;
+  color: #2b2b2b;
+  font-weight: 500;
+}
+
+/* PDF viewer container */
+.pdfContainer {
+  background: #fafafa;
+  border: 1.5px solid #A7BCC5;
+  border-radius: 8px;
+  overflow: auto;
+  height: 85vh;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  scrollbar-color: #A7BCC5 #E4EBEE;
+  scrollbar-width: 8px;
+}
+
+.pdfContainer::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pdfContainer::-webkit-scrollbar-track {
+  background: #E4EBEE;
+  border-radius: 4px;
+}
+
+.pdfContainer::-webkit-scrollbar-thumb {
+  background: #A7BCC5;
+  border-radius: 4px;
+}
+
+.pdfContainer::-webkit-scrollbar-thumb:hover {
+  background: #658390;
+}
+
+.pdfWrapper {
+  position: relative;
+}
+
+/* JSON Editor styles */
+.jsonEditor {
+  border: 1.5px solid #A7BCC5;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.jsonEditorTextarea {
+  width: 100%;
+  min-height: 220px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  border: none;
+  outline: none;
+  padding: 12px;
+  resize: vertical;
+  scrollbar-color: #A7BCC5 #E4EBEE;
+  scrollbar-width: 8px;
+}
+
+.jsonEditorTextarea::-webkit-scrollbar {
+  width: 8px;
+}
+
+.jsonEditorTextarea::-webkit-scrollbar-track {
+  background: #E4EBEE;
+}
+
+.jsonEditorTextarea::-webkit-scrollbar-thumb {
+  background: #A7BCC5;
+  border-radius: 4px;
+}
+
+.jsonEditorTextarea::-webkit-scrollbar-thumb:hover {
+  background: #658390;
+}
+
+/* Comments section */
+.commentsSection {
+  border: 1.5px solid #A7BCC5;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fff;
+}
+
+.commentsTitle {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 12px;
+  color: #2b2b2b;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.commentInput {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.commentNameInput {
+  padding: 8px 12px;
+  border: 1px solid #E4EBEE;
+  border-radius: 6px;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+  font-size: 0.9rem;
+}
+
+.commentTextInput {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #E4EBEE;
+  border-radius: 6px;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+  font-size: 0.9rem;
+  min-width: 200px;
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  scrollbar-color: #A7BCC5 #E4EBEE;
+  scrollbar-width: 8px;
+}
+
+.commentsList::-webkit-scrollbar {
+  width: 8px;
+}
+
+.commentsList::-webkit-scrollbar-track {
+  background: #E4EBEE;
+}
+
+.commentsList::-webkit-scrollbar-thumb {
+  background: #A7BCC5;
+  border-radius: 4px;
+}
+
+.commentItem {
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 6px;
+  border-left: 3px solid #A7BCC5;
+}
+
+.commentAuthor {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #2b2b2b;
+  margin-bottom: 4px;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.commentTime {
+  font-size: 0.8rem;
+  color: #A7BCC5;
+  margin-bottom: 8px;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.commentBody {
+  font-size: 0.9rem;
+  color: #2b2b2b;
+  margin-bottom: 8px;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+  line-height: 1.4;
+}
+
+.muted {
+  color: #6b6b6b;
+  font-size: 0.9rem;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.card {
+  border: 1.5px solid #A7BCC5;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.cardHeader {
+  background: #f9fafb;
+  padding: 12px 16px;
+  border-bottom: 1px solid #E4EBEE;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #2b2b2b;
+  font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto;
+}
+
+.cardBody {
+  padding: 16px;
+}
+
+.layoutGrid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 16px;
 }
 
 /* Hide the native file input */
