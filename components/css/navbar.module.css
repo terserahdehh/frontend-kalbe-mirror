@@ -31,7 +31,7 @@
 
 /* Navigation link style */
 .navlink {
-  color: #6b7280;
+  color: #7A8D94;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
@@ -42,7 +42,7 @@
 }
 
 .navlink:hover {
-  color: #111827;
+  color: #474a61;
 }
 
 /* Icons container on the right */

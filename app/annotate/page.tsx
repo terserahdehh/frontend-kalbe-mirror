@@ -1,98 +1,859 @@
-"use client"
-import Image from "next/image";
-import { useState } from "react";
-import { Navbar } from "@/components/navbar_wave";
+"use client";
+
+import { useEffect, useRef, useState, KeyboardEvent } from "react";
 import styles from "./page.module.css";
+import Konva from "konva";
 
-export default function AnnotationsPage() {
-  const [zoom, setZoom] = useState(100);
 
+// ---------- Types ----------
+type StructuredData = Record<string, any>;
+type PdfJsLib = {
+  getDocument: (src: any) => { promise: Promise<any> };
+};
+
+// ---------- Config ----------
+const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || ""; // e.g. http://127.0.0.1:8000
+const OCR_ENDPOINT = process.env.NEXT_PUBLIC_OCR_ENDPOINT || `${API_BASE}/ocr_test_page/`;
+
+// REST endpoints for annotations/docs/comments
+const ANN_LIST = (docId: number | null, patId: number | null) =>
+  docId && patId ? `${API_BASE}/api/v1/annotations/?document=${docId}&patient=${patId}` : null;
+const ANN_POST = `${API_BASE}/api/v1/annotations/`;
+const ANN_ITEM = (id: number) => `${API_BASE}/api/v1/annotations/${id}/`;
+const DOC_ITEM = (docId: number | null) =>
+  docId ? `${API_BASE}/api/v1/documents/${docId}/` : null;
+const COMMENTS_LIST = (docId: number | null, patId: number | null) =>
+  docId ? `${API_BASE}/api/v1/comments/?document=${docId}${patId ? `&patient=${patId}` : ""}` : null;
+const COMMENTS_POST = `${API_BASE}/api/v1/comments/`;
+const COMMENT_ITEM = (id: number) => `${API_BASE}/api/v1/comments/${id}/`;
+
+// ---------- Helpers ----------
+function coerceToStrings(data: StructuredData) {
+  if (!data || typeof data !== "object") return data;
+  const ensureObj = (o: unknown) => (o && typeof o === "object" ? (o as Record<string, any>) : {});
+  const dem = ensureObj((data as any).DEMOGRAPHY);
+  const vit = ensureObj((data as any).VITAL_SIGNS);
+  const toStr = (v: any) => (v == null ? v : String(v));
+  ["weight_kg", "height_cm", "bmi"].forEach((k) => {
+    if (k in dem) dem[k] = toStr(dem[k]);
+  });
+  ["systolic_bp", "diastolic_bp", "heart_rate"].forEach((k) => {
+    if (k in vit) vit[k] = toStr(vit[k]);
+  });
+  return { ...data, DEMOGRAPHY: dem, VITAL_SIGNS: vit };
+}
+
+const fmtJSON = (obj: unknown) => JSON.stringify(obj, null, 2);
+const denorm = (nx: number, ny: number, w: number, h: number) => [nx * w, ny * h] as const;
+const norm = (x: number, y: number, w: number, h: number) => [x / w, y / h] as const;
+
+export default function Page() {
+  // --- existing uploader UI state ---
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dropRef = useRef<HTMLLabelElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [meta, setMeta] = useState<string>("");
+  const [prettyJson, setPrettyJson] = useState<string>("{}");
+  const [lastFileName, setLastFileName] = useState<string>("");
+
+  // --- work-area state (shown after OCR) ---
+  const [showWorkArea, setShowWorkArea] = useState(false);
+
+  // OCR results / ids
+  const [docId, setDocId] = useState<number | null>(null);
+  const [patientId, setPatientId] = useState<number | null>(null);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [originalJSON, setOriginalJSON] = useState<any>(null);
+  const [jsonText, setJsonText] = useState<string>("");
+
+  // PDF libs (lazy)
+  const [pdfjs, setPdfjs] = useState<PdfJsLib | null>(null);
+  const [KonvaNS, setKonvaNS] = useState<typeof import("konva") | null>(null);
+
+  // PDF state
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageHostRef = useRef<HTMLDivElement | null>(null);
+  const [totalPages, setTotalPages] = useState<number>(0);
+  const [curPage, setCurPage] = useState<number>(1);
+  const [zoomPct, setZoomPct] = useState<number>(110);
+  const [tool, setTool] = useState<"pan" | "pen" | "rect">("pan");
+  
+  // Konva handles
+  const stageRef = useRef<Konva.Stage | null>(null);
+  const layerRef = useRef<Konva.Layer | null>(null);
+  const surfaceRef = useRef<Konva.Rect | null>(null);
+  const selectedNodeRef = useRef<Konva.Node | null>(null);
+  const penPointsRef = useRef<Array<{ x: number; y: number }>>([]);
+  const isDrawingRef = useRef(false);
+  const currentShapeRef = useRef<any>(null);
+
+  // Comments state
+  const [comments, setComments] = useState<any[]>([]);
+  const [author, setAuthor] = useState("");
+  const [commentText, setCommentText] = useState("");
+  const [savingMsg, setSavingMsg] = useState("");
+
+  // Keyboard access for dropzone
+  const onKeyDownDrop = (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      inputRef.current?.click();
+    }
+  };
+
+  const onChangeFile = async () => {
+    const file = inputRef.current?.files?.[0];
+    if (file) {
+      setLastFileName(file.name);
+      await handleUpload(file);
+    }
+  };
+
+  // Lazy-load pdf.js + Konva (browser only)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const pdfModule: any = await import("pdfjs-dist")
+      const workerUrl = new URL(
+        "pdfjs-dist/build/pdf.worker.mjs",
+        import.meta.url
+      ).toString()
+      
+      pdfModule.GlobalWorkerOptions.workerSrc = workerUrl
+
+      if (!cancelled) setPdfjs(pdfModule as PdfJsLib);
+
+      const konva = (await import("konva"))
+      if (!cancelled) setKonvaNS(konva);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Helper: attach drawing handlers to a surface
+  function attachSurfaceHandlers(
+    surface: Konva.Rect,
+    stage: Konva.Stage,
+    layer: Konva.Layer
+  ) {
+    // Clean old handlers
+    surface.off("mousedown touchstart mousemove touchmove mouseup touchend mouseleave");
+
+    surface.on("mousedown touchstart", () => {
+      if (!KonvaNS || tool === "pan") return;
+      const p = stage.getPointerPosition();
+      if (!p) return;
+
+      isDrawingRef.current = true;
+
+      if (tool === "pen") {
+        penPointsRef.current = [p];
+        const line = new Konva.Line({
+          points: [p.x, p.y],
+          stroke: "#ff5252",
+          strokeWidth: 2,
+          lineCap: "round",
+          lineJoin: "round",
+          isAnno: true,
+        });
+        currentShapeRef.current = line as any;
+        layer.add(line);
+        layer.draw();
+      } else if (tool === "rect") {
+        const rect = new Konva.Rect({
+          x: p.x,
+          y: p.y,
+          width: 0,
+          height: 0,
+          stroke: "#00c853",
+          strokeWidth: 2,
+          isAnno: true,
+        });
+        currentShapeRef.current = rect as any;
+        layer.add(rect);
+        layer.draw();
+      }
+    });
+
+    surface.on("mousemove touchmove", () => {
+      if (!isDrawingRef.current) return;
+      const shape = currentShapeRef.current;
+      if (!shape) return;
+
+      const p = stage.getPointerPosition();
+      if (!p) return;
+
+      if ((shape as any).className === "Line") {
+        penPointsRef.current.push(p);
+        (shape as any).points(penPointsRef.current.flatMap((pt) => [pt.x, pt.y]));
+      } else if ((shape as any).className === "Rect") {
+        const sx = (shape as any).x();
+        const sy = (shape as any).y();
+        (shape as any).width(p.x - sx);
+        (shape as any).height(p.y - sy);
+      }
+      layer.batchDraw();
+    });
+
+    // release on surface
+    const end = () => {
+      if (!isDrawingRef.current) return;
+      isDrawingRef.current = false;
+      currentShapeRef.current = null;
+    };
+    surface.on("mouseup touchend mouseleave", end);
+  }
+
+
+  // Keep draggable/listening state synced when tool changes
+  useEffect(() => {
+    if (stageRef.current) {
+      stageRef.current.draggable(tool === "pan");
+      stageRef.current.container().style.cursor = tool === "pan" ? "grab" : "crosshair";
+    }
+    if (surfaceRef.current) {
+      surfaceRef.current.listening(tool !== "pan");
+    }
+  }, [tool]);
+
+  useEffect(() => {
+    const end = () => {
+      isDrawingRef.current = false;
+      currentShapeRef.current = null;
+    };
+    window.addEventListener("mouseup", end);
+    window.addEventListener("touchend", end);
+    window.addEventListener("mouseleave", end);
+    return () => {
+      window.removeEventListener("mouseup", end);
+      window.removeEventListener("touchend", end);
+      window.removeEventListener("mouseleave", end);
+    };
+  }, []);
+  
+
+  // Render a single PDF page
+  async function renderPdfPage(url: string, pageNo: number) {
+    if (!pdfjs) return;
+    const loadingTask = pdfjs.getDocument(url);
+    const pdf = await loadingTask.promise;
+    if (totalPages === 0) setTotalPages(pdf.numPages);
+
+    const page = await pdf.getPage(pageNo);
+    const viewport = page.getViewport({ scale: zoomPct / 100 });
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    Object.assign(canvas.style, { position: "relative", zIndex: "1" });
+
+    await page.render({ canvasContext: ctx as any, viewport }).promise;
+
+    // Build/refresh Konva stage
+    if (KonvaNS && stageHostRef.current) {
+      Object.assign(stageHostRef.current.style, {
+        position: "absolute",
+        left: "0px",
+        top: "0px",
+        width: `${viewport.width}px`,
+        height: `${viewport.height}px`,
+        zIndex: "2",
+        pointerEvents: "auto",
+      });
+
+      if (stageRef.current) {
+        stageRef.current.destroy();
+        stageRef.current = null;
+      }
+      const stage = new Konva.Stage({
+        container: stageHostRef.current,
+        width: viewport.width,
+        height: viewport.height,
+        draggable: tool === "pan",
+      });
+      stage.container().style.cursor = tool === "pan" ? "grab" : "crosshair";
+      stageRef.current = stage;
+
+      const layer = new Konva.Layer();
+      stage.add(layer);
+      layerRef.current = layer;
+
+      // Transparent surface to guarantee pointer capture
+      const surface = new Konva.Rect({
+        x: 0,
+        y: 0,
+        width: viewport.width,
+        height: viewport.height,
+        fill: "rgba(0,0,0,0)",
+        listening: tool !== "pan",
+      });
+      layer.add(surface);
+      surfaceRef.current = surface;
+
+      // selection (click existing shapes)
+      stage.on("click tap", (e: any) => {
+        if (e.target === stage || e.target === surface) {
+          if (selectedNodeRef.current) {
+            (selectedNodeRef.current as any).strokeEnabled(false);
+            layer.draw();
+            selectedNodeRef.current = null;
+          }
+          return;
+        }
+        const n = e.target.getParent()?.attrs?.metaId ? e.target.getParent() : e.target;
+        if (n && (n as any).attrs?.isAnno) {
+          if (selectedNodeRef.current) (selectedNodeRef.current as any).strokeEnabled(false);
+          selectedNodeRef.current = n;
+          (selectedNodeRef.current as any).stroke("dodgerblue");
+          (selectedNodeRef.current as any).strokeEnabled(true);
+          layer.draw();
+        }
+      });
+
+      // 🔧 attach drawing handlers here
+      attachSurfaceHandlers(surface, stage, layer);
+
+      await loadAnnotationsForPage();
+    }
+  }
+
+  // Re-render when deps change
+  useEffect(() => {
+    if (!pdfUrl) return;
+    renderPdfPage(pdfUrl, curPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfjs, KonvaNS, pdfUrl, curPage, zoomPct, tool]);
+
+  // Load annotations for current page
+  async function loadAnnotationsForPage() {
+    const url = ANN_LIST(docId, patientId);
+    if (!url || !stageRef.current || !KonvaNS) return;
+
+    const res = await fetch(url);
+    let data: any = {};
+    try { data = await res.json(); } catch { data = {}; }
+
+    const items: any[] = Array.isArray(data?.results)
+      ? data.results
+      : Array.isArray(data)
+      ? data
+      : [];
+
+    // reset layer but KEEP stage; recreate surface and re-attach handlers
+    if (layerRef.current) {
+      layerRef.current.destroy();
+    }
+    const newLayer = new Konva!.Layer();
+    stageRef.current.add(newLayer);
+    layerRef.current = newLayer;
+
+    const stage = stageRef.current!;
+    const w = stage.width();
+    const h = stage.height();
+
+    const surface = new Konva!.Rect({
+      x: 0,
+      y: 0,
+      width: w,
+      height: h,
+      fill: "rgba(0,0,0,0)",
+      listening: tool !== "pan",
+    });
+    newLayer.add(surface);
+    surfaceRef.current = surface;
+
+    // 🔧 re-attach handlers after layer reset
+    attachSurfaceHandlers(surface, stage, newLayer);
+
+    items.forEach((a: any) => {
+      const d = a?.drawing_data || {};
+      if ((d.page || 1) !== curPage) return;
+
+      if (d.type === "rect" && d.bbox) {
+        const [x1n, y1n, x2n, y2n] = d.bbox as [number, number, number, number];
+        const [x1, y1] = denorm(x1n, y1n, w, h);
+        const [x2, y2] = denorm(x2n, y2n, w, h);
+        const rect = new Konva!.Rect({
+          x: x1,
+          y: y1,
+          width: x2 - x1,
+          height: y2 - y1,
+          stroke: d.color || "#00c853",
+          strokeWidth: d.width || 2,
+          isAnno: true,
+          metaId: a.id,
+        });
+        newLayer.add(rect);
+      } else if (d.type === "pen" && d.points) {
+        const pts = (d.points as [number, number][])
+          .flatMap(([nx, ny]) => denorm(nx, ny, w, h)) as unknown as number[];
+        const line = new Konva.Line({
+          points: pts,
+          stroke: d.color || "#ff5252",
+          strokeWidth: d.width || 2,
+          lineCap: "round",
+          lineJoin: "round",
+          isAnno: true,
+          metaId: a.id,
+        });
+        newLayer.add(line);
+      }
+    });
+
+    newLayer.draw();
+  }
+
+  async function saveLastShape() {
+    const stage = stageRef.current;
+    const layer = layerRef.current;
+    if (!stage || !layer || layer.children.length <= 1) {
+      // children[0] is the surface; need at least 2 nodes to have a drawn shape
+      alert("Gambar sesuatu terlebih dahulu.");
+      return;
+    }
+    const n = layer.children[layer.children.length - 1] as any;
+    if (n === surfaceRef.current) {
+      alert("Gambar sesuatu terlebih dahulu.");
+      return;
+    }
+
+    const W = stage.width();
+    const H = stage.height();
+
+    let payload: any = null;
+    if (n.className === "Line") {
+      const pts = n.points() as number[];
+      const pairs: Array<[number, number]> = [];
+      for (let i = 0; i < pts.length; i += 2) {
+        pairs.push([...norm(pts[i], pts[i + 1], W, H)] as [number, number]);
+      }
+      payload = { 
+        type: "pen", 
+        page: curPage, 
+        points: pairs, 
+        width: 2, 
+        color: "#ff5252" 
+      };
+    } else if (n.className === "Rect") {
+      const x1 = n.x(), y1 = n.y(), x2 = x1 + n.width(), y2 = y1 + n.height();
+      const [nx1, ny1] = norm(x1, y1, W, H);
+      const [nx2, ny2] = norm(x2, y2, W, H);
+      payload = { type: "rect", page: curPage, bbox: [nx1, ny1, nx2, ny2], width: 2, color: "#00c853" };
+    } else {
+      alert("Bentuk tidak didukung.");
+      return;
+    }
+
+    const res = await fetch(ANN_POST, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ document: docId, patient: patientId, label: "", drawing_data: payload }),
+    });
+    if (!res.ok) {
+      alert("Gagal menyimpan anotasi.");
+      return;
+    }
+    await loadAnnotationsForPage();
+  }
+
+  async function deleteSelected() {
+    const node = selectedNodeRef.current as any;
+    if (!node) return alert("Pilih anotasi dulu (klik).");
+    const id = node?.attrs?.metaId;
+    if (!id) return alert("Hanya anotasi yang sudah disimpan yang bisa dihapus.");
+    if (!confirm("Hapus anotasi ini?")) return;
+    const res = await fetch(ANN_ITEM(id), { method: "DELETE" });
+    if (res.status !== 204) return alert("Gagal menghapus anotasi.");
+    await loadAnnotationsForPage();
+  }
+
+  // ---------- Comments ----------
+  async function loadComments() {
+    const url = COMMENTS_LIST(docId, patientId);
+    if (!url) return;
+
+    const res = await fetch(url);
+    let data: any = {};
+    try { data = await res.json(); } catch {}
+
+    const items = Array.isArray(data?.results)
+      ? data.results
+      : Array.isArray(data)
+      ? data
+      : [];
+
+    setComments(items);
+  }
+
+  useEffect(() => {
+    if (docId) void loadComments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docId]);
+
+  async function addComment() {
+    if (!docId) return alert("Jalankan OCR terlebih dahulu.");
+    const body = commentText.trim();
+    if (!body) return;
+    const res = await fetch(COMMENTS_POST, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ document: docId, patient: patientId, author, body }),
+    });
+    if (res.ok) {
+      setCommentText("");
+      loadComments();
+    } else {
+      alert("Gagal menambahkan komentar: " + (await res.text()));
+    }
+  }
+
+  async function deleteComment(id: number) {
+    const r = await fetch(COMMENT_ITEM(id), { method: "DELETE" });
+    if (r.status === 204) loadComments();
+  }
+
+  // ---------- OCR upload ----------
+  async function handleUpload(file: File) {
+    setVisible(true);
+    setMeta("Memproses…");
+    setPrettyJson("");
+
+    const form = new FormData();
+    form.append("pdf", file);
+
+    try {
+      const res = await fetch(OCR_ENDPOINT, { method: "POST", body: form });
+      if (!res.ok) throw new Error("Gagal memproses dokumen");
+      const data = await res.json();
+
+      const coerced = coerceToStrings(data.structured_data ?? {});
+      const pretty = JSON.stringify(coerced, null, 2);
+      setPrettyJson(pretty);
+
+      setOriginalJSON(data.structured_data || {});
+      setJsonText(fmtJSON(data.structured_data || {}));
+
+      setDocId(data.document_id);
+      setPatientId(data.patient_id);
+      setPdfUrl(data.pdf_url);
+
+      const t = data.processing_time != null ? `${data.processing_time}s` : "—";
+      const errSpan = data.error ? ` • <span style="color:#b42318">Error: ${String(data.error)}</span>` : "";
+      setMeta(`Berkas: <strong>${file.name}</strong> • Waktu proses: <strong>${t}</strong>${errSpan}`);
+
+      try {
+        const r = await fetch(data.pdf_url, { method: "GET" });
+        if (!r.ok) throw new Error(`PDF tidak dapat diakses (${r.status}) ${data.pdf_url}`);
+      } catch (err: any) {
+        console.error("PDF prefetch error:", err);
+        alert("Tidak bisa mengakses PDF di: " + data.pdf_url + "\nPeriksa MEDIA_URL/path.");
+        return;
+      }
+
+      setShowWorkArea(true);
+      await loadComments();
+    } catch (err: any) {
+      setMeta(err?.message ?? "Terjadi kesalahan");
+      setPrettyJson("{}");
+    }
+  }
+
+  // ---------- Save JSON back to Document ----------
+  async function saveJSONToDoc() {
+    const url = DOC_ITEM(docId);
+    if (!url) return;
+    try {
+      const obj = JSON.parse(jsonText);
+      setSavingMsg("Menyimpan…");
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload_json: obj }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setSavingMsg("Tersimpan ✓");
+      setTimeout(() => setSavingMsg(""), 1500);
+    } catch (e: any) {
+      setSavingMsg("Error: " + e.message);
+    }
+  }
+
+  // Top (existing) UI
+  const onDownload = () => {
+    const blob = new Blob([prettyJson], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), {
+      href: url,
+      download: (lastFileName || "hasil").replace(/\.[^.]+$/, "") + ".json",
+    });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const onClear = () => {
+    setVisible(false);
+    setPrettyJson("{}");
+    setMeta("");
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  // ---------- Render ----------
   return (
     <>
-      <Navbar />
-      <main className={styles.container}>
-        {/* LEFT COLUMN */}
-        <div className={styles.leftCol}>
-          <div>
-            <div className={styles.zoomLabel}>Zoom</div>
+      {/* NAVBAR (unchanged) */}
+      <header className={styles.navbar}>
+        <div className={styles.brand}>K-SCAN</div>
+
+        <nav className={styles.navlinks}>
+          <a className={`${styles.navlink} ${styles.navlinkActive}`} href="#">Home</a>
+          <a className={styles.navlink} href="#">Files</a>
+          <a className={styles.navlink} href="#">Trials</a>
+          <a className={styles.navlink} href="#">Chatbot</a>
+        </nav>
+
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            if (typeof window !== "undefined") window.history.back();
+          }}
+          className={styles.backbtn}
+          aria-label="Kembali"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" strokeWidth="3" strokeLinecap="round"
+               strokeLinejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </a>
+
+        <div className={styles.title}>Semua / Trial Docs</div>
+      </header>
+
+      {/* CONTENT (unchanged uploader) */}
+      <main>
+        <section className={styles.content}>
+          <a className={styles.infoBtn} href="#" aria-label="Info">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+                 strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <circle cx="12" cy="8" r="1"></circle>
+            </svg>
+          </a>
+
+          <label
+            className={styles.drop}
+            htmlFor="pdfInput"
+            id="dropZone"
+            tabIndex={0}
+            ref={dropRef}
+            onKeyDown={onKeyDownDrop}
+          >
+            <div className={styles.plus} aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+                   strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </div>
+            <small className={styles.dropCaption}>Mengunggah<br />berkas baru</small>
             <input
-              className={styles.zoomSlider}
-              type="range"
-              min={10}
-              max={200}
-              value={zoom}
-              onChange={(e) => setZoom(Number(e.target.value))}
+              id="pdfInput"
+              className={styles.fileInput}
+              ref={inputRef}
+              type="file"
+              name="pdf"
+              accept="application/pdf"
+              onChange={onChangeFile}
             />
-            <div className={styles.pageArrows}>
-              <button className={styles.arrowBtn} aria-label="Previous page">
-                <Image src="/chev-left.svg" alt="prev" width={16} height={16} />
+          </label>
+        </section>
+
+        {/* Result (pretty JSON panel) */}
+        {visible && (
+          <section id="resultPanel" className={styles.panel} aria-live="polite">
+            <h3>Hasil Ekstraksi</h3>
+            <div
+              className={styles.meta}
+              id="meta"
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: meta }}
+            />
+            <pre id="jsonOut">{prettyJson}</pre>
+            <div className={styles.actions}>
+              <button className={styles.btn} id="downloadBtn" type="button" onClick={onDownload}>
+                Unduh JSON
               </button>
-              <button className={styles.arrowBtn} aria-label="Next page">
-                <Image src="/chev-right.svg" alt="next" width={16} height={16} />
+              <button className={`${styles.btn} ${styles.btnSecondary}`} type="button" id="clearBtn" onClick={onClear}>
+                Bersihkan
               </button>
             </div>
-          </div>
+          </section>
+        )}
 
-          <div className={styles.pdfWindow} role="region" aria-label="PDF viewer">
-            <div className={styles.pdfInnerPlaceholder}>
-              PDF content
+        {/* --- WORK AREA: appears only AFTER OCR completes --- */}
+        {showWorkArea && (
+          <section className={styles.panel} style={{ marginTop: 16 }}>
+            <h3>Annotate PDF • Edit JSON • Comments</h3>
+
+            {/* Toolbar */}
+            <div style={{
+              display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center",
+              border: "1px solid #e5e7eb", padding: 8, borderRadius: 10, background: "#fff", marginBottom: 8
+            }}>
+              {(["pan", "pen", "rect"] as const).map((t) => (
+                <button
+                  key={t}
+                  className={styles.btn}
+                  style={{
+                    padding: "6px 10px",
+                    background: tool === t ? "#eef3ff" : "#fff",
+                    borderColor: tool === t ? "#7aa2ff" : "#e5e7eb"
+                  }}
+                  onClick={() => setTool(t)}
+                >
+                  {t[0].toUpperCase() + t.slice(1)}
+                </button>
+              ))}
+              <button className={styles.btn} onClick={deleteSelected}>Hapus</button>
+
+              <label className={styles.badge} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                Zoom
+                <input
+                  type="range"
+                  min={60}
+                  max={200}
+                  value={zoomPct}
+                  onChange={(e) => setZoomPct(parseInt(e.target.value, 10))}
+                />
+              </label>
+
+              <div className={styles.badge} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                <button className={styles.btn} onClick={() => setCurPage((p) => Math.max(1, p - 1))}>‹</button>
+                <span className={styles.muted}>Page {totalPages ? curPage : "?"} of {totalPages || "?"}</span>
+                <button className={styles.btn} onClick={() => setCurPage((p) => (totalPages ? Math.min(totalPages, p + 1) : p))}>›</button>
+              </div>
+
+              <button className={styles.btn} onClick={saveLastShape}>Simpan Bentuk</button>
+              <button className={styles.btn} onClick={loadAnnotationsForPage}>Muat Ulang</button>
             </div>
-          </div>
-        </div>
 
-        {/* RIGHT COLUMN */}
-        <aside className={styles.rightCol}>
-          {/* Upload box */}
-          <div className={styles.uploadBox}>
-            <div className={styles.uploadIcon}>+</div>
-            <div className={styles.uploadText}>Mengunggah berkas baru</div>
-          </div>
+            {/* 2-column layout */}
+            <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: 12 }}>
+              {/* Left: PDF + overlay */}
+              <div style={{ background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: 10, overflow: "hidden" }}>
+                <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", overflow: "auto", height: "65vh", padding: 10 }}>
+                  <div style={{ position: "relative" }}>
+                    <canvas
+                      ref={canvasRef}
+                      style={{ display: "block", background: "#fff", boxShadow: "0 2px 10px rgba(0,0,0,.08)", position: "relative", zIndex: 1 }}
+                    />
+                    <div
+                      ref={stageHostRef}
+                      style={{ position: "absolute", left: 0, top: 0, zIndex: 2, pointerEvents: "auto" }}
+                    />
+                  </div>
+                </div>
+              </div>
 
-          {/* Toolbar */}
-          <div className={styles.toolbar}>
-            <button className={styles.toolBtn} title="Pan">
-              <Image src="/Move.svg" alt="Pan" width={24} height={24} className={styles.toolIcon} />
-            </button>
-            <button className={styles.toolBtn} title="Pen">
-              <Image src="/Pencil.svg" alt="Pen" width={24} height={24} className={styles.toolIcon} />
-            </button>
-            <button className={styles.toolBtn} title="Rectangle">
-              <Image src="/Rectangle.svg" alt="Rectangle" width={24} height={24} className={styles.toolIcon} />
-            </button>
-            <button className={styles.toolBtn} title="Erase">
-              <Image src="/Erase.svg" alt="Erase" width={24} height={24} className={styles.toolIcon} />
-            </button>
-            <button className={styles.toolBtn} title="Restart">
-              <Image src="/Restart.svg" alt="Restart" width={24} height={24} className={styles.toolIcon} />
-            </button>
-          </div>
+              {/* Right: JSON editor + comments */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {/* JSON editor card */}
+                <div className={styles.card}>
+                  <header className={styles.cardHeader}><strong>OCR JSON (editable)</strong></header>
+                  <div className={styles.cardBody}>
+                    <textarea
+                      style={{ width: "100%", minHeight: 220, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: 13 }}
+                      value={jsonText}
+                      onChange={(e) => setJsonText(e.target.value)}
+                      placeholder="OCR structured JSON here…"
+                    />
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8 }}>
+                      <button className={styles.btn} onClick={() => {
+                        try { setJsonText(fmtJSON(JSON.parse(jsonText))); }
+                        catch (e: any) { alert("JSON tidak valid: " + e.message); }
+                      }}>Format</button>
+                      <button className={styles.btn} onClick={saveJSONToDoc}>Simpan ke Document</button>
+                      <span className={styles.muted}>{savingMsg}</span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                      <button className={styles.btn} onClick={() => {
+                        if (!originalJSON) return alert("Belum ada JSON asli.");
+                        const blob = new Blob([fmtJSON(originalJSON)], { type: "application/json" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url; a.download = "ocr_original.json";
+                        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+                      }}>Unduh JSON Asli</button>
+                      <button className={styles.btn} onClick={() => {
+                        try {
+                          const edited = JSON.parse(jsonText);
+                          const blob = new Blob([fmtJSON(edited)], { type: "application/json" });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url; a.download = "ocr_edited.json";
+                          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+                        } catch (e: any) { alert("JSON tidak valid: " + e.message); }
+                      }}>Unduh JSON Edit</button>
+                    </div>
+                  </div>
+                </div>
 
-          {/* OCR JSON */}
-          <div className={styles.ocrBox} aria-label="OCR JSON Editable">
-            <textarea className={styles.ocrTextarea} defaultValue={`{\n  "DEMOGRAPHY": [\n    {\n      "subject_initials": "ABCD",\n      "sin": "1234",\n      "study_drug": "Cefixime 50 mg",\n      "screening_date": "20/AUG/2024"\n    }\n  ]\n}`} />
-          </div>
+                {/* Comments card */}
+                <div className={styles.card}>
+                  <header className={styles.cardHeader}><strong>Komentar</strong></header>
+                  <div className={styles.cardBody}>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <input
+                        className={styles.badge}
+                        placeholder="Nama Anda"
+                        value={author}
+                        onChange={(e) => setAuthor(e.target.value)}
+                      />
+                      <input
+                        className={styles.input}
+                        placeholder="Tulis komentar…"
+                        value={commentText}
+                        onChange={(e) => setCommentText(e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                      <button className={styles.btn} onClick={addComment}>Tambah</button>
+                    </div>
 
-          {/* OCR Buttons */}
-          <div className={styles.ocrButtons}>
-            <button className={styles.btn}>Format</button>
-            <button className={styles.btn}>Unduh JSON Asli</button>
-            <button className={styles.btn}>Unduh JSON Edit</button>
-            <button className={`${styles.btn} ${styles.btnSave}`}>Simpan ke Dokumen</button>
-          </div>
-
-          {/* Komentar */}
-          <div className={styles.komentar}>
-            <input
-              className={styles.inputName}
-              type="text"
-              placeholder="Nama Anda"
-            />
-            <textarea
-              className={styles.textareaComment}
-              placeholder="Tulis Komentar..."
-            />
-          </div>
-        </aside>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+                      {(Array.isArray(comments) ? comments : []).map((c) => (
+                        <div key={c.id} className={styles.comment}>
+                          <div className={styles.muted}>
+                            {c.author || "Anonymous"} • {new Date(c.created_at).toLocaleString()}
+                          </div>
+                          <div
+                            style={{ marginTop: 4 }}
+                            // eslint-disable-next-line react/no-danger
+                            dangerouslySetInnerHTML={{
+                              __html: String(c.body || "").replace(
+                                /[<>&]/g,
+                                (s) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[s] as string),
+                              ),
+                            }}
+                          />
+                          <div style={{ marginTop: 6 }}>
+                            <button className={styles.btn} onClick={() => deleteComment(c.id)}>Hapus</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
     </>
   );

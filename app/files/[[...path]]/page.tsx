@@ -490,7 +490,7 @@ function DirectoryView({
                             }
                           }}
                         >
-                          <Image src="/Icon_Trash.svg" alt="delete" width={18} height={18} />
+                          <Image src="/Icon_Trash.svg" alt="delete" width={20} height={20} />
                           <span className={styles.selectionBadge}>
                             {selectionCount}
                           </span>
