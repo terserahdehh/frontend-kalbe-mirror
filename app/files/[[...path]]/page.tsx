@@ -800,7 +800,27 @@ function getDirectoryContents(files: FileItem[], currentPath: string): { folders
   })
 
   const folders = Array.from(subFolders).sort()
-  const sortedFiles = directFiles.sort((a, b) => a.filename.localeCompare(b.filename))
+  const sortedFiles = directFiles.sort((a, b) => {
+    const splitName = (fullName: string) => {
+      const lastDot = fullName.lastIndexOf('.')
+      if (lastDot === -1) return [fullName.toLowerCase(), '']
+      return [fullName.slice(0, lastDot).toLowerCase(), fullName.slice(lastDot + 1).toLowerCase()]
+    }
+
+    const [baseA, extA] = splitName(a.filename)
+    const [baseB, extB] = splitName(b.filename)
+
+    const cmpBase = baseA.localeCompare(baseB)
+    if (cmpBase !== 0) return cmpBase
+
+    const cmpExt = extA.localeCompare(extB)
+    if (cmpExt !== 0) return cmpExt
+
+    // Sort by file path if name and extension are identical
+    const pathA = String(a.file_path || '').replace(/^datasets\/csvs\//, '').toLowerCase()
+    const pathB = String(b.file_path || '').replace(/^datasets\/csvs\//, '').toLowerCase()
+    return pathA.localeCompare(pathB)
+  })
   return { folders, files: sortedFiles }
 }
 
