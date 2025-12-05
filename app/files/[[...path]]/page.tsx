@@ -353,7 +353,7 @@ function DirectoryView({
             {pathSegments.map((seg, i) => (
               <span key={i}>
                 {" / "}
-                <Link href={`/files/${pathSegments.slice(0, i + 1).join("/")}`}>{seg}</Link>
+                <Link href={`/files/${encodeURIComponent(pathSegments.slice(0, i + 1).join("/"))}`}>{seg}</Link>
               </span>
             ))}
           </div>
@@ -387,7 +387,7 @@ function DirectoryView({
                     return (
                       <div key={f.id} className={styles.recentItem}>
                         <Link
-                          href={`/files/${filePath}`}
+                          href={`/files/${encodeURIComponent(filePath)}`}
                           className={styles.recentLink}
                         >
                           <Image src="/File.svg" alt="file" width={20} height={20} className={styles.icon} />
@@ -511,11 +511,12 @@ function DirectoryView({
 
               <div className={styles.cardBody}>
                 {contents.folders.map(folder => {
-                  const href = `/files/${currentPath ? `${currentPath}/${folder}` : folder}`;
+                  const encodedFolder = encodeURIComponent(folder);
+                  const href = `/files/${currentPath ? `${encodeURIComponent(currentPath)}/${encodedFolder}` : encodedFolder}`;
                   return (
                     <Link
                       key={folder}
-                      href={isSelecting ? "#" : `/files/${currentPath ? `${currentPath}/${folder}` : folder}`}
+                      href={isSelecting ? "#" : `/files/${currentPath ? `${encodeURIComponent(currentPath)}/${encodedFolder}` : encodedFolder}`}
                       className={styles.row}
                       onClick={(e) => {
                         if (isSelecting) {
@@ -579,11 +580,12 @@ function DirectoryView({
                 })}
 
                 {contents.files.map(file => {
-                  const href = `/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`;
+                  const encodedFilename = encodeURIComponent(file.filename);
+                  const href = `/files/${currentPath ? `${encodeURIComponent(currentPath)}/${encodedFilename}` : encodedFilename}`;
                   return (
                     <Link
                       key={file.id}
-                      href={isSelecting ? "#" : `/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`}
+                      href={isSelecting ? "#" : `/files/${currentPath ? `${encodeURIComponent(currentPath)}/${encodedFilename}` : encodedFilename}`}
                       className={styles.row}
                       onClick={(e) => {
                         if (isSelecting) {
@@ -714,7 +716,7 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
           {pathSegments.map((seg, i) => (
             <span key={i}>
               {" / "}
-              <Link href={`/files/${pathSegments.slice(0, i + 1).join("/")}`}>{seg}</Link>
+              <Link href={`/files/${encodeURIComponent(pathSegments.slice(0, i + 1).join("/"))}`}>{seg}</Link>
             </span>
           ))}
           <span>{" / "}{file.filename}</span>
@@ -732,7 +734,7 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
                     const filePath = f.file_path.replace(/^datasets\/csvs\//, '')
                     return (
                       <div key={f.id} className={styles.recentItem}>
-                        <Link href={`/files/${filePath}`} className={styles.recentLink}>
+                        <Link href={`/files/${encodeURIComponent(filePath)}`} className={styles.recentLink}>
                           <Image src="/File.svg" alt="file" width={20} height={20} className={styles.icon} />
                           <span className={styles.recentName}>{f.filename}</span>
                         </Link>

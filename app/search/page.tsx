@@ -125,12 +125,12 @@ function SearchPageContent() {
                     if (!directory) directory = '/'
 
                     // Build the directory link safely
-                    const directoryLink = directory === '/' ? '/files' : `/files/${directory}`
+                    const directoryLink = directory === '/' ? '/files' : `/files/${encodeURIComponent(directory)}`
 
                     return (
                       <div key={f.id} className={styles.row}>
                         <Link
-                          href={`/files/${filePath}`}
+                          href={`/files/${encodeURIComponent(filePath)}`}
                           className={styles.fileLinkOverlay}
                           aria-label={`Open ${filename}`}
                         />
