@@ -5,6 +5,7 @@ import styles from "./page.module.css";
 import Konva from "konva";
 import { Navbar } from "@/components/navbar_wave";
 import { Footer } from "@/components/footer";
+import { FeatureTracker } from "@/components/feature-tracker";
 
 // ---------- Types ----------
 type StructuredData = Record<string, any>;
@@ -15,7 +16,7 @@ type PdfJsLib = {
 // ---------- Config ----------
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || ""; // e.g. http://127.0.0.1:8000
 const OCR_ENDPOINT = "/api/ocr"
-const SAVE_DB_ENDPOINT = "/api/save-to-db"  
+const SAVE_DB_ENDPOINT = "/api/save-to-db"
 
 
 // REST endpoints for annotations/docs/comments
@@ -633,7 +634,10 @@ export default function Page() {
       const res = await fetch(CSV_EXPORT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "text/csv" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          data: payload,
+          filename: lastFileName
+        }),
       });
 
       if (!res.ok) {
@@ -644,8 +648,7 @@ export default function Page() {
       const blob = await res.blob();
       const cd = res.headers.get("content-disposition") || "";
       const match = cd.match(/filename="?([^";]+)"?/i);
-      const base = (lastFileName || "hasil").replace(/\.[^.]+$/, "");
-      const filename = match?.[1] || `${base}.csv`;
+      const filename = match?.[1] || `${(lastFileName || "hasil").replace(/\.[^.]+$/, "")}.csv`;
 
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement("a"), { href: url, download: filename });
@@ -665,14 +668,16 @@ export default function Page() {
       setSaving(true)
       const jsonText = prettyJson && prettyJson.trim()
       if (!jsonText || jsonText === "{}") {
-        setMeta("Tidak ada data untuk disimpan")
+        setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + 
+          ` • <span style="color:#f59e0b">Tidak ada data untuk disimpan</span>`)
         return
       }
       let payload: any
       try {
         payload = JSON.parse(jsonText)
       } catch {
-        setMeta("Format JSON tidak valid untuk disimpan")
+        setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + 
+          ` • <span style="color:#b42318">Format JSON tidak valid untuk disimpan</span>`)
         return
       }
 
@@ -687,16 +692,34 @@ export default function Page() {
       })
 
       if (!res.ok) {
-        const text = await res.text()
-        throw new Error(text || "Gagal menyimpan ke database")
+        const errorData = await res.json().catch(() => ({}))
+        const errorMsg = errorData.details || errorData.error || "Gagal menyimpan ke database"
+        console.error("Save to database failed:", res.status, errorData)
+        throw new Error(`[${res.status}] ${errorMsg}`)
       }
 
       const result = await res.json()
-      setMeta(prev => prev.replace(/<span style="color:#b42318">.*<\/span>/, "") + 
-        ` • <span style="color:#16a34a">Berhasil disimpan ke database (ID: ${result.id})</span>`)
+      console.log("Save to database response:", result)
+
+      let statusMsg = `<span style="color:#16a34a">✓ Berhasil disimpan ke database (ID: ${result.id})`
+      
+      if (result.patient_id) {
+        statusMsg += ` & Patient (ID: ${result.patient_id})`
+      }
+      
+      if (result.patient_error) {
+        statusMsg += `</span> • <span style="color:#f59e0b">⚠ ${result.patient_error}`
+      }
+      
+      statusMsg += `</span>`
+
+      setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + ` • ${statusMsg}`)
 
     } catch (err: any) {
-      setMeta(err?.message ?? "Terjadi kesalahan saat menyimpan ke database")
+      const errorMsg = err?.message || "Terjadi kesalahan saat menyimpan ke database"
+      console.error("onSaveToDatabase error:", err)
+      setMeta(prev => prev.replace(/<span style="color:#b42318">.*?<\/span>/, "").replace(/<span style="color:#16a34a">.*?<\/span>/, "") + 
+        ` • <span style="color:#b42318">✗ Error: ${errorMsg}</span>`)
     } finally {
       setSaving(false)
     }
@@ -726,6 +749,7 @@ export default function Page() {
   // ---------- Render ----------
   return (
     <>
+      <FeatureTracker />
       {/* NAVBAR (unchanged) */}
       <header>
         <Navbar />
@@ -779,12 +803,6 @@ export default function Page() {
         {visible && (
           <section id="resultPanel" className={styles.panel} aria-live="polite">
             <h3>Hasil Ekstraksi</h3>
-            <div
-              className={styles.meta}
-              id="meta"
-              // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: meta }}
-            />
             <pre id="jsonOut">{prettyJson}</pre>
             <div className={styles.actions}>
               <button className={styles.btn} id="downloadBtn" type="button" onClick={onDownload}>
@@ -812,6 +830,12 @@ export default function Page() {
                 Bersihkan
               </button>
             </div>
+            <div
+              className={styles.meta}
+              id="meta"
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: meta }}
+            />
           </section>
         )}
 

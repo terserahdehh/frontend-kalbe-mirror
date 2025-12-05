@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import styles from "./page.module.css"
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long"
 
@@ -30,7 +31,19 @@ export default function Login() {
       const ct = resp.headers.get("content-type") || ""
       const data = ct.includes("application/json") ? await resp.json() : await resp.text()
 
+      console.log("Login response:", { status: resp.status, data })
+
       if (!resp.ok) {
+        // Check if account requires verification
+        if (typeof data === "object" && data.requiresVerification) {
+          setMessage("⚠️ Akun belum diverifikasi. Mengarahkan ke halaman verifikasi...")
+          setLoading(false)
+          // Store username in sessionStorage for OTP page
+          sessionStorage.setItem("pendingUsername", data.username || form.username)
+          setTimeout(() => router.push("/authentication/verify-otp"), 1500)
+          return
+        }
+
         let readable = ""
         if (typeof data === "object" && data.error) readable = data.error
         else readable = typeof data === "string" ? data : JSON.stringify(data)
@@ -116,10 +129,13 @@ export default function Login() {
       </div>
 
       <section className={styles.hero}>
-        <img
+        <Image
           src="/kalbe-logo-2.svg"
           alt="Kalbe DNA logo"
           className={styles.heroLogo}
+          width={200}
+          height={100}
+          priority
         />
         <p className={styles.heroSubtitle}>Selamat datang kembali</p>
       </section>

@@ -1,14 +1,19 @@
 .wrapper {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid #00a63e;
+  border: 1.5px solid #CDD6DE;
   background-color: #ffffff;
   width: 100%;
   max-width: 36rem;
   box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.wrapper:focus-within {
+  border-color: #80BC00;
 }
 
 .disabled {
@@ -20,10 +25,15 @@
   width: 1.25rem;
   height: 1.25rem;
   flex-shrink: 0;
-  color: #00a63e;
+  color: #CDD6DE;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.wrapper:focus-within .icon {
+  color: #80BC00;
 }
 
 .input {
@@ -37,5 +47,5 @@
 }
 
 .input::placeholder {
-  color: #6a7282;
+  color: #aeb7c9;
 }

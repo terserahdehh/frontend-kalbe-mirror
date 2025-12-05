@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import styles from "./page.module.css";
 import { Navbar } from "@/components/navbar_wave";
+import { FeatureTracker } from "@/components/feature-tracker";
 
 /** ========= Types ========= */
 type Session = { id: string; title?: string; preview?: string };
@@ -32,21 +33,11 @@ function getCookie(name: string) {
 }
 
 async function fetchJSON<T>(path: string, opts?: RequestInit): Promise<T> {
-  const res = await fetch(withBase(path), {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      "X-CSRFToken": getCookie("csrftoken") ?? "",
-      ...(opts?.headers || {}),
-    },
-    ...opts,
-  });
-  const data = await res.json().catch(() => null);
+const res = await fetch(path, opts);
   if (!res.ok) {
-    const msg = (data && (data.detail || data.message)) || res.statusText;
-    throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    throw new Error(`Request failed: ${res.status}`);
   }
-  return (data || {}) as T;
+  return (await res.json()) as T;
 }
 
 function stripMarkdown(text: string) {
@@ -59,6 +50,14 @@ function stripMarkdown(text: string) {
 
 function uid() {
   return `id_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function translateTitle(title: string | undefined): string {
+  if (!title) return "Chat Baru";
+  // Translate common English patterns to Indonesian
+  const lowerTitle = title.toLowerCase();
+  if (lowerTitle === "(new chat)" || lowerTitle === "new chat") return "Chat Baru";
+  return title;
 }
 
 /** ========= Component ========= */
@@ -95,8 +94,13 @@ export default function ChatbotPage() {
   const [creating, setCreating] = useState(false);
   const [msgs, setMsgs] = useState<Message[]>([]);
   const [q, setQ] = useState("");
+  const [menuOpen, setMenuOpen] = useState<string | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
   const chatRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
 
   const hasMessages = msgs.length > 0;
 
@@ -105,6 +109,20 @@ export default function ChatbotPage() {
     if (el) el.scrollTop = el.scrollHeight;
   }, []);
   useEffect(scrollBottom, [msgs, scrollBottom]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuOpen) {
+        const target = e.target as HTMLElement;
+        if (!target.closest(`.${styles.menuContainer}`)) {
+          setMenuOpen(null);
+        }
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [menuOpen]);
 
   /** Boot: greet + preload sessions + CSRF if needed */
   useEffect(() => {
@@ -118,11 +136,11 @@ export default function ChatbotPage() {
       }
 
       if (!cancelled) {
-        setMsgs([{ id: uid(), role: "assistant", content: "Halo User ! Apakah anda punya pertanyaan?" }]);
+        setMsgs([{ id: uid(), role: "assistant", content: "Halo! 👋 Aku asisten yang fokus pada data klinis.\nSilakan tanyakan hal yang berkaitan dengan uji klinis\natau dataset pasien." }]);
       }
 
       try {
-        const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions/");
+        const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions");
         if (!cancelled) {
           setSessions(data.sessions || []);
           if ((data.sessions || []).length && !sid) {
@@ -144,7 +162,7 @@ export default function ChatbotPage() {
 
   /** API wrappers */
   const refreshSessions = useCallback(async () => {
-    const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions/");
+    const data = await fetchJSON<{ sessions: Session[] }>("/api/chat/sessions");
     setSessions(data.sessions || []);
     return data.sessions || [];
   }, []);
@@ -152,7 +170,7 @@ export default function ChatbotPage() {
   const createSession = useCallback(async () => {
     setCreating(true);
     try {
-      const s = await fetchJSON<{ id: string }>("/api/chat/sessions/", {
+      const s = await fetchJSON<{ id: string }>("/api/chat/sessions", {
         method: "POST",
         body: JSON.stringify({}),
       });
@@ -164,29 +182,56 @@ export default function ChatbotPage() {
     }
   }, [refreshSessions]);
 
-  const renameSession = useCallback(
-    async (id: string, title: string) => {
-      if (!title) return;
+  const startEditing = useCallback((id: string, currentTitle: string) => {
+    setEditingId(id);
+    setEditingTitle(currentTitle || "Chat Baru");
+    setMenuOpen(null);
+  }, []);
+
+  const saveRename = useCallback(
+    async (id: string) => {
+      const trimmedTitle = editingTitle.trim();
+      if (!trimmedTitle || trimmedTitle === translateTitle(sessions.find(s => s.id === id)?.title)) {
+        setEditingId(null);
+        return;
+      }
       await fetchJSON(`/api/chat/sessions/${id}/`, {
         method: "PATCH",
-        body: JSON.stringify({ title }),
+        body: JSON.stringify({ title: trimmedTitle }),
       });
-      await refreshSessions();
+      // Update local state instead of re-fetching to keep order
+      setSessions(prevSessions =>
+        prevSessions.map(s =>
+          s.id === id ? { ...s, title: trimmedTitle } : s
+        )
+      );
+      setEditingId(null);
     },
-    [refreshSessions],
+    [editingTitle, sessions],
   );
 
+  const cancelEditing = useCallback(() => {
+    setEditingId(null);
+    setEditingTitle("");
+  }, []);
+
+  const confirmDelete = useCallback((id: string, title: string) => {
+    setDeleteConfirm({ id, title });
+    setMenuOpen(null);
+  }, []);
+
   const deleteSession = useCallback(
-    async (id: string) => {
-      if (!confirm("Hapus chat ini?")) return;
-      await fetchJSON(`/api/chat/sessions/${id}/`, { method: "DELETE" });
-      if (sid === id) {
+    async () => {
+      if (!deleteConfirm) return;
+      await fetchJSON(`/api/chat/sessions/${deleteConfirm.id}/`, { method: "DELETE" });
+      if (sid === deleteConfirm.id) {
         setSid(null);
         setMsgs([]);
       }
       await refreshSessions();
+      setDeleteConfirm(null);
     },
-    [sid, refreshSessions],
+    [deleteConfirm, sid, refreshSessions],
   );
 
   const loadMessages = useCallback(
@@ -194,7 +239,7 @@ export default function ChatbotPage() {
       const id = sessionId ?? sid;
       if (!id) return;
       setMsgs([]);
-      const data = await fetchJSON<{ messages: ApiMessage[] }>(`/api/chat/sessions/${id}/messages/list/`);
+      const data = await fetchJSON<{ messages: ApiMessage[] }>(`/api/chat/sessions/${id}/messages/list`);
       const mapped: Message[] = (data.messages || []).map((m) => ({
         id: uid(),
         role: m.role,
@@ -213,7 +258,7 @@ export default function ChatbotPage() {
     }
     setCreating(true);
     try {
-      const s = await fetchJSON<{ id: string }>("/api/chat/sessions/", {
+      const s = await fetchJSON<{ id: string }>("/api/chat/sessions", {
         method: "POST",
         body: JSON.stringify({}),
       });
@@ -261,7 +306,7 @@ export default function ChatbotPage() {
 
       try {
         const id = await ensureSession();
-        const res = await fetch(withBase(`/api/chat/sessions/${id}/ask/`), {
+        const res = await fetch((`/api/chat/sessions/${id}/ask`), {
           method: "POST",
           credentials: "include",
           headers: {
@@ -296,7 +341,8 @@ export default function ChatbotPage() {
 
   return (
     <div className={`${styles.vars} ${styles.body}`}>
-
+      <FeatureTracker />
+      
       {/* Header */}
       <div>
         <Navbar />
@@ -308,16 +354,9 @@ export default function ChatbotPage() {
         {!collapsed && (
           <aside className={styles.side} aria-label="Riwayat percakapan">
             <div className={styles.sideHead}>
-              <div className={styles.sideTitleBox}>
-                <div className={styles.sideTitle}>Kalbot</div>
-                <div className={styles.sideSub}>Riwayat chat</div>
-              </div>
-            </div>
-
-            <div className={styles.sideActions}>
               <button
                 type="button"
-                className={styles.sideBtn}
+                className={styles.newChatBtn}
                 onClick={async () => {
                   setSid(null);
                   await createSession();
@@ -325,47 +364,102 @@ export default function ChatbotPage() {
                 }}
                 disabled={creating}
               >
-                + Chat baru
+                <span className={styles.plusIcon}>+</span>
+                Tambah Chat Baru
               </button>
             </div>
 
+            <div className={styles.sideTitle}>Riwayat Chat</div>
+
             <div className={styles.sideList}>
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  className={`${styles.sideItem} ${sid === s.id ? styles.active : ""}`}
-                  onClick={async () => {
-                    setSid(s.id);
-                    await loadMessages(s.id);
-                  }}
-                >
-                  <div className={styles.sideMeta}>
-                    <div className={styles.sideTitleTxt}>{s.title || "(New chat)"}</div>
-                    <div className={styles.sidePrev}>{s.preview || ""}</div>
-                  </div>
-                  <div className={styles.sideIcons} onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className={styles.iconBtn}
-                      title="Ganti judul"
-                      onClick={() => {
-                        const nv = prompt("Judul baru", s.title || "");
-                        if (nv !== null) renameSession(s.id, nv.trim());
+              {sessions.length === 0 ? (
+                <div className={styles.emptyList}></div>
+              ) : (
+                sessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className={`${styles.sideItem} ${sid === s.id ? styles.active : ""}`}
+                  >
+                    <div 
+                      className={styles.sideItemContent}
+                      onClick={async () => {
+                        if (editingId === s.id) return;
+                        setSid(s.id);
+                        await loadMessages(s.id);
                       }}
                     >
-                      ✏️
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.iconBtn}
-                      title="Hapus"
-                      onClick={() => deleteSession(s.id)}
-                    >
-                      🗑️
-                    </button>
+                      {editingId === s.id ? (
+                        <input
+                          ref={editInputRef}
+                          type="text"
+                          className={styles.editInput}
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                          onBlur={() => saveRename(s.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              saveRename(s.id);
+                            } else if (e.key === 'Escape') {
+                              cancelEditing();
+                            }
+                          }}
+                          autoFocus
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      ) : (
+                        <>
+                          <div className={styles.sideTitleTxt}>{translateTitle(s.title)}</div>
+                          {s.preview && <div className={styles.sidePrev}>{s.preview}</div>}
+                        </>
+                      )}
+                    </div>
+                    <div className={styles.menuContainer}>
+                      <button
+                        type="button"
+                        className={styles.menuBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMenuOpen(menuOpen === s.id ? null : s.id);
+                        }}
+                      >
+                        ⋯
+                      </button>
+                      {menuOpen === s.id && (
+                        <div className={styles.menuPopup}>
+                          <button
+                            type="button"
+                            className={styles.menuItem}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startEditing(s.id, s.title || "");
+                            }}
+                          >
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                            Ubah Nama
+                          </button>
+                          <button
+                            type="button"
+                            className={`${styles.menuItem} ${styles.deleteItem}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              confirmDelete(s.id, s.title || "Chat Baru");
+                            }}
+                          >
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                            Hapus
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </aside>
         )}
@@ -380,7 +474,6 @@ export default function ChatbotPage() {
           ) : (
             msgs.map((m) => (
               <div key={m.id} className={`${styles.msgRow} ${m.role === "user" ? styles.user : ""}`}>
-                {m.role === "assistant" && <div className={styles.avatar}>K</div>}
                 <div className={`${styles.bubble} ${m.role === "user" ? styles.bUser : styles.bBot}`}>
                   {m.typing ? (
                     <span className={styles.typing} aria-label="Kalbot sedang mengetik">
@@ -435,6 +528,32 @@ export default function ChatbotPage() {
           </button>
         </form>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirm && (
+        <div className={styles.modalOverlay} onClick={() => setDeleteConfirm(null)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <h3 className={styles.modalTitle}>Hapus chat?</h3>
+            <p className={styles.modalText}>
+              Ini akan menghapus <strong>{translateTitle(deleteConfirm.title)}</strong>.
+            </p>
+            <div className={styles.modalButtons}>
+              <button 
+                className={styles.modalCancel}
+                onClick={() => setDeleteConfirm(null)}
+              >
+                Batal
+              </button>
+              <button 
+                className={styles.modalDelete}
+                onClick={deleteSession}
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

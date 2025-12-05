@@ -9,10 +9,35 @@
   margin: 0 auto;
   padding: 1rem 2rem;
   display: flex;
+  flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  min-height: calc(100vh - 200px); /* Account for navbar height and move higher */
-  padding-top: 0.5rem;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: calc(100vh - 200px);
+  padding-top: 4rem;
+}
+
+.usernameDisplay {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem 1.5rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.usernameLabel {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.usernameValue {
+  font-size: 1rem;
+  color: #6b7280;
+  padding: 0.5rem 0;
 }
 
 .menuSection {

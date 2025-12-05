@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { WaveBannerWhiteLong } from "@/components/wave-banner-white-long";
 
 export default function PasswordResetPage() {
@@ -25,6 +26,19 @@ export default function PasswordResetPage() {
   const [busy, setBusy] = useState(false);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  const tips = [
+    "Gunakan frasa lucu yang hanya kamu yang paham, lalu tambahkan angka penting.",
+    "Campurkan huruf besar, kecil, angka, dan simbol seperti smoothie keamanan.",
+    "Password berbeda untuk tiap layanan bikin hidupmu lebih aman.",
+    "Jangan lupa mengganti password minimal setiap 3-6 bulan untuk menjaga akun tetap aman.",
+  ];
+
+  const securityTip = useMemo(
+    () => tips[Math.floor(Math.random() * tips.length)],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   // cooldown timer
   useEffect(() => {
@@ -136,10 +150,13 @@ export default function PasswordResetPage() {
 
       {/* HERO */}
       <section className={styles.hero}>
-        <img
+        <Image
           src="/kalbe-logo-2.svg"
           alt="Kalbe DNA logo"
           className={styles.heroLogo}
+          width={200}
+          height={100}
+          priority
         />
         <p className={styles.heroSubtitle}>Halaman Lupa Kata Sandi</p>
       </section>
@@ -243,6 +260,14 @@ export default function PasswordResetPage() {
         {/* Help */}
         <div className={styles.help} aria-live="polite" role="status">
           {help}
+        </div>
+
+        <div className={styles.tipCard}>
+          <span className={styles.tipEmoji}>💡</span>
+          <div>
+            <p className={styles.tipTitle}>Security tip of the day</p>
+            <p className={styles.tipText}>{securityTip}</p>
+          </div>
         </div>
 
         {/* Submit */}

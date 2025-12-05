@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { useParams, useSearchParams, usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { Navbar } from "@/components/navbar_wave"
 import styles from "@/app/files/files.module.css"
 import { SearchInput } from '@/components/search-input';
@@ -372,17 +373,6 @@ function DirectoryView({
             router.push(`/search?query=${encodeURIComponent(query)}`);
           }} />
         </div>
-        <h1 className={styles.title}>Berkas</h1>
-
-        <div className={styles.breadcrumb}>
-          <Link href="/files">Beranda</Link>
-          {pathSegments.map((seg, i) => (
-            <span key={i}>
-              {" / "}
-              <Link href={`/files/${pathSegments.slice(0, i + 1).join("/")}`}>{seg}</Link>
-            </span>
-          ))}
-        </div>
 
         <div className={styles.filesLayout}>
           <aside className={styles.sidebar}>
@@ -400,7 +390,7 @@ function DirectoryView({
                           href={`/files/${filePath}`}
                           className={styles.recentLink}
                         >
-                          <span className={styles.icon}>📄</span>
+                          <Image src="/File.svg" alt="file" width={20} height={20} className={styles.icon} />
                           <span className={styles.recentName}>{f.filename}</span>
                         </Link>
                       </div>
@@ -415,6 +405,11 @@ function DirectoryView({
             <div className={styles.card}>
               <div className={styles.cardHeader}>
                 <div className={styles.cardTitle}>SEMUA BERKAS</div>
+                {isSelecting && (
+                  <div className={styles.selectionCountCenter}>
+                    {selectionCount} item dipilih
+                  </div>
+                )}
 
                 <div className={styles.cardActions}>
                   {isSelecting && (
@@ -442,6 +437,13 @@ function DirectoryView({
                       </button>
 
                       {/* Compact header controls: Move (prompt) and Delete (confirm) */}
+                      <button
+                        onClick={() => setIsSelecting(false)}
+                        className={styles.batalButton}
+                      >
+                        Batal
+                      </button>
+
                       <div className={styles.headerControls}>
                         <button
                           title="Pindahkan yang dipilih"
@@ -462,7 +464,7 @@ function DirectoryView({
                             }
                           }}
                         >
-                          📂➡️
+                          <Image src="/MoveToFolder.svg" alt="move" width={20} height={20} />
                           <span className={styles.selectionBadge}>
                             {selectionCount}
                           </span>
@@ -488,7 +490,7 @@ function DirectoryView({
                             }
                           }}
                         >
-                          🗑️
+                          <Image src="/Icon_Trash.svg" alt="delete" width={20} height={20} />
                           <span className={styles.selectionBadge}>
                             {selectionCount}
                           </span>
@@ -499,10 +501,10 @@ function DirectoryView({
 
                   <button
                     onClick={() => setIsSelecting(!isSelecting)}
-                    className={`${styles.actionButton} ${isSelecting ? styles.cancelButton : ''}`}
-                    title={!isSelecting ? "Pilih" : undefined}
+                    className={styles.selectIconButton}
+                    title={!isSelecting ? "Pilih" : "Batal"}
                   >
-                    {isSelecting ? "Batal" : "✅"}
+                    {<Image src={isSelecting ? "/RadioButtonChecked.svg" : "/RadioButtonUnchecked.svg"} alt="select" width={20} height={20} />}
                   </button>
                 </div>
               </div>
@@ -513,9 +515,16 @@ function DirectoryView({
                   return (
                     <Link
                       key={folder}
-                      href={href}
+                      href={isSelecting ? "#" : `/files/${currentPath ? `${currentPath}/${folder}` : folder}`}
                       className={styles.row}
                       onClick={(e) => {
+                        if (isSelecting) {
+                          e.preventDefault()
+                          setSelectedFolders((prev: string[]) =>
+                            prev.includes(folder) ? prev.filter((f: string) => f !== folder) : [...prev, folder]
+                          )
+                          return
+                        }
                         const target = e.target as HTMLElement
                         // If a button inside the row was clicked, prevent Link navigation.
                         if (target.closest('button')) {
@@ -527,19 +536,26 @@ function DirectoryView({
                     >
                       <div className={styles.rowLeft}>
                         {isSelecting && (
-                          <input
-                            type="checkbox"
-                            checked={selectedFolders.includes(folder)}
-                            onClick={(e) => e.stopPropagation()}
-                            onChange={() => {
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
                               setSelectedFolders((prev: string[]) =>
                                 prev.includes(folder) ? prev.filter((f: string) => f !== folder) : [...prev, folder]
                               )
                             }}
-                            className={styles.checkbox}
-                          />
+                            className={styles.checkboxButton}
+                            title="Select folder"
+                          >
+                            <Image
+                              src={selectedFolders.includes(folder) ? "/RadioButtonChecked.svg" : "/RadioButtonUnchecked.svg"}
+                              alt="checkbox"
+                              width={20}
+                              height={20}
+                            />
+                          </button>
                         )}
-                        <span className={styles.rowIcon}>📁</span>
+                        <Image src="/Folder.svg" alt="folder" width={24} height={24} className={styles.rowIcon} />
                         <span className={styles.rowName}>{folder}</span>
                       </div>
                       <div className={styles.rowRight}>
@@ -555,7 +571,7 @@ function DirectoryView({
                           className={styles.renameIcon}
                           title="Ubah nama folder"
                         >
-                          ✏️
+                          <Image src="/Edit.svg" alt="edit" width={16} height={16} />
                         </button>
                       </div>
                     </Link>
@@ -567,9 +583,16 @@ function DirectoryView({
                   return (
                     <Link
                       key={file.id}
-                      href={href}
+                      href={isSelecting ? "#" : `/files/${currentPath ? `${currentPath}/${file.filename}` : file.filename}`}
                       className={styles.row}
                       onClick={(e) => {
+                        if (isSelecting) {
+                          e.preventDefault()
+                          setSelectedFiles((prev: number[]) =>
+                            prev.includes(file.id) ? prev.filter((id: number) => id !== file.id) : [...prev, file.id]
+                          )
+                          return
+                        }
                         const target = e.target as HTMLElement
                         // If a button inside the row was clicked, prevent Link navigation.
                         if (target.closest('button')) {
@@ -581,19 +604,26 @@ function DirectoryView({
                     >
                       <div className={styles.rowLeft}>
                         {isSelecting && (
-                          <input
-                            type="checkbox"
-                            checked={selectedFiles.includes(file.id)}
-                            onClick={(e) => e.stopPropagation()}            // <- prevent Link's onClick from running
-                            onChange={() => {
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
                               setSelectedFiles((prev: number[]) =>
                                 prev.includes(file.id) ? prev.filter((id: number) => id !== file.id) : [...prev, file.id]
                               )
                             }}
-                            className={styles.checkbox}
-                          />
+                            className={styles.checkboxButton}
+                            title="Select file"
+                          >
+                            <Image
+                              src={selectedFiles.includes(file.id) ? "/RadioButtonChecked.svg" : "/RadioButtonUnchecked.svg"}
+                              alt="checkbox"
+                              width={20}
+                              height={20}
+                            />
+                          </button>
                         )}
-                        <span className={styles.rowIcon}>📄</span>
+                        <Image src="/File.svg" alt="file" width={20} height={20} className={styles.rowIcon} />
                         <span className={styles.rowName}>{file.filename}</span>
                       </div>
                       <div className={styles.rowRight}>
@@ -609,7 +639,7 @@ function DirectoryView({
                           className={styles.renameIcon}
                           title="Ubah nama berkas"
                         >
-                          ✏️
+                          <Image src="/Edit.svg" alt="edit" width={16} height={16} />
                         </button>
                       </div>
                     </Link>
@@ -703,7 +733,7 @@ function FileView({ file, files }: { file: FileItem, files?: FileItem[] }) {
                     return (
                       <div key={f.id} className={styles.recentItem}>
                         <Link href={`/files/${filePath}`} className={styles.recentLink}>
-                          <span className={styles.icon}>📄</span>
+                          <Image src="/File.svg" alt="file" width={20} height={20} className={styles.icon} />
                           <span className={styles.recentName}>{f.filename}</span>
                         </Link>
                       </div>

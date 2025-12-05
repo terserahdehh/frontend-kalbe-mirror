@@ -15,7 +15,6 @@ export async function GET() {
       "Cookie": `sessionid=${sid || ""}; csrftoken=${csrf || ""}`,
     },
     cache: "no-store",
-    redirect: "manual",
   });
 
   const body = await resp.text();

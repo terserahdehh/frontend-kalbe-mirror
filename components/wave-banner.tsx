@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import styles from "./css/wave-banner.module.css";
 
 type Props = {
@@ -9,18 +10,23 @@ type Props = {
 export function WaveBanner({ style }: Props) {
   return (
     <div className={styles.container} style={style}>
-      <img
+      <Image
         src="/wave.svg"
         alt=""
         aria-hidden="true"
         className={styles.desktop}
+        width={1920}
+        height={200}
+        priority
       />
       
-      <img
+      <Image
         src="/wave-short.svg"
         alt=""
         aria-hidden="true"
         className={styles.mobile}
+        width={620}
+        height={200}
       />
     </div>
   );
