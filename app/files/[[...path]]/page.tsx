@@ -68,7 +68,7 @@ async function getErrorMessageFromResponse(res: Response): Promise<string> {
 ------------------------------ */
 export default function FilesCatchAllPage() {
   const params = useParams()
-  const path = Array.isArray(params?.path) ? params.path.join('/') : params?.path || ""
+  const path = decodeURIComponent(Array.isArray(params?.path) ? params.path.join('/') : params?.path || "")
 
   const [files, setFiles] = useState<FileItem[]>([])
   const [loading, setLoading] = useState(true)
