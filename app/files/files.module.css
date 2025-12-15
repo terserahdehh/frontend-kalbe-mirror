@@ -161,6 +161,12 @@
   gap: 8px;
 }
 
+.gotoDirectoryButton {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
 /* each row */
 .row {
   position: relative;
@@ -191,6 +197,10 @@
 .row:has(.renameIcon:hover) .rowName,
 .row:has(.gotoDirectoryButton:hover) .rowName {
   color: inherit; /* Set to the default, non-hover color for these elements */
+}
+
+.row:has(.gotoDirectoryButton:hover) .rowIcon {
+  filter: none;
 }
 
 .rowLeft {
