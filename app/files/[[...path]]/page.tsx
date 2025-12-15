@@ -344,7 +344,6 @@ function DirectoryView({
               router.push(`/search?query=${encodeURIComponent(query)}`);
             }} />
           </div>
-          <h1 className={styles.title}>Berkas</h1>
 
           <div className={styles.breadcrumb}>
             <Link href="/files">Beranda</Link>
@@ -370,6 +369,16 @@ function DirectoryView({
           <SearchInput onSearch={(query) => {
             router.push(`/search?query=${encodeURIComponent(query)}`);
           }} />
+        </div>
+
+        <div className={styles.breadcrumb}>
+          <Link href="/files">Beranda</Link>
+          {pathSegments.map((seg, i) => (
+            <span key={i}>
+              {" / "}
+              <Link href={`/files/${encodeURIComponent(pathSegments.slice(0, i + 1).join("/"))}`}>{seg}</Link>
+            </span>
+          ))}
         </div>
 
         <div className={styles.filesLayout}>
