@@ -4,7 +4,8 @@ const DJANGO_BASE = process.env.DJANGO_BASE_URL!;
 
 export async function GET(req: Request, { params }: { params: any }) {
   try {
-    const { id } = params;
+    const resolvedParams = await params;
+    const { id } = resolvedParams;
     const url = new URL(req.url);
     const action = url.searchParams.get("action") || "view";
 

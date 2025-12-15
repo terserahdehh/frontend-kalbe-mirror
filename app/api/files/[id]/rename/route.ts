@@ -8,7 +8,8 @@ export async function POST(request: Request, { params }: { params: any }) {
 
   const body = await request.text();
 
-  const resp = await fetch(`${DJANGO_BASE}/dataset/files/${params.id}/rename/`, {
+  const resolvedParams = await params;
+  const resp = await fetch(`${DJANGO_BASE}/dataset/files/${resolvedParams.id}/rename/`, {
     method: "POST",
     headers: {
       "Accept": "application/json",

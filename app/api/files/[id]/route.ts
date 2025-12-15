@@ -6,7 +6,8 @@ export async function DELETE(request: Request, { params }: { params: any }) {
   const cookieStore = await cookies();
   const sid = cookieStore.get("kscan_sessionid")?.value;
 
-  const resp = await fetch(`${DJANGO_BASE}/dataset/files/${params.id}/`, {
+  const resolvedParams = await params;
+  const resp = await fetch(`${DJANGO_BASE}/dataset/files/${resolvedParams.id}/`, {
     method: "DELETE",
     headers: {
       "Accept": "application/json",
