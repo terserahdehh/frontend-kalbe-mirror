@@ -73,6 +73,7 @@ export default function FilesCatchAllPage() {
   const [files, setFiles] = useState<FileItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [statusMessage, setStatusMessage] = useState<string>("")
 
   // Selection states
   const [isSelecting, setIsSelecting] = useState(false)
@@ -126,17 +127,21 @@ export default function FilesCatchAllPage() {
     setTargetDir={setTargetDir}
     isDeleting={isDeleting}
     setIsDeleting={setIsDeleting}
+    statusMessage={statusMessage}
+    setStatusMessage={setStatusMessage}
     onMove={async (targetDirParam) => {
       const moveDir = targetDirParam || targetDir; // fallback
 
       // Check for duplicates before moving
       const duplicateError = checkForDuplicates(files, selectedFiles, selectedFolders, path, moveDir);
       if (duplicateError) {
-        alert(duplicateError);
+        setStatusMessage(`❌ ${duplicateError}`);
         return;
       }
 
       try {
+        setStatusMessage("⏳ Memindahkan item...");
+
         for (const fileId of selectedFiles) {
           const res = await fetch(`/api/files/${fileId}/move`, {
             method: 'POST',
@@ -174,12 +179,24 @@ export default function FilesCatchAllPage() {
         setSelectedFiles([]);
         setSelectedFolders([]);
         setTargetDir("");
+        setStatusMessage("✅ Item berhasil dipindahkan!");
+
+        // Clear success message after 3 seconds
+        setTimeout(() => setStatusMessage(""), 3000);
       } catch (err) {
-        alert(`Gagal memindahkan item: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
+        setStatusMessage(`❌ Gagal memindahkan item: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
+
+        // Clear error message after 5 seconds
+        setTimeout(() => setStatusMessage(""), 5000);
       }
     }}
     onDelete={async () => {
       setIsDeleting(true)
+      setStatusMessage("⏳ Menghapus item...");
+
+      let hasError = false;
+      let errorMessage = "";
+
       // Delete selected files
       for (const fileId of selectedFiles) {
         try {
@@ -192,6 +209,8 @@ export default function FilesCatchAllPage() {
           }
         } catch (err) {
           console.error(`Failed to delete file ${fileId}:`, err)
+          hasError = true;
+          errorMessage = err instanceof Error ? err.message : 'Kesalahan tidak diketahui';
         }
       }
       // Delete selected folders
@@ -207,6 +226,8 @@ export default function FilesCatchAllPage() {
           }
         } catch (err) {
           console.error(`Failed to delete folder ${folderName}:`, err)
+          hasError = true;
+          errorMessage = err instanceof Error ? err.message : 'Kesalahan tidak diketahui';
         }
       }
       // Refetch files
@@ -218,12 +239,21 @@ export default function FilesCatchAllPage() {
       const data = await res.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
+
       // Reset states
       setIsSelecting(false)
       setSelectedFiles([])
       setSelectedFolders([])
       setTargetDir("")
       setIsDeleting(false)
+
+      if (hasError) {
+        setStatusMessage(`❌ Gagal menghapus beberapa item: ${errorMessage}`);
+        setTimeout(() => setStatusMessage(""), 5000);
+      } else {
+        setStatusMessage("✅ Item berhasil dihapus!");
+        setTimeout(() => setStatusMessage(""), 3000);
+      }
     }}
   />
 }
@@ -259,6 +289,8 @@ function DirectoryView({
   setTargetDir,
   isDeleting,
   setIsDeleting,
+  statusMessage,
+  setStatusMessage,
   onMove,
   onDelete
 }: {
@@ -276,6 +308,8 @@ function DirectoryView({
   setTargetDir: (value: string) => void,
   isDeleting: boolean,
   setIsDeleting: (value: boolean) => void,
+  statusMessage: string,
+  setStatusMessage: (value: string) => void,
   onMove: (targetDir: string) => void,
   onDelete: () => void
 }) {
@@ -286,6 +320,7 @@ function DirectoryView({
 
   const handleRenameFile = async (fileId: number, newName: string) => {
     try {
+      setStatusMessage("⏳ Mengubah nama berkas...");
       const res = await fetch(`/api/files/${fileId}/rename`, {
         method: 'POST',
         body: JSON.stringify({ new_name: newName }),
@@ -304,13 +339,17 @@ function DirectoryView({
       const data = await res2.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
+      setStatusMessage("✅ Nama berkas berhasil diubah!");
+      setTimeout(() => setStatusMessage(""), 3000);
     } catch (err) {
-      alert(`Gagal mengubah nama berkas: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`)
+      setStatusMessage(`❌ Gagal mengubah nama berkas: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
+      setTimeout(() => setStatusMessage(""), 5000);
     }
   }
 
   const handleRenameFolder = async (sourceDir: string, newName: string) => {
     try {
+      setStatusMessage("⏳ Mengubah nama folder...");
       const res = await fetch('/api/folders/rename', {
         method: 'POST',
         body: JSON.stringify({ source_dir: sourceDir, new_name: newName }),
@@ -329,8 +368,11 @@ function DirectoryView({
       const data = await res2.json()
       const filesData = Array.isArray(data) ? data : data.results || []
       setFiles(filesData)
+      setStatusMessage("✅ Nama folder berhasil diubah!");
+      setTimeout(() => setStatusMessage(""), 3000);
     } catch (err) {
-      alert(`Gagal mengubah nama folder: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`)
+      setStatusMessage(`❌ Gagal mengubah nama folder: ${err instanceof Error ? err.message : 'Kesalahan tidak diketahui'}`);
+      setTimeout(() => setStatusMessage(""), 5000);
     }
   }
 
@@ -364,6 +406,24 @@ function DirectoryView({
   return (
     <div>
       <Navbar />
+
+      {/* Status Message Overlay - positioned at the top */}
+      {statusMessage && (
+        <div className={styles.messageOverlay}>
+          <div
+            className={
+              statusMessage.includes("❌")
+                ? styles.errorMessage
+                : statusMessage.includes("✅")
+                ? styles.successMessage
+                : styles.infoMessage
+            }
+          >
+            {statusMessage}
+          </div>
+        </div>
+      )}
+
       <div className={styles.container}>
         <div className={styles.searchWrapper}>
           <SearchInput onSearch={(query) => {
@@ -460,7 +520,8 @@ function DirectoryView({
                           onClick={() => {
                             const count = selectedFiles.length + selectedFolders.length;
                             if (count === 0) {
-                              alert("Tidak ada item yang dipilih.");
+                              setStatusMessage("❌ Tidak ada item yang dipilih.");
+                              setTimeout(() => setStatusMessage(""), 3000);
                               return;
                             }
                             const dir = prompt(
@@ -485,7 +546,8 @@ function DirectoryView({
                           onClick={() => {
                             const count = selectedFiles.length + selectedFolders.length;
                             if (count === 0) {
-                              alert("Tidak ada item yang dipilih.");
+                              setStatusMessage("❌ Tidak ada item yang dipilih.");
+                              setTimeout(() => setStatusMessage(""), 3000);
                               return;
                             }
                             if (
