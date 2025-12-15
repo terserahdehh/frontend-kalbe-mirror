@@ -121,16 +121,21 @@ function SearchPageContent() {
                   results.map((f: any) => {
                     const filePath = String(f.file_path || '').replace(/^datasets\/csvs\//, '')
                     const filename = f.name
-                    let directory = filePath.split('/').slice(0, -1).join('/') // extract directory
-                    if (!directory) directory = '/'
 
-                    // Build the directory link safely
-                    const directoryLink = directory === '/' ? '/files' : `/files/${directory}`
+                    // Split path into segments and encode each segment individually
+                    const pathSegments = filePath.split('/').map(encodeURIComponent)
+                    const fileLink = `/files/${pathSegments.join('/')}`
+
+                    let directorySegments = pathSegments.slice(0, -1) // remove filename
+                    let directoryLink = directorySegments.length > 0 ? `/files/${directorySegments.join('/')}` : '/files'
+
+                    let directory = filePath.split('/').slice(0, -1).join('/') // display directory
+                    if (!directory) directory = '/'
 
                     return (
                       <div key={f.id} className={styles.row}>
                         <Link
-                          href={`/files/${filePath}`}
+                          href={fileLink}
                           className={styles.fileLinkOverlay}
                           aria-label={`Open ${filename}`}
                         />
