@@ -198,10 +198,8 @@ export default function FilesCatchAllPage() {
       for (const folderName of selectedFolders) {
         const sourceDir = path ? `${path}/${folderName}` : folderName
         try {
-          const res = await fetch('/api/folders/delete', {
-            method: 'DELETE',
-            body: JSON.stringify({ source_dir: sourceDir }),
-            headers: { 'Content-Type': 'application/json' }
+          const res = await fetch(`/api/folders/delete?source_dir=${encodeURIComponent(sourceDir)}`, {
+            method: 'DELETE'
           })
           if (!res.ok) {
             const errorMessage = await getErrorMessageFromResponse(res)
