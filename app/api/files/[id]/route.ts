@@ -16,6 +16,14 @@ export async function DELETE(request: Request, { params }: { params: any }) {
     redirect: "manual",
   });
 
+  if (resp.status === 204) {
+    // 204 must not have a body
+    return new Response(null, {
+      status: 204,
+    });
+  }
+
+  // For other status codes (e.g., 200), return body as JSON
   const body = await resp.text();
   return new Response(body, {
     status: resp.status,
