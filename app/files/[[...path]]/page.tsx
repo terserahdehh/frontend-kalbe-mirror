@@ -380,6 +380,23 @@ function DirectoryView({
     return (
       <div>
         <Navbar />
+
+        {statusMessage && (
+          <div className={styles.messageOverlay}>
+            <div
+              className={
+                statusMessage.includes("❌")
+                  ? styles.errorMessage
+                  : statusMessage.includes("✅")
+                  ? styles.successMessage
+                  : styles.infoMessage
+              }
+            >
+              {statusMessage}
+            </div>
+          </div>
+        )}
+
         <div className={styles.container}>
           <div className={styles.searchWrapper}>
             <SearchInput onSearch={(query) => {
