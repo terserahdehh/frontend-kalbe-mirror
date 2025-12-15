@@ -56,9 +56,17 @@ export async function GET(req: Request, { params }: { params: any }) {
     const dispositionType = action === "download" ? "attachment" : "inline";
     const filenameSafe = (fileData.filename || "download").replace(/["\\]/g, "");
 
+    function rfc5987Encode(str: string) {
+      return encodeURIComponent(str)
+        .replace(/'/g, '%27')
+        .replace(/\(/g, '%28')
+        .replace(/\)/g, '%29')
+        .replace(/\*/g, '%2A');
+    }
+
     const headers = new Headers({
       "Content-Type": contentType,
-      "Content-Disposition": `${dispositionType}; filename="${encodeURIComponent(filenameSafe)}"; filename*=UTF-8''${encodeURIComponent(filenameSafe)}`,
+      "Content-Disposition": `${dispositionType}; filename="${filenameSafe}"; filename*=UTF-8''${rfc5987Encode(filenameSafe)}`,
     });
     if (cacheControl) headers.set("Cache-Control", cacheControl);
 
